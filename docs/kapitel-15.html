@@ -1,0 +1,381 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kapitel 15: Text und die Java-API – Java-Crashkurs</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:ital,wght@0,400;0,700;1,400&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="kurs.css">
+</head>
+<body>
+<main class="kurs">
+
+  <p class="vorwissen">Das solltest du schon kennen: Methoden mit Parametern und Rückgabewert aus Kapitel 3, <code>null</code> aus Kapitel 4, <code>objekt.methode(…)</code> aus Kapitel 5, <code>static</code> aus Kapitel 6, <code>||</code> aus Kapitel 7, Arrays, <code>for</code> und for-each aus Kapitel 10, <code>throw</code> aus Kapitel 11 und aus Kapitel 14 <code>char</code>, den Cast, <code>Integer</code> und <code>equals</code>.</p>
+
+  <p>An einer Paketstation hat jede Sendung eine Nummer wie <code>PS-2026-004211</code>: ein Kürzel, das Jahr und eine laufende Nummer, getrennt durch Bindestriche. Die Station liest daraus das Jahr, druckt Etiketten für ihre Fächer und erzeugt Abholcodes. Das alles ist Arbeit mit Text.</p>
+  <p>Dafür schreibst du keine eigene Textklasse. Java bringt die Klasse <code>String</code> schon mit, dazu Hunderte weitere Klassen. Du benutzt sie, ohne ihren Code zu kennen. Was sie können, steht in ihrer Beschreibung. Dieses Kapitel zeigt, wie du so eine Beschreibung liest und die wichtigsten Methoden für Text benutzt.</p>
+
+  <h2>Die API: was eine fremde Klasse anbietet</h2>
+  <p>Eine Bibliothek ist hier eine Sammlung fertiger Klassen. Alles, was eine Bibliothek nach außen zeigt, heißt <strong>API</strong>: die Klassen und Methoden, die eine Bibliothek nach außen anbietet, zusammen mit ihrer Beschreibung. Auf Deutsch sagt man auch „Schnittstelle“. Die Java-API ist also alles, was Java fertig mitbringt.</p>
+  <p>Den Code dieser Methoden siehst du nicht. Du liest ihre <strong>Dokumentation</strong>: die Beschreibung, was eine Methode tut, ohne ihren Code zu zeigen. Sie beginnt immer mit dem <strong>Methodenkopf</strong>. Das ist die erste Zeile einer Methode: Sichtbarkeit, Rückgabetyp, Name und Parameter. So sieht der Kopf von <code>charAt</code> aus. Die Methode liefert ein einzelnes Zeichen eines Textes:</p>
+
+  <div class="aufbau">
+    <div class="teil" data-farbe="violett"><span class="stueck">public</span><span class="heisst"><b>Die Sichtbarkeit</b>Wer die Methode benutzen darf. <code>public</code> heißt: jede Klasse. Kapitel 19 erklärt die Sichtbarkeit genauer.</span></div>
+    <div class="teil" data-farbe="typ"><span class="stueck">char</span><span class="heisst"><b>Der Rückgabetyp</b>Was herauskommt: ein einzelnes Zeichen.</span></div>
+    <div class="teil" data-farbe="pink"><span class="stueck">charAt</span><span class="heisst"><b>Der Name</b>Mit diesem Namen rufst du die Methode auf.</span></div>
+    <div class="teil" data-farbe="tuerkis"><span class="stueck">(int index)</span><span class="heisst"><b>Der Parameter</b>Was hineingeht: eine ganze Zahl mit dem Namen <code>index</code>.</span></div>
+  </div>
+  <p class="vorlesen">Jeder darf <span class="t-pink"><code>charAt</code></span> aufrufen, <span class="t-tuerkis">gibt eine ganze Zahl hinein</span> und bekommt <span class="t-typ">ein Zeichen</span> zurück.</p>
+  <div class="code" data-code='«violett:public» «typ:char» «pink:charAt»(«tuerkis:int index»)'></div>
+  <p>Beim Aufruf schreibst du zum Beispiel <code>code.charAt(0)</code>. Die 0 ist das <strong>Argument</strong>: der Wert, der beim Aufruf wirklich übergeben wird; der Parameter ist der Platzhalter dafür im Methodenkopf. <code>index</code> ist also der Parameter, 0 das Argument. Bei jedem Aufruf kann ein anderes Argument im selben Parameter landen.</p>
+
+  <h3>Zeichen haben Nummern: der Index</h3>
+  <p>Welches Zeichen meint <code>charAt(0)</code>? Jedes Zeichen in einem Text hat eine Nummer, seinen <strong>Index</strong>: die Nummer eines Zeichens, gezählt ab 0 wie bei Arrays. Im Text <code>"PS-2026"</code> hat das P den Index 0, das S den Index 1, der Bindestrich den Index 2. Das letzte Zeichen hat den Index <code>length() - 1</code>, hier 6. Ein leerer Text <code>""</code> hat gar kein Zeichen, also auch kein letztes.</p>
+
+  <h3>Kommentare und Javadoc</h3>
+  <div class="hinweis">
+    <p><strong>Drei Arten von Kommentaren.</strong> Java überliest Kommentare. Sie sind für Menschen.</p>
+    <div class="tabelle-rahmen"><table class="tabelle">
+      <tr><th>Schreibweise</th><th>heißt</th></tr>
+      <tr><td><code>// …</code></td><td>Kommentar bis zum Ende der Zeile</td></tr>
+      <tr><td><code>/* … */</code></td><td>Kommentar über mehrere Zeilen</td></tr>
+      <tr><td><code>/** … */</code></td><td>Javadoc: steht über einer Methode und beschreibt sie (gleich mehr)</td></tr>
+    </table></div>
+  </div>
+  <p>Ein <strong>Javadoc</strong> ist ein Kommentar mit <code>/** … */</code> direkt über einer Methode; aus ihm entsteht die Dokumentation. Fährst du in VS Code mit der Maus über einen Methodennamen, zeigt VS Code diese Dokumentation an. Wie du selbst so eine Beschreibung für deine eigenen Methoden schreibst, zeigt Kapitel 19.</p>
+  <p>Die Dokumentation der Java-API ist englisch. Sie hat immer denselben Aufbau: ein Satz, was die Methode tut, dann die Abschnitte „Parameters“ (aus dem Tag <code>@param</code>; ein Tag ist ein Stichwort mit <code>@</code> im Javadoc), „Returns“ (aus <code>@return</code>) und „Throws“ (aus <code>@throws</code>, welche Exception die Methode werfen kann). Manchmal folgt „See Also“ (aus <code>@see</code>) mit Verweisen auf verwandte Methoden. Hier ist der Auszug zu <code>charAt</code>, darunter die Übersetzung:</p>
+
+  <div id="jd-charat"></div>
+  <div class="tabelle-rahmen"><table class="tabelle">
+    <tr><th>Teil</th><th>heißt</th></tr>
+    <tr><td>erster Satz</td><td>Liefert das Zeichen am angegebenen Index. Ein Index geht von 0 bis <code>length() - 1</code>, wie bei einem Array.</td></tr>
+    <tr><td>Parameters</td><td><code>index</code> ist die Nummer des Zeichens.</td></tr>
+    <tr><td>Returns</td><td>das Zeichen mit dieser Nummer, als <code>char</code></td></tr>
+    <tr><td>Throws</td><td>Ist <code>index</code> negativ oder nicht kleiner als die Länge, bricht Java mit einer <code>IndexOutOfBoundsException</code> ab.</td></tr>
+  </table></div>
+
+  <p>Um eine Sendungsnummer zu zerlegen, brauchst du zwei weitere Methoden. <code>indexOf</code> sucht, an welchem Index ein Text vorkommt:</p>
+  <div id="jd-indexof"></div>
+  <div class="tabelle-rahmen"><table class="tabelle">
+    <tr><th>Teil</th><th>heißt</th></tr>
+    <tr><td>erster Satz</td><td>Liefert den Index, an dem <code>str</code> zum ersten Mal vorkommt. Gibt es <code>str</code> gar nicht, kommt -1 heraus.</td></tr>
+    <tr><td>Parameters</td><td><code>str</code> ist der Text, nach dem gesucht wird.</td></tr>
+    <tr><td>Returns</td><td>den Index des ersten Vorkommens oder -1</td></tr>
+  </table></div>
+  <p><code>substring</code> schneidet ein Stück aus dem Text heraus:</p>
+  <div id="jd-substring"></div>
+  <div class="tabelle-rahmen"><table class="tabelle">
+    <tr><th>Teil</th><th>heißt</th></tr>
+    <tr><td>erster Satz</td><td>Liefert ein Stück des Textes. Es beginnt bei <code>beginIndex</code> und endet beim Zeichen <em>vor</em> <code>endIndex</code>. Das Stück ist also <code>endIndex - beginIndex</code> Zeichen lang.</td></tr>
+    <tr><td>Parameters</td><td><code>beginIndex</code>: der Anfang, zählt mit („inclusive“). <code>endIndex</code>: das Ende, zählt nicht mit („exclusive“).</td></tr>
+    <tr><td>Returns</td><td>das Stück als neuer Text</td></tr>
+    <tr><td>Throws</td><td>Liegt ein Index außerhalb des Textes oder ist der Anfang größer als das Ende, bricht Java ab.</td></tr>
+  </table></div>
+  <p>Es gibt auch <code>substring</code> mit nur einem Parameter: <code>code.substring(8)</code> liefert alles ab Index 8 bis zum Ende. Und <code>lastIndexOf</code> arbeitet wie <code>indexOf</code>, sucht aber das letzte Vorkommen.</p>
+  <p>Bei manchen Methoden steht am Ende „See Also“. Bei <code>equals</code> aus Kapitel 14 verweist die Dokumentation zum Beispiel auf zwei verwandte Methoden. Dort schaust du nach, wenn <code>equals</code> nicht ganz das ist, was du suchst:</p>
+  <div id="jd-equals"></div>
+  <p>Im Methodenkopf steht als Parametertyp <code>Object</code>. Dort darf jedes Objekt hinein, also auch ein Text. Was <code>Object</code> genau ist, erklärt Kapitel 22.</p>
+  <p>Übersetzt: <code>equals</code> liefert <code>true</code> genau dann, wenn das Argument nicht <code>null</code> ist und ein Text mit denselben Zeichen in derselben Reihenfolge. „See Also“ nennt <code>compareTo</code> (vergleicht nach dem Alphabet) und <code>equalsIgnoreCase</code> (wie <code>equals</code>, aber Groß- und Kleinschreibung zählen nicht).</p>
+
+  <h2>Eine Sendungsnummer zerlegen</h2>
+  <p>Im Lauf holt die Station Jahr und laufende Nummer aus einer Sendungsnummer. Die Teile sind nicht immer gleich lang. Deshalb sucht der Code zuerst die beiden Bindestriche und schneidet dazwischen. Unter „Objekte“ siehst du die Zeichen von <code>code</code> mit ihrem Index. Probier danach die zweite Nummer aus.</p>
+
+  <div id="lauf1"></div>
+
+  <p>Bei beiden Nummern liefert derselbe Code das richtige Jahr. Feste Zahlen wie <code>code.substring(3, 7)</code> würden nur bei der ersten Nummer passen.</p>
+
+  <h3>Die wichtigsten Methoden von String zum Nachschlagen</h3>
+  <p>Alle Beispiele benutzen <code>code = "PS-2026-004211"</code>. Du musst die Tabelle nicht auswendig lernen. Komm zurück, wenn du eine Methode brauchst.</p>
+  <div class="tabelle-rahmen"><table class="tabelle">
+    <tr><th>Aufruf und was er tut</th><th>Ergebnis</th></tr>
+    <tr><td><code>code.length()</code><br>Zahl der Zeichen</td><td><code>14</code><br>Typ <code>int</code></td></tr>
+    <tr><td><code>code.charAt(0)</code><br>Zeichen mit Index 0</td><td><code>'P'</code><br>Typ <code>char</code></td></tr>
+    <tr><td><code>code.indexOf("-")</code><br>erster Index von „-“, -1 wenn nicht gefunden</td><td><code>2</code><br>Typ <code>int</code></td></tr>
+    <tr><td><code>code.lastIndexOf("-")</code><br>letzter Index von „-“</td><td><code>7</code><br>Typ <code>int</code></td></tr>
+    <tr><td><code>code.substring(3, 7)</code><br>Index 3 bis vor 7</td><td><code>"2026"</code><br>Typ <code>String</code></td></tr>
+    <tr><td><code>code.substring(8)</code><br>ab Index 8 bis zum Ende</td><td><code>"004211"</code><br>Typ <code>String</code></td></tr>
+    <tr><td><code>code.contains("2026")</code><br>kommt der Text irgendwo vor?</td><td><code>true</code><br>Typ <code>boolean</code></td></tr>
+    <tr><td><code>code.startsWith("PS")</code><br>fängt er damit an?</td><td><code>true</code><br>Typ <code>boolean</code></td></tr>
+    <tr><td><code>code.endsWith("11")</code><br>hört er damit auf?</td><td><code>true</code><br>Typ <code>boolean</code></td></tr>
+    <tr><td><code>code.isEmpty()</code><br>ist er leer? (nur bei "")</td><td><code>false</code><br>Typ <code>boolean</code></td></tr>
+    <tr><td><code>code.equals("PS-2026-004211")</code><br>gleicher Inhalt? (Kapitel 14)</td><td><code>true</code><br>Typ <code>boolean</code></td></tr>
+    <tr><td><code>code.concat("/A")</code><br>hinten anhängen, wie +</td><td><code>"PS-2026-004211/A"</code><br>Typ <code>String</code></td></tr>
+    <tr><td><code>code.split("-")</code><br>an jedem „-“ zerlegen</td><td><code>{"PS", "2026", "004211"}</code><br>Typ <code>String[]</code></td></tr>
+  </table></div>
+  <p>Zwei dieser Methoden im Original. Bei <code>contains</code> steht: „Returns true if and only if this string contains the specified sequence of char values.“ Also: <code>true</code> genau dann, wenn der Text die angegebene Zeichenfolge enthält. Bei <code>concat</code> steht: „Concatenates the specified string to the end of this string.“ Also: hängt den angegebenen Text hinten an. Das kann <code>+</code> genauso.</p>
+  <p>In der Dokumentation findest du noch viel mehr, zum Beispiel <code>compareTo</code> und <code>compareToIgnoreCase</code> (vergleichen zwei Texte nach dem Alphabet), <code>chars</code> und <code>codePointAt</code>. <code>compareTo</code> kommt in Kapitel 24 wieder. Die übrigen brauchst du in diesem Kurs nicht.</p>
+  <p>Vorsicht bei der Länge: Bei einem Text ist <code>length()</code> eine Methode, mit Klammern. Bei einem Array ist <code>length</code> ein Attribut, ohne Klammern: <code>parts.length</code>. Und ein einzelnes Zeichen holst du immer mit <code>charAt</code>. <code>code[0]</code> wie bei einem Array geht bei Text nicht.</p>
+  <p>Keine dieser Methoden ändert <code>code</code>. Sie liefern alle einen neuen Wert zurück. Den musst du in einer Variable speichern oder gleich weiterverwenden.</p>
+
+  <h2>Text zerlegen mit split und in Zahlen umwandeln</h2>
+  <p>Die Station bekommt jede Lieferung als eine Zeile Text: Name, Fachnummer und Gewicht in Gramm, getrennt durch Semikolons. <code>split(";")</code> zerlegt die Zeile an jedem Semikolon. Heraus kommt ein Array von Texten, ein <code>String[]</code>. Eine Methode kann also auch ein Array zurückgeben.</p>
+  <p>Trenn mit <code>split</code> an Zeichen wie <code>-</code>, <code>;</code> oder <code>,</code>. Ein Punkt oder ein senkrechter Strich haben für <code>split</code> eine besondere Bedeutung und liefern nicht, was du erwartest.</p>
+  <p>Für die Verpackung kommen 500 Gramm dazu. Schau im Lauf genau auf die beiden letzten Ausgaben.</p>
+
+  <div id="lauf2"></div>
+
+  <p><code>parts[2]</code> ist ein Text, auch wenn darin nur Ziffern stehen. <code>+</code> hängt deshalb „500“ an. Mit Zahlen rechnen kannst du erst nach <code>Integer.parseInt</code>. Diese Methode der Wrapper-Klasse <code>Integer</code> (Kapitel 14) wandelt einen Text aus Ziffern in einen <code>int</code> um.</p>
+
+  <h2>Text bauen mit String.format</h2>
+  <p>Auf den Etiketten der Fächer sollen Zahlen immer gleich breit sein: Fach 07 statt Fach 7. Dafür gibt es <code>String.format</code>. Du schreibst einen Text mit Platzhaltern und danach die Werte. <code>format</code> ist <code>static</code> (Kapitel 6). In ihrem Methodenkopf steht <code>static</code> zwischen Sichtbarkeit und Rückgabetyp. Deshalb steht beim Aufruf der Klassenname <code>String</code> davor, nicht ein einzelner Text. Jeder Platzhalter ist eine <strong>Formatangabe</strong>: ein Platzhalter wie <code>%d</code> oder <code>%s</code> in <code>String.format</code>, an dessen Stelle ein Wert eingesetzt wird.</p>
+  <div class="tabelle-rahmen"><table class="tabelle">
+    <tr><th>Formatangabe</th><th>setzt ein</th><th>Beispiel</th></tr>
+    <tr><td><code>%d</code></td><td>eine ganze Zahl</td><td>850 wird <code>850</code></td></tr>
+    <tr><td><code>%s</code></td><td>einen Text</td><td><code>"Berg"</code> wird <code>Berg</code></td></tr>
+    <tr><td><code>%02d</code></td><td>eine ganze Zahl mit mindestens 2 Stellen, vorn mit Nullen aufgefüllt</td><td>7 wird <code>07</code>, 12 bleibt <code>12</code></td></tr>
+    <tr><td><code>%.2f</code></td><td>eine Kommazahl mit 2 Nachkommastellen</td><td>2.5 wird <code>2,50</code> (siehe unten)</td></tr>
+    <tr><td><code>%n</code></td><td>einen Zeilenumbruch, braucht keinen Wert</td><td>nur am Ende einer Zeile, die du ausgibst</td></tr>
+  </table></div>
+  <p>Die Zahl in <code>%02d</code> sagt, wie viele Stellen es mindestens sein sollen. <code>%05d</code> macht aus 42 also <code>00042</code>. Die Werte nach dem Text setzt Java der Reihe nach ein: der erste Wert in die erste Formatangabe, der zweite in die zweite und so weiter. <code>%n</code> zählt dabei nicht mit, es braucht keinen Wert. Probier im Lauf die Fächer 7 und 12 aus.</p>
+
+  <div id="lauf3"></div>
+
+  <p>Eine Besonderheit hat <code>%.2f</code>: Java schreibt die Kommazahl so, wie es auf deinem Rechner üblich ist. Auf einem deutsch eingestellten Rechner wird aus 2.5 also <code>2,50</code> mit Komma, auf einem englisch eingestellten <code>2.50</code>. Willst du einen Text nicht speichern, sondern gleich ausgeben, nimm <code>System.out.printf(…)</code> oder <code>System.out.format(…)</code> mit denselben Platzhaltern. Beide geben sofort aus. Dann gehört <code>%n</code> ans Ende.</p>
+
+  <h2>Rechnen und Zufall mit Math</h2>
+  <p>Auch die Klasse <code>Math</code> gehört zur Java-API. Ihre Methoden sind <code>static</code> (Kapitel 6). Du rufst sie über den Klassennamen auf:</p>
+  <div class="tabelle-rahmen"><table class="tabelle">
+    <tr><th>Aufruf</th><th>Ergebnis</th></tr>
+    <tr><td><code>Math.sqrt(16)</code></td><td>4.0, die Wurzel</td></tr>
+    <tr><td><code>Math.pow(2, 10)</code></td><td>1024.0, also 2 hoch 10</td></tr>
+    <tr><td><code>Math.abs(-5)</code></td><td>5, der Betrag: die Zahl ohne Vorzeichen</td></tr>
+    <tr><td><code>Math.ceil(4.2)</code></td><td>5.0, auf die nächste ganze Zahl aufgerundet</td></tr>
+    <tr><td><code>Math.round(2.5)</code></td><td>3, auf die nächste ganze Zahl gerundet</td></tr>
+    <tr><td><code>Math.PI</code></td><td>3.141592653589793 (ein fester Wert, keine Methode)</td></tr>
+    <tr><td><code>Math.random()</code></td><td>eine Zufallszahl</td></tr>
+  </table></div>
+  <p><code>Math.ceil</code> liefert ein <code>double</code>. <code>Math.round</code> liefert bei einem <code>double</code> ein <code>long</code>. Brauchst du ein <code>int</code>, setz den Cast aus Kapitel 14 davor: <code>(int) Math.round(x)</code>.</p>
+  <p>Eine <strong>Zufallszahl</strong> ist eine Zahl, die bei jedem Lauf anders ausfällt; <code>Math.random()</code> liefert eine Kommazahl von 0 bis unter 1. Meistens brauchst du aber eine ganze Zahl aus einem Bereich, zum Beispiel einen Würfelwurf von 1 bis 6. Das geht in drei Schritten:</p>
+  <div class="code" data-legende="typ=Zieltyp des Casts" data-code='int dice = 1 + («typ:int») (Math.random() * 6);'></div>
+  <ol>
+    <li><code>Math.random() * 6</code> ist eine Kommazahl von 0 bis unter 6, zum Beispiel 4.37.</li>
+    <li>Der Cast <code>(int)</code> aus Kapitel 14 schneidet ab: 0, 1, 2, 3, 4 oder 5.</li>
+    <li><code>1 +</code> schiebt den Bereich nach oben: 1 bis 6.</li>
+  </ol>
+  <p>Allgemein: <em>kleinste Zahl</em> <code>+ (int) (Math.random() *</code> <em>Anzahl</em><code>)</code>. Die Anzahl ist größte Zahl minus kleinste Zahl plus 1. Von 1 bis 6 sind es also 6 Zahlen, von 10 bis 20 sind es 11. Die runden Klammern um <code>Math.random() * 6</code> sind wichtig. Was ohne sie passiert, steht unten bei den Fehlern.</p>
+  <p>Brauchst du die Zahl als Text, häng sie an einen leeren Text: <code>"" + dice</code> ist zum Beispiel <code>"4"</code>.</p>
+
+  <div class="merke">
+    <h3>Sieben Regeln zum Merken</h3>
+    <ol>
+      <li>Fremde Klassen benutzt du über ihre API. Lies zuerst den Methodenkopf: Sichtbarkeit, Rückgabetyp, Name, Parameter. Die Dokumentation sagt, was die Methode tut und wann sie eine Exception wirft.</li>
+      <li>Der Parameter ist der Platzhalter im Methodenkopf. Das Argument ist der Wert, den du beim Aufruf übergibst.</li>
+      <li>Der Index eines Zeichens zählt ab 0. Das letzte Zeichen hat den Index <code>length() - 1</code>, wenn der Text nicht leer ist.</li>
+      <li><code>substring(a, b)</code> liefert die Zeichen von Index <code>a</code> bis vor <code>b</code>. <code>indexOf</code> liefert -1, wenn es nichts findet. Keine Methode ändert den Text selbst.</li>
+      <li><code>split</code> liefert ein <code>String[]</code>. Aus einem Text, der nur eine ganze Zahl enthält, wird mit <code>Integer.parseInt</code> ein <code>int</code>.</li>
+      <li><code>String.format</code> setzt die Werte der Reihe nach in die Formatangaben ein (<code>%n</code> braucht keinen Wert). <code>%02d</code> füllt vorn mit Nullen auf.</li>
+      <li>Eine ganze Zufallszahl im Bereich: <code>kleinste + (int) (Math.random() * Anzahl)</code>, mit Klammern um die Multiplikation.</li>
+    </ol>
+  </div>
+
+  <h2>Fünf häufige Fehler verstehen und beheben</h2>
+  <p>Vier dieser Fehler zeigen sich erst beim Laufen: Bei dreien bricht das Programm ab, einer gibt etwas Falsches aus. Lies die Meldung von oben nach unten: Die erste Zeile sagt, was passiert ist, die Zeilen mit „at“ sagen, wo (Kapitel 11).</p>
+  <div id="fehler"></div>
+
+  <h2>Kurz geprüft: Index, Methodenkopf, Format</h2>
+  <p>Sechs kurze Aufgaben zum Mitdenken. Zähl bei Text die Zeichen ab 0 und schreib sie dir auf, wenn es hilft.</p>
+  <div id="fragen"></div>
+
+  <h2>Jetzt schreibst du selbst: drei Aufgaben im Projekt</h2>
+  <p>Die Aufgaben liegen im Ordner <code>src/main/java/de/phl/crashkurs/k15</code>. Geh bei jeder Aufgabe in diesen vier Schritten vor:</p>
+  <ol class="schritte">
+    <li>Lies den Javadoc-Kommentar über der Methode. Er ist die Dokumentation deiner Aufgabe, wie bei der Java-API.</li>
+    <li>Such in diesem Kapitel die Methoden heraus, die du brauchst, und lies ihren Methodenkopf: Was gibst du hinein, was kommt heraus?</li>
+    <li>Schreib deinen Code an die Stellen mit <code>TODO</code>. Die Methodenköpfe bleiben unverändert.</li>
+    <li>Starte den Test. Ist er rot, lies die Meldung. Sie sagt dir auf Deutsch, welcher Fall noch nicht stimmt.</li>
+  </ol>
+  <p>So startest du einen Test: Öffne die Testdatei und klick links neben dem Klassennamen auf den grünen Pfeil. Oder tippe den Befehl aus der Aufgabe ins Terminal (unter Windows <code>.\gradlew.bat</code> statt <code>./gradlew</code>). Am Anfang sind alle Tests rot.</p>
+  <div id="aufgaben"></div>
+
+</main>
+
+<script src="kurs.js"></script>
+<script>
+(function () {
+  var urteil = Kurs.urteil;
+
+  /* Zeichen eines Textes als Reihe von Werten ('P', 'S', …) */
+  function zeichen(t) { return t.split('').map(function (c) { return "'" + c + "'"; }); }
+
+  var NPE_CODE = ['public class Main {', '    public static boolean isMissing(String text) {', '        return text.isEmpty() || text == null;', '    }', '',
+    '    public static void main(String[] args) {', '        System.out.println(isMissing(null));', '    }', '}'];
+
+  Kurs.start({
+    nr: 15,
+    legende: { violett: 'Schlüsselwort', typ: 'Typ, auch Rückgabetyp', pink: 'Name', tuerkis: 'Wert, der hineingeht: Zahl, Text, Parameter, Argument' },
+
+    javadoc: {
+      'jd-equals': {
+        kopf: 'public «typ:boolean» «pink:equals»(«tuerkis:Object anObject»)',
+        text: 'Compares this string to the specified object. The result is <code>true</code> if and only if the argument is not <code>null</code> and is a <code>String</code> object that represents the same sequence of characters as this object.',
+        param: [['anObject', 'The object to compare this <code>String</code> against']],
+        rueckgabe: '<code>true</code> if the given object represents a <code>String</code> equivalent to this string, <code>false</code> otherwise',
+        siehe: ['compareTo(String)', 'equalsIgnoreCase(String)'],
+        titel: 'Aus der Dokumentation der Klasse String (Java 21, gekürzt)'
+      },
+      'jd-charat': {
+        kopf: 'public «typ:char» «pink:charAt»(«tuerkis:int index»)',
+        text: 'Returns the <code>char</code> value at the specified index. An index ranges from <code>0</code> to <code>length() - 1</code>. The first <code>char</code> value of the sequence is at index <code>0</code>, the next at index <code>1</code>, and so on, as for array indexing.',
+        param: [['index', 'the index of the <code>char</code> value.']],
+        rueckgabe: 'the <code>char</code> value at the specified index of this string. The first <code>char</code> value is at index <code>0</code>.',
+        wirft: [['IndexOutOfBoundsException', 'if the <code>index</code> argument is negative or not less than the length of this string.']],
+        titel: 'Aus der Dokumentation der Klasse String (Java 21, gekürzt)'
+      },
+      'jd-indexof': {
+        kopf: 'public «typ:int» «pink:indexOf»(«tuerkis:String str»)',
+        text: 'Returns the index within this string of the first occurrence of the specified substring. … If no such value of <code>k</code> exists, then <code>-1</code> is returned.',
+        param: [['str', 'the substring to search for.']],
+        rueckgabe: 'the index of the first occurrence of the specified substring, or <code>-1</code> if there is no such occurrence.',
+        titel: 'Aus der Dokumentation der Klasse String (Java 21, gekürzt)'
+      },
+      'jd-substring': {
+        kopf: 'public «typ:String» «pink:substring»(«tuerkis:int beginIndex, int endIndex»)',
+        text: 'Returns a string that is a substring of this string. The substring begins at the specified <code>beginIndex</code> and extends to the character at index <code>endIndex - 1</code>. Thus the length of the substring is <code>endIndex-beginIndex</code>.',
+        param: [['beginIndex', 'the beginning index, inclusive.'], ['endIndex', 'the ending index, exclusive.']],
+        rueckgabe: 'the specified substring.',
+        wirft: [['IndexOutOfBoundsException', 'if the <code>beginIndex</code> is negative, or <code>endIndex</code> is larger than the length of this <code>String</code> object, or <code>beginIndex</code> is larger than <code>endIndex</code>.']],
+        titel: 'Aus der Dokumentation der Klasse String (Java 21, gekürzt)'
+      }
+    },
+
+    laeufe: {
+      lauf1: {
+        eingabe: { art: 'wahl', label: 'Sendungsnummer', werte: ['PS-2026-004211', 'LOCKER7-2025-88'] },
+        code: function (v) {
+          return ['«typ:String» «pink:code» = «tuerkis:"' + v + '"»;', '«typ:int» «pink:first» = code.«pink:indexOf»(«tuerkis:"-"»);', '«typ:int» «pink:last» = code.«pink:lastIndexOf»(«tuerkis:"-"»);',
+            '«typ:String» «pink:year» = code.«pink:substring»(«tuerkis:first + 1, last»);', '«typ:String» «pink:number» = code.«pink:substring»(«tuerkis:last + 1»);',
+            'System.out.println(year);', 'System.out.println(number);'];
+        },
+        schritte: function (v) {
+          var a = Kurs.ablauf(), f = v.indexOf('-'), l = v.lastIndexOf('-'), y = v.substring(f + 1, l), n = v.substring(l + 1);
+          a.setze('code', '"' + v + '"').reihe('Z', 'Zeichen von code mit Index', zeichen(v))
+            .schritt(1, '<code>code</code> bekommt die Sendungsnummer. Unter „Objekte“ stehen ihre ' + v.length + ' Zeichen, jedes mit seinem Index darunter. Das ist nur eine Zeichnung des Textes, kein Array.');
+          a.setze('first', f).schritt(2, '<code>indexOf("-")</code> sucht den ersten Bindestrich. Er hat den Index ' + f + '.');
+          a.setze('last', l).schritt(3, '<code>lastIndexOf("-")</code> sucht den letzten Bindestrich: Index ' + l + '.');
+          a.setze('year', '"' + y + '"').schritt(4, 'Das Argument <code>first + 1</code> ist ' + (f + 1) + ', <code>last</code> ist ' + l + '. <code>substring(' + (f + 1) + ', ' + l + ')</code> liefert die Zeichen ' + (f + 1) + ' bis ' + (l - 1) + ': „' + y + '“. Das Zeichen mit Index ' + l + ' gehört nicht mehr dazu.');
+          a.setze('number', '"' + n + '"').schritt(5, '<code>substring(' + (l + 1) + ')</code> ruft die Fassung von <code>substring</code> mit nur einem Parameter auf. Sie liefert alles ab Index ' + (l + 1) + ' bis zum Ende: „' + n + '“.');
+          a.aus(y).schritt(6, 'Ausgabe des Jahres. Es ist noch ein Text, keine Zahl.');
+          a.aus(n).schritt(7, 'Ausgabe der laufenden Nummer. <code>code</code> selbst ist unverändert.');
+          return a.schritte;
+        }
+      },
+
+      lauf2: {
+        eingabe: { art: 'wahl', label: 'Zeile', werte: ['Novak;14;2300', 'Berg;3;450'] },
+        code: function (v) {
+          return ['«typ:String» «pink:line» = «tuerkis:"' + v + '"»;', '«typ:String[]» «pink:parts» = line.«pink:split»(«tuerkis:";"»);', 'for (String part : parts) {', '    System.out.println(part);', '}',
+            'System.out.println(parts[2] + 500);', '«typ:int» «pink:grams» = Integer.«pink:parseInt»(«tuerkis:parts[2]»);', 'System.out.println(grams + 500);'];
+        },
+        schritte: function (v) {
+          var a = Kurs.ablauf(), t = v.split(';'), g = Number(t[2]);
+          a.setze('line', '"' + v + '"').schritt(1, 'Die Zeile mit drei Angaben, getrennt durch Semikolons.');
+          a.setze('parts', { array: t.map(function (x) { return '"' + x + '"'; }) })
+            .schritt(2, '<code>split(";")</code> zerlegt die Zeile an jedem Semikolon. Heraus kommt ein Array mit drei Texten. Die Semikolons selbst sind weg.');
+          t.forEach(function (x, i) {
+            a.setze('part', '"' + x + '"').schritt(3, 'Die for-each-Schleife holt das Element mit der Nummer ' + i + ': „' + x + '“.');
+            a.aus(x).schritt(4, 'Ausgabe „' + x + '“.');
+          });
+          a.loesche('part').schritt(3, 'Alle drei Elemente sind durch. Die Schleife endet.', { skip: [4] });
+          a.aus(t[2] + '500').schritt(6, '<code>parts[2]</code> ist der Text „' + t[2] + '“. <code>+</code> mit einem Text hängt an: „' + t[2] + '500“. Gerechnet wird nichts.');
+          a.setze('grams', g).schritt(7, '<code>Integer.parseInt</code> wandelt den Text „' + t[2] + '“ in die Zahl ' + g + ' um. Das Argument ist <code>parts[2]</code>.');
+          a.aus(String(g + 500)).schritt(8, 'Jetzt ist <code>grams</code> ein <code>int</code>, und <code>+</code> rechnet: ' + g + ' + 500 = ' + (g + 500) + '.');
+          return a.schritte;
+        }
+      },
+
+      lauf3: {
+        eingabe: { art: 'zahl', label: 'Fachnummer', start: 7, proben: [7, 12], min: 1, max: 99 },
+        code: function (v) {
+          return ['«typ:int» «pink:compartment» = «tuerkis:' + v + '»;', '«typ:String» «pink:label» = String.«pink:format»(«tuerkis:"Fach %02d: %s (%d g)", compartment, "Berg", 1200»);', 'System.out.println(label);'];
+        },
+        schritte: function (v) {
+          var a = Kurs.ablauf(), z = (v < 10 ? '0' : '') + v, t = 'Fach ' + z + ': Berg (1200 g)';
+          a.setze('compartment', v).schritt(1, 'Die Fachnummer ist ' + v + '.');
+          a.setze('label', '"' + t + '"').schritt(2, 'Java setzt die Werte der Reihe nach ein: ' + v + ' in <code>%02d</code>' + (v < 10 ? ', mit einer Null davor: ' + z : ', schon zweistellig: ' + z) + '. Dann „Berg“ in <code>%s</code> und 1200 in <code>%d</code>.');
+          a.aus(t).schritt(3, 'Ausgabe des fertigen Etiketts.');
+          return a.schritte;
+        }
+      }
+    },
+
+    fehler: [
+      { titel: 'Erst isEmpty(), dann null geprüft', code: NPE_CODE, rot: [3], quelle: 'Programm',
+        meldung: 'Exception in thread "main" java.lang.NullPointerException: Cannot invoke "String.isEmpty()" because "text" is null',
+        text: '<p>Die Methode soll prüfen, ob ein Text fehlt. Sie bekommt <code>null</code>, also gar keinen Text. Java prüft die linke Seite von <code>||</code> zuerst. Dort steht <code>text.isEmpty()</code>: eine Methode an einem Text, den es nicht gibt. Das Programm bricht ab, bevor <code>text == null</code> überhaupt an die Reihe kommt. Unter der Meldung stehen zwei Zeilen mit „at“. Sie zeigen den Weg: Abbruch in Zeile 3 von <code>isMissing</code>, aufgerufen aus Zeile 7.</p><div class="konsole">at Main.isMissing(Main.java:3)\nat Main.main(Main.java:7)</div><p>Dreh die Reihenfolge um: <code>text == null || text.isEmpty()</code>. Ist <code>text</code> gleich <code>null</code>, ist die linke Seite wahr. Bei <code>||</code> reicht das. Java schaut die rechte Seite dann gar nicht mehr an, so wie bei <code>&amp;&amp;</code> in Kapitel 7.</p>' },
+      { titel: 'Ein Index hinter dem letzten Zeichen', code: ['String code = "PS-2026";', 'System.out.println(code.charAt(7));'], rot: [2], quelle: 'Programm',
+        meldung: 'Exception in thread "main" java.lang.StringIndexOutOfBoundsException: Index 7 out of bounds for length 7',
+        text: '<p>Das heißt: Index 7 liegt außerhalb eines Textes mit 7 Zeichen. Die Zeichen haben die Indizes 0 bis 6. Das letzte Zeichen holst du mit <code>code.charAt(code.length() - 1)</code>. In der Dokumentation stand es unter „Throws“: <code>IndexOutOfBoundsException</code>, wenn der Index nicht kleiner als die Länge ist. Die Meldung nennt eine genauere Form davon, die <code>StringIndexOutOfBoundsException</code>. Gemeint ist dasselbe: ein Index außerhalb des Textes.</p>' },
+      { titel: 'parseInt mit einem Zeichen, das keine Ziffer ist', code: ['String weight = "850g";', 'int grams = Integer.parseInt(weight);'], rot: [2], quelle: 'Programm',
+        meldung: 'Exception in thread "main" java.lang.NumberFormatException: For input string: "850g"',
+        text: '<p><code>Integer.parseInt</code> versteht nur Ziffern, höchstens mit einem Minus davor. Schon ein einziges anderes Zeichen, hier das „g“, beendet das Programm. Auch Leerzeichen stören. Schneid zuerst das Stück mit den Ziffern heraus, etwa mit <code>substring</code> oder <code>split</code>.</p>' },
+      { titel: 'split mit einfachen Anführungszeichen', code: ['String line = "Novak;14;2300";', 'String[] parts = line.split(\';\');'], rot: [2],
+        meldung: 'The method split(String) in the type String is not applicable for the arguments (char)',
+        text: '<p>Das heißt: <code>split</code> hat einen Parameter vom Typ <code>String</code>. Das Argument <code>\';\'</code> in einfachen Anführungszeichen ist aber ein <code>char</code> (Kapitel 14). Der Methodenkopf sagt, was hineingehört: <code>split(String regex)</code> (<code>regex</code> ist nur der Name des Parameters). Schreib <code>line.split(";")</code> mit doppelten Anführungszeichen.</p>' },
+      { titel: 'Der Cast vor Math.random() ohne Klammern', code: ['int dice = 1 + (int) Math.random() * 6;', 'System.out.println(dice);'], rot: [1], quelle: 'Ausgabe',
+        meldung: '1',
+        text: '<p>Hier unterstreicht VS Code nichts rot, aber der Würfel zeigt bei jedem Start 1. Der Cast gilt nur für den Wert direkt dahinter (Kapitel 14), also für <code>Math.random()</code> allein. Eine Zahl von 0 bis unter 1 wird abgeschnitten, und das ist immer 0. 0 mal 6 ist 0, plus 1 ist 1.</p><p>Setz Klammern um die Multiplikation: <code>1 + (int) (Math.random() * 6)</code>. Dann rechnet Java zuerst mal 6 und schneidet erst danach ab.</p>' }
+    ],
+
+    fragen: [
+      { art: 'luecke', frage: 'Welches Argument liefert den ersten Bindestrich? Zähl die Zeichen ab 0.',
+        code: ['String code = "PS-2026-004211";', 'char c = code.charAt(___);'], ok: ['2'], proben: ['1', '2', '3'],
+        falschBei: { '3': 'Index 3 ist die 2 von 2026. Der Index zählt ab 0: P hat 0, S hat 1.', '1': 'Index 1 ist das S. Der Index zählt ab 0: P hat 0, S hat 1, der Bindestrich 2.' },
+        richtig: 'Stimmt. P hat den Index 0, S den Index 1, der Bindestrich den Index 2.', falsch: 'Das passt noch nicht. Der Index zählt ab 0.' },
+      { art: 'wahl', frage: 'Was liefert "Paket".indexOf("x")?', mono: true,
+        optionen: [
+          { t: '-1', ok: true, warum: 'Richtig. „x“ kommt in „Paket“ nicht vor. Dann liefert <code>indexOf</code> -1, so steht es in der Dokumentation unter „Returns“.' },
+          { t: '0', warum: '0 ist ein gültiger Index: das erste Zeichen. Damit könnte man „nicht gefunden“ nicht von „ganz vorn gefunden“ unterscheiden. Deshalb liefert <code>indexOf</code> -1.' },
+          { t: 'Das Programm bricht mit einer Exception ab.', warum: 'Bei <code>indexOf</code> steht in der Dokumentation kein „Throws“. Wird nichts gefunden, liefert die Methode -1.' }
+        ] },
+      { art: 'wahl', frage: 'Was liefert "Paketstation".substring(2, 5)?', mono: true,
+        optionen: [
+          { t: '"ket"', ok: true, warum: 'Richtig. Index 2 ist k, 3 ist e, 4 ist t. Das Zeichen mit Index 5 (s) gehört nicht mehr dazu: <code>endIndex</code> ist „exclusive“. Das Stück hat 5 - 2 = 3 Zeichen.' },
+          { t: '"kets"', warum: 'Das Zeichen mit Index 5 gehört nicht dazu. <code>substring(2, 5)</code> liefert die Zeichen 2, 3 und 4, also 5 - 2 = 3 Zeichen.' },
+          { t: '"aket"', warum: 'Der Index zählt ab 0: P hat 0, a hat 1, k hat 2. Das Stück beginnt also bei k.' }
+        ] },
+      { art: 'zuordnen', frage: 'Welchen Typ hat das Ergebnis? Ordne zu.',
+        paare: [
+          ['code.length()', 'int', 'Die Länge ist eine Anzahl von Zeichen, also eine ganze Zahl.'],
+          ['code.charAt(0)', 'char', '<code>charAt</code> liefert ein einzelnes Zeichen.'],
+          ['code.contains("26")', 'boolean', 'Eine Ja-Nein-Frage: Kommt der Text vor?'],
+          ['code.split("-")', 'String[]', '<code>split</code> liefert ein Array mit mehreren Texten.'],
+          ['code.substring(3)', 'String', 'Ein Stück eines Textes ist wieder ein Text.']
+        ],
+        richtig: 'Alles richtig zugeordnet.', falsch: 'Noch nicht ganz.' },
+      { art: 'wahl', frage: 'Hier stehen ein Methodenkopf und ein Aufruf. Was ist das Argument?',
+        code: ['public static String shelf(int compartment) {', '    // …', '}', '', 'String s = shelf(7);'],
+        optionen: [
+          { t: '7', ok: true, warum: 'Richtig. Das Argument ist der Wert, der beim Aufruf wirklich übergeben wird. <code>compartment</code> ist der Parameter, der Platzhalter im Methodenkopf.' },
+          { t: 'int compartment', warum: 'Das ist der Parameter: der Platzhalter im Methodenkopf. Beim Aufruf landet darin das Argument, hier die 7.' },
+          { t: 'String', warum: '<code>String</code> ist der Rückgabetyp. Er sagt, was herauskommt, nicht was hineingeht.' }
+        ] },
+      { art: 'wahl', frage: 'Was liefert dieser Aufruf?', code: ['String.format("Nr. %03d von %s", 5, "Ali")'],
+        optionen: [
+          { t: 'Nr. 005 von Ali', ok: true, warum: 'Richtig. <code>%03d</code> heißt: mindestens drei Stellen, vorn mit Nullen aufgefüllt. Aus 5 wird 005. Dann kommt „Ali“ in <code>%s</code>.' },
+          { t: 'Nr. 5 von Ali', warum: 'So wäre es mit <code>%d</code>. Die 03 dazwischen verlangt mindestens drei Stellen, vorn mit Nullen aufgefüllt.' },
+          { t: 'Nr. 03 von 5', warum: 'Die Werte kommen der Reihe nach in die Formatangaben: die 5 in <code>%03d</code>, „Ali“ in <code>%s</code>. Die 03 ist kein Wert, sie gehört zur Formatangabe.' }
+        ] }
+    ],
+
+    aufgaben: [
+      { titel: 'Aufgabe 1: Jahr aus der Sendungsnummer', datei: 'TrackingNumber.java, Methode year', befehl: './gradlew test --tests "*k15.TrackingNumberTest"',
+        text: '<p>Eine Sendungsnummer hat drei Teile mit Bindestrich dazwischen: Kürzel, Jahr, laufende Nummer. Die Teile sind verschieden lang, zum Beispiel <code>PS-2026-004211</code> oder <code>LOCKER7-2025-88</code>. Die Methode <code>year(String code)</code> gibt das Jahr als Zahl zurück.</p><ol><li>Prüf zuerst die Eingabe: Ist <code>code</code> gleich <code>null</code> oder leer, wirf eine <code>IllegalArgumentException</code> mit dem Text <code>"Keine Sendungsnummer"</code> (Kapitel 11).</li><li>Sonst zerleg <code>code</code> an den Bindestrichen und gib den Teil mit dem Jahr als <code>int</code> zurück.</li></ol><table><tr><th>Aufruf</th><th>Ergebnis</th></tr><tr><td><code>year("PS-2026-004211")</code></td><td>2026</td></tr><tr><td><code>year("LOCKER7-2025-88")</code></td><td>2025</td></tr><tr><td><code>year(null)</code> oder <code>year("")</code></td><td>IllegalArgumentException</td></tr></table><p>Die Zeile <code>public static int year(String code) {</code> bleibt unverändert.</p>',
+        tipps: ['Die Prüfung steht in einem <code>if</code> mit <code>||</code>. Die Reihenfolge der beiden Seiten ist wichtig, schau dir den ersten Fehler oben noch einmal an.', '<code>code.split("-")</code> liefert ein Array mit drei Texten. Das Jahr steht im Element mit der Nummer 1. <code>Integer.parseInt</code> macht daraus eine Zahl.'],
+        loesung: ['public static int year(String code) {', '    if (code == null || code.isEmpty()) {', '        throw new IllegalArgumentException("Keine Sendungsnummer");', '    }', '    String[] parts = code.split("-");', '    return Integer.parseInt(parts[1]);', '}'] },
+      { titel: 'Aufgabe 2: Fachetikett', datei: 'CompartmentLabel.java, Methode text', befehl: './gradlew test --tests "*k15.CompartmentLabelTest"',
+        text: '<p>Jedes Fach der Station bekommt ein Etikett. <code>text(String name, int compartment, int grams)</code> liefert eine Zeile aus genau drei Feldern mit einem senkrechten Strich <code>|</code> dazwischen, in dieser Reihenfolge:</p><ol><li>die Fachnummer, zweistellig mit führender Null,</li><li>das Gewicht in Gramm, vierstellig mit führenden Nullen,</li><li>der Name.</li></ol><p>Achtung: Die Parameter kommen in einer anderen Reihenfolge an (Name zuerst), als die Felder im Etikett stehen.</p><table><tr><th>Aufruf</th><th>Ergebnis</th></tr><tr><td><code>text("Yilmaz", 7, 850)</code></td><td><code>07|0850|Yilmaz</code></td></tr><tr><td><code>text("Berg", 12, 2300)</code></td><td><code>12|2300|Berg</code></td></tr><tr><td><code>text("Novak", 3, 45)</code></td><td><code>03|0045|Novak</code></td></tr></table><p>Ohne Leerzeichen und ohne Zeilenumbruch. Ersetz die Zeile <code>return "";</code>.</p>',
+        tipps: ['Nimm <code>String.format</code>. Im Formattext stehen drei Formatangaben mit <code>|</code> dazwischen. Den senkrechten Strich tippst du am Mac mit <kbd>Alt</kbd> + <kbd>7</kbd>, unter Windows mit <kbd>Alt Gr</kbd> + <kbd>&lt;</kbd>.', 'Für zwei Stellen mit Null davor gibt es <code>%02d</code>. Für vier Stellen änderst du die Zahl darin. Die Werte nach dem Formattext schreibst du in der Reihenfolge der Felder, nicht der Parameter.'],
+        loesung: ['public static String text(String name, int compartment, int grams) {', '    return String.format("%02d|%04d|%s", compartment, grams, name);', '}'] },
+      { titel: 'Aufgabe 3: Abholcode und Anzeige', datei: 'PickupCode.java, Methoden create und masked', befehl: './gradlew test --tests "*k15.PickupCodeTest"',
+        text: '<p>Wer ein Paket abholt, bekommt einen Abholcode. Auf dem Bildschirm der Station ist er zum Teil verdeckt.</p><ol><li><code>create()</code> liefert einen neuen Abholcode als Text: eine Zufallszahl von 100000 bis 999999. Beide Grenzen zählen mit. Der Code hat also immer genau sechs Ziffern.</li><li><code>masked(String code)</code> zeigt nur die letzten zwei Zeichen. Jedes Zeichen davor wird ein Sternchen <code>*</code>. Das Ergebnis ist genauso lang wie <code>code</code>. <code>code</code> hat mindestens zwei Zeichen.</li></ol><table><tr><th>Aufruf</th><th>Ergebnis</th></tr><tr><td><code>masked("483920")</code></td><td><code>****20</code></td></tr><tr><td><code>masked("7351")</code></td><td><code>**51</code></td></tr><tr><td><code>masked("42")</code></td><td><code>42</code></td></tr></table><p>Die Methodenköpfe bleiben unverändert. Ersetz jeweils die Zeile <code>return "";</code>.</p>',
+        tipps: ['In <code>create</code>: Wie viele Zahlen gibt es von 100000 bis 999999? Setz die Anzahl in die Formel mit <code>Math.random()</code> ein, Klammern nicht vergessen. Aus der Zahl wird ein Text mit <code>"" + number</code>.', 'In <code>masked</code>: Wie viele Sternchen brauchst du? <code>code.length() - 2</code>. Bau sie mit einer <code>for</code>-Schleife an einen leeren Text an (Kapitel 10). Die letzten zwei Zeichen holst du mit <code>substring</code> und einem Parameter.'],
+        loesung: ['public static String create() {', '    int number = 100000 + (int) (Math.random() * 900000);', '    return "" + number;', '}', '',
+          'public static String masked(String code) {', '    String stars = "";', '    for (int i = 0; i < code.length() - 2; i++) {', '        stars = stars + "*";', '    }', '    return stars + code.substring(code.length() - 2);', '}'] }
+    ]
+  });
+})();
+</script>
+</body>
+</html>

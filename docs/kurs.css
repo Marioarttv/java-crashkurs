@@ -37,7 +37,7 @@ html.standalone body { margin: 0; padding: 24px 16px 80px; background: #FFFFFF; 
 
 .kurs { font-family: var(--k-sans); color: var(--k-ink); max-width: 720px; margin: 0 auto; font-size: 18px; line-height: 1.55; }
 .kurs * { box-sizing: border-box; }
-.kurs code, .code, .var, .konsole, .antwort, .luecke, .chip, .urteil, .stueck, .meldung, .kurs input, .kurs select, .reihe-zeile { font-variant-ligatures: none; font-feature-settings: "liga" 0, "calt" 0; }
+.kurs code, .code, .var, .konsole, .antwort, .luecke, .chip, .urteil, .stueck, .meldung, .kurs input, .kurs select, .reihe-zeile, .karte, .jd-kopf, .diagramm text { font-variant-ligatures: none; font-feature-settings: "liga" 0, "calt" 0; }
 .kurs h1 { font-size: 40px; line-height: 1.1; margin: 0 0 8px; letter-spacing: -0.01em; }
 .kurs h2 { font-size: 27px; line-height: 1.2; margin: 56px 0 12px; }
 .kurs h3 { font-size: 19px; line-height: 1.3; margin: 0 0 8px; }
@@ -241,6 +241,10 @@ html.standalone body { margin: 0; padding: 24px 16px 80px; background: #FFFFFF; 
 .meldung { font-family: var(--k-mono); font-size: 14px; color: var(--k-stop); }
 .meldung.warnung { color: #8A5A00; background: color-mix(in srgb, #E0A800 18%, transparent); padding: 0 4px; border-radius: 4px; }
 @media (prefers-color-scheme: dark) { .meldung.warnung { color: #F2C14E; } }
+/* Meldung mit Zeilenumbrüchen (Stacktrace): eigener Block, Zeilen wie im Terminal, lange Zeilen brechen um */
+.meldung.mehrzeilig { display: block; white-space: pre-wrap; overflow-wrap: anywhere; tab-size: 4; margin: 4px 0 0; line-height: 1.45; }
+/* Lambda-Pfeil -> in <code> im Fließtext nicht trennen (kurs.js umschließt ihn) */
+.pfeil-ganz { white-space: nowrap; }
 .schritte { padding-left: 22px; margin: 0 0 18px; }
 .schritte li { margin-bottom: 6px; max-width: 60ch; }
 .vorwissen { color: var(--k-muted); font-size: 16px; }
@@ -297,3 +301,110 @@ html.standalone body { margin: 0; padding: 24px 16px 80px; background: #FFFFFF; 
 .uebersicht h3 { font-size: 15px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--k-muted); margin: 0 0 8px; }
 .uebersicht .kapitel li { border-color: var(--k-line); flex-direction: column; gap: 2px; align-items: stretch; }
 .uebersicht .kapitel li .zeile1 { display: flex; gap: 10px; align-items: baseline; }
+
+/* ---------- Bausteine ab Kapitel 14 (Vorführung: pruefen/demo.html) ---------- */
+/* Variable mit Typ (statischer Typ) */
+.var .vtyp { display: inline-block; font-family: var(--k-mono); font-size: 11.5px; margin: 0 0 2px; color: var(--k-muted); }
+.var .vtyp .r-typ { padding: 0 3px; }
+/* Optional als Hülle, Lambda als Wert */
+.huelle { display: inline-flex; align-items: center; gap: 5px; border: 2px dashed var(--k-muted); border-radius: 8px; padding: 1px 7px; font-size: 14px; font-weight: 400; }
+.huelle .inhalt { font-weight: 700; font-size: 16px; }
+.huelle.leer { color: var(--k-muted); }
+.huelle.leer i { font-family: var(--k-sans); }
+.lambda-wert { display: inline-flex; gap: 6px; align-items: baseline; font-size: 14px; font-weight: 400; border: 1px solid var(--k-line); border-radius: 8px; padding: 1px 8px; background: var(--k-code); white-space: pre; }
+.lambda-wert b { color: var(--k-violett); }
+/* Klassenkette auf einer Objektkarte */
+.karte .kopf-k { flex-wrap: wrap; }
+.karte .kopf-k .kette { flex-basis: 100%; font-family: var(--k-sans); font-weight: 400; font-size: 12.5px; color: var(--k-muted); }
+.karte .abschnitt { font-family: var(--k-sans); font-size: 12px; color: var(--k-muted); margin-top: 4px; padding: 1px 4px; border-radius: 4px; }
+.karte .abschnitt.aktiv { background: var(--k-marker); color: var(--k-marker-ink); font-weight: 700; }
+.karte .methode-aus { font-size: 13px; margin: 0 0 4px; padding: 2px 6px; border-radius: 6px; background: color-mix(in srgb, var(--k-marker) 45%, transparent); color: var(--k-ink); }
+.karte .methode-aus code { font-size: 12.5px; }
+/* Menge, Map, Schlange */
+.karte.menge .faecher > span, .karte.schlange .faecher > span { border-radius: 999px; margin: 0 4px 4px 0; padding: 1px 9px 2px; }
+.karte.menge .faecher { gap: 0; }
+.karte.schlange .faecher.vorn-hinten { align-items: center; }
+.karte.schlange .faecher.vorn-hinten::before { content: "vorn"; font-family: var(--k-sans); font-size: 11.5px; color: var(--k-muted); margin-right: 6px; }
+.karte.schlange .faecher.vorn-hinten::after { content: "hinten"; font-family: var(--k-sans); font-size: 11.5px; color: var(--k-muted); margin-left: 2px; }
+.karte.schlange .faecher > span { border-radius: 4px; }
+.karte.map-karte .attr .an { color: var(--k-ink); font-weight: 700; }
+.karte.map-karte .attr .aw::before { content: "→ "; color: var(--k-muted); font-weight: 400; }
+.karte.map-karte .attr.leer-map .aw::before { content: ""; }
+/* Fließband (Stream) */
+.karte.band { width: 100%; }
+.karte.band .stationen { display: flex; flex-wrap: wrap; gap: 6px 22px; margin-top: 4px; }
+.karte.band .station { position: relative; flex-direction: column; justify-content: flex-start; border: 1px solid var(--k-line); border-radius: 8px; padding: 4px 8px 6px; min-width: 90px; }
+.karte.band .station + .station::before { content: "→"; position: absolute; left: -18px; top: 6px; color: var(--k-muted); font-weight: 700; }
+.karte.band .station .an { color: var(--k-ink); white-space: pre; font-size: 12.5px; }
+.karte.band .station.ende { border-width: 2px; border-color: var(--k-ink); }
+.karte.band .station .faecher > span { border-radius: 999px; margin: 2px 4px 0 0; padding: 0 8px 1px; }
+.karte.band .station .faecher > span.raus { text-decoration: line-through; color: var(--k-stop); border-style: dashed; }
+.karte.band .station.neu { border-color: var(--k-accent); background: color-mix(in srgb, var(--k-accent) 10%, transparent); }
+@media (max-width: 480px) { .karte.band .stationen { flex-direction: column; } .karte.band .station + .station::before { content: "↓"; left: 8px; top: -17px; } }
+
+/* Javadoc-Auszug */
+.javadoc { margin: 16px 0 20px; }
+.javadoc .code { margin-bottom: 10px; }
+.jd-ansicht { border: 1px solid var(--k-line); border-radius: var(--k-radius); padding: 12px 16px 6px; background: var(--k-surface); }
+.jd-titel { font-size: 13px; color: var(--k-muted); margin-bottom: 6px; }
+.jd-kopf { font-family: var(--k-mono); font-size: 14.5px; padding: 6px 10px; background: var(--k-code); border-radius: 6px; margin-bottom: 10px; overflow-x: auto; white-space: pre; }
+.jd-text { font-size: 16px; margin-bottom: 8px; }
+.jd-text p { margin: 0 0 8px; }
+.jd-tags { margin: 0 0 8px; font-size: 15.5px; }
+.jd-tags dt { font-weight: 700; margin-top: 6px; }
+.jd-tags dd { margin: 2px 0 2px 18px; }
+.jd-veraltet { font-style: italic; }
+.jd-uebersetzung { margin-top: 10px; }
+.jd-uebersetzung .tabelle { margin-bottom: 0; }
+
+/* Fächer gegen Kette (ArrayList gegen verkettete Liste), Baustein ketten in kurs.js */
+.kette-bild { border: 1px solid var(--k-line); border-radius: var(--k-radius); padding: 14px 16px; margin: 16px 0 24px; }
+.kette-bild h3 { font-size: 17px; margin: 0 0 8px; }
+.kette-reihe { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 0 0 14px; }
+.kette-reihe:last-child { margin-bottom: 0; }
+.kette-fach, .kette-glied { font-family: var(--k-mono); font-size: 14px; border: 1px solid var(--k-line); border-radius: 8px; padding: 6px 10px; background: var(--k-code); }
+.kette-fach small { display: block; font-family: var(--k-sans); font-size: 12px; color: var(--k-muted); }
+.kette-pfeil { font-family: var(--k-mono); color: var(--k-muted); }
+
+/* Diagramme (UML, Sequenz) als SVG */
+.diagramm { margin: 16px 0 20px; }
+.diagramm-rahmen { overflow-x: auto; border: 1px solid var(--k-line); border-radius: var(--k-radius); padding: 8px; background: var(--k-page); }
+/* natürliche Größe, schrumpft bis 70 % (min-width steht am SVG), danach scrollt nur der Rahmen */
+.diagramm-rahmen svg { display: block; max-width: 100%; height: auto; margin: 0 auto; }
+.diagramm text { font-family: var(--k-mono); font-size: 13px; fill: var(--k-ink); white-space: pre; }
+.diagramm text.d-klein { font-size: 12px; }
+.diagramm text.d-name { font-style: italic; fill: var(--k-muted); }
+.diagramm text.d-static { text-decoration: underline; }
+.diagramm text.d-kursiv { font-style: italic; }
+.diagramm .d-violett { fill: var(--k-violett); font-weight: 700; }
+.diagramm .d-blau { fill: var(--k-blau); font-weight: 700; }
+.diagramm .d-kasten { fill: var(--k-surface); stroke: var(--k-ink); stroke-width: 1.5; }
+.diagramm .d-linie { stroke: var(--k-ink); stroke-width: 1.5; fill: none; }
+.diagramm .d-linie.gestrichelt { stroke-dasharray: 6 4; stroke-width: 1.2; }
+.diagramm .d-hohl { fill: var(--k-page); stroke: var(--k-ink); stroke-width: 1.5; }
+.diagramm .d-voll { fill: var(--k-ink); stroke: var(--k-ink); stroke-width: 1; }
+.diagramm .d-pfeil { fill: none; stroke: var(--k-ink); stroke-width: 1.5; }
+.diagramm .d-aktiv { fill: var(--k-page); stroke: var(--k-ink); stroke-width: 1.3; }
+.diagramm .d-fragment { fill: none; stroke: var(--k-muted); stroke-width: 1.3; }
+.diagramm .d-fragment-kopf { fill: var(--k-surface); stroke: var(--k-muted); stroke-width: 1.3; }
+.diagramm .d-typ { fill: none; stroke: var(--k-muted); stroke-width: 1.3; }
+.diagramm .d-pink { fill: color-mix(in srgb, var(--k-pink) 16%, transparent); }
+.diagramm .d-pink-strich { fill: var(--k-pink); }
+.diagramm .d-tuerkis { fill: color-mix(in srgb, var(--k-tuerkis) 18%, transparent); }
+.diagramm .d-tuerkis-strich { fill: var(--k-tuerkis); }
+.diagramm .d-orange { fill: color-mix(in srgb, var(--k-orange) 20%, transparent); }
+.diagramm .d-orange-strich { fill: var(--k-orange); }
+/* Iterator-Zeiger zwischen zwei Fächern einer Liste */
+.faecher > span.iter-zeiger { border: 0; min-width: 0; padding: 0 3px; justify-content: flex-end; color: var(--k-violett); font-weight: 700; font-size: 11.5px; }
+.faecher > span.iter-zeiger::before { content: "▲"; font-size: 10px; line-height: 1; }
+
+/* Schmale Bildschirme (bis 600 px): Was breiter ist als die Seite, scrollt für sich oder bricht um, statt die ganze Seite
+   seitlich scrollen zu lassen. Greift nur dort, wo etwas sonst über den Rand ragt (Breitenprüfung im Klicktest, 390 px):
+   ein langes Stück im Schaubild, ein langer Text auf einer Karte, eine Tabelle ohne Rahmen, eine lange Code- oder
+   Meldungszeile. Steht am Ende der Datei, damit es die gleich starken Regeln weiter oben überschreibt. */
+@media (max-width: 600px) {
+  .aufbau .teil { max-width: 100%; }
+  .kurs code, .meldung { overflow-wrap: break-word; }
+  .karte .attr .aw { white-space: pre-wrap; overflow-wrap: anywhere; }
+  .kurs table:not([class]), .kurs table.zeichen { display: block; overflow-x: auto; max-width: 100%; }
+}

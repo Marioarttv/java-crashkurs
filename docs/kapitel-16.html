@@ -1,0 +1,315 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kapitel 16: Listen gründlich – Java-Crashkurs</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:ital,wght@0,400;0,700;1,400&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="kurs.css">
+</head>
+<body>
+<main class="kurs">
+
+  <p class="vorwissen">Das solltest du schon kennen: <code>while</code> aus Kapitel 9, <code>for</code>, die <code>ArrayList</code> mit <code>add</code>, <code>get</code> und <code>size</code>, for-each und <code>import</code> aus Kapitel 10, Exceptions und den Stacktrace aus Kapitel 11, <code>Integer</code> und <code>equals</code> aus Kapitel 14 und Methoden von <code>String</code> wie <code>startsWith</code> aus Kapitel 15.</p>
+
+  <p>In einer WG hängt ein Putzplan am Kühlschrank: Abwasch, Bad putzen, Flur saugen, Müll rausbringen. Jede Woche ändert er sich. Eine dringende Aufgabe kommt nach oben. Erledigtes wird gestrichen. Zwei Leute teilen sich den Plan abwechselnd.</p>
+  <p>In Kapitel 10 hast du Listen gebaut, gefüllt und durchlaufen. Jetzt änderst du sie auch: vorn einfügen, mitten heraus löschen, während des Durchlaufens streichen. Dabei gibt es drei Fallen: Nummern, die sich verschieben, Löschen beim Durchlaufen und Listen, die nicht wachsen können. Dieses Kapitel zeigt, wie du sie umgehst.</p>
+
+  <h2>Listen, Mengen, Warteschlangen: die Sammlungen</h2>
+  <p>Eine Liste ist eine <strong>Sammlung</strong> (englisch Collection): ein Objekt, das viele Werte aufnimmt: Liste, Menge, Warteschlange. Java bringt mehrere Arten mit. Alle liegen im Paket <code>java.util</code>. Du holst sie mit <code>import</code> herein, wie in Kapitel 10.</p>
+  <div class="tabelle-rahmen"><table class="tabelle">
+    <tr><th>Art</th><th>in Java</th><th>Kapitel</th></tr>
+    <tr><td>Liste: Werte in fester Reihenfolge, mit Nummern</td><td><code>List</code>, zum Beispiel <code>ArrayList</code></td><td>dieses Kapitel</td></tr>
+    <tr><td>Warteschlange: wer zuerst kommt, ist zuerst dran</td><td><code>Queue</code></td><td>Kapitel 17</td></tr>
+    <tr><td>Menge: ohne Doppelte, ohne Nummern</td><td><code>Set</code></td><td>Kapitel 18</td></tr>
+  </table></div>
+  <p>Dazu kommt die <code>Map</code> für Paare von Werten. Auch sie liegt in <code>java.util</code> und nimmt viele Werte auf, deshalb zählt sie in diesem Kurs ebenfalls zu den Sammlungen. Java selbst führt sie getrennt von Liste, Menge und Warteschlange. Kapitel 18 erklärt sie.</p>
+
+  <h3>Was hineindarf: der Typparameter</h3>
+  <p>So legst du den Putzplan an:</p>
+  <div class="aufbau">
+    <div class="teil" data-farbe="typ"><span class="stueck">List&lt;String&gt;</span><span class="heisst"><b>Der Typ</b>Eine Liste, in der nur Texte stehen dürfen.</span></div>
+    <div class="teil" data-farbe="pink"><span class="stueck">chores</span><span class="heisst"><b>Der Name</b>So heißt die Variable.</span></div>
+    <div class="teil" data-farbe="violett"><span class="stueck">new</span><span class="heisst"><b>Das Wort new</b>Baut ein neues Objekt.</span></div>
+    <div class="teil" data-farbe="typ"><span class="stueck">ArrayList&lt;&gt;</span><span class="heisst"><b>Die Klasse, die das Objekt baut</b>Hier eine leere <code>ArrayList</code>.</span></div>
+  </div>
+  <p class="vorlesen">Leg eine Variable vom <span class="t-typ">Typ „Liste von Texten“</span> mit dem <span class="t-pink">Namen <code>chores</code></span> an und <span class="t-violett">bau</span> dafür eine neue, leere <span class="t-typ"><code>ArrayList</code></span>.</p>
+  <div class="code" data-code='«typ:List<String>» «pink:chores» = «violett:new» «typ:ArrayList<>»();'></div>
+  <p>Der Teil in spitzen Klammern ist der <strong>Typparameter</strong>: der Typ in spitzen Klammern, der sagt, was in die Sammlung hineindarf, zum Beispiel <code>&lt;String&gt;</code>. Rechts darfst du die spitzen Klammern leer lassen. Java nimmt dann den Typparameter von links. Für ganze Zahlen nimmst du die Wrapper-Klasse aus Kapitel 14: <code>List&lt;Integer&gt;</code>, nicht <code>List&lt;int&gt;</code>.</p>
+  <p>Links steht <code>List</code>, rechts <code>ArrayList</code>. <code>List</code> ist ein Interface, eine Art Vertrag für Listen. <code>ArrayList</code> erfüllt ihn. Lass das erst einmal so stehen, Kapitel 24 erklärt es. Für dich heißt das: Du brauchst oben in der Datei beide Zeilen <code>import java.util.List;</code> und <code>import java.util.ArrayList;</code>.</p>
+
+  <h3>Die Methoden einer Liste</h3>
+  <p>Drei kennst du aus Kapitel 10. Neu sind vor allem die Methoden, die mitten in der Liste einfügen oder löschen. Die Beispiele gehen von <code>chores = [Abwasch, Bad putzen, Flur saugen]</code> aus.</p>
+  <div class="tabelle-rahmen"><table class="tabelle">
+    <tr><th>Aufruf und was er tut</th><th>danach</th></tr>
+    <tr><td><code>chores.add("Müll")</code><br>hinten anhängen</td><td><code>[Abwasch, Bad putzen, Flur saugen, Müll]</code></td></tr>
+    <tr><td><code>chores.add(0, "Müll")</code><br>an Platz 0 einfügen, die anderen rücken nach hinten</td><td><code>[Müll, Abwasch, Bad putzen, Flur saugen]</code></td></tr>
+    <tr><td><code>chores.get(1)</code><br>den Wert an Platz 1 holen</td><td>liefert <code>"Bad putzen"</code></td></tr>
+    <tr><td><code>chores.remove("Abwasch")</code><br>diesen Wert löschen (den ersten, falls er mehrmals vorkommt), die anderen rücken nach vorn</td><td><code>[Bad putzen, Flur saugen]</code></td></tr>
+    <tr><td><code>chores.remove(0)</code><br>den Wert an Platz 0 löschen</td><td><code>[Bad putzen, Flur saugen]</code></td></tr>
+    <tr><td><code>chores.size()</code><br>Zahl der Werte</td><td>liefert 3</td></tr>
+    <tr><td><code>chores.isEmpty()</code><br>ist die Liste leer?</td><td>liefert <code>false</code></td></tr>
+    <tr><td><code>chores.contains("Bad putzen")</code><br>kommt der Wert vor?</td><td>liefert <code>true</code></td></tr>
+    <tr><td><code>chores.clear()</code><br>alles löschen</td><td><code>[]</code></td></tr>
+  </table></div>
+  <p>Gibst du eine Liste mit <code>println</code> aus, schreibt Java alle Werte in eckigen Klammern mit Komma dazwischen, wie in der rechten Spalte.</p>
+  <p>Im Lauf entsteht der Putzplan, eine Aufgabe kommt vorn dazu, eine wird gestrichen. Schau unter „Objekte“ auf die Nummern unter den Fächern. Probier alle drei Aufgaben zum Streichen aus.</p>
+
+  <div id="lauf1"></div>
+
+  <p>Nach <code>remove</code> rücken alle Werte dahinter um einen Platz nach vorn. Ihre Nummer ändert sich also. Steht der Wert gar nicht in der Liste, passiert bei <code>remove</code> nichts.</p>
+  <p>Vorsicht bei Listen mit Zahlen: Es gibt zwei Methoden <code>remove</code>, eine mit einer Nummer und eine mit einem Wert. Steht ein <code>int</code> in den Klammern, nimmt Java die mit der Nummer. Bei <code>List&lt;Integer&gt;</code> löscht <code>remove(3)</code> deshalb den Wert an Platz 3, nicht die Zahl 3. Der erste Fehler weiter unten zeigt das genauer.</p>
+
+  <h3>Durchlaufen mit Index oder mit for-each</h3>
+  <p>Mit einer for-each-Schleife gehst du jeden Wert einmal durch, von vorn nach hinten. Das reicht meistens. Manchmal brauchst du aber die Nummer selbst. Dann nimmst du die <code>for</code>-Schleife mit Index aus Kapitel 10, mit <code>size()</code> und <code>get(i)</code>:</p>
+  <div class="code" data-code='for (int i = 0; i < chores.size(); i++) {
+    System.out.println(i + ": " + chores.get(i));
+}'></div>
+  <p>Mit Index kannst du auch Werte überspringen. <code>i = i + 2</code> statt <code>i++</code> geht in Zweierschritten durch die Liste: Platz 0, 2, 4 und so weiter. Das kann for-each nicht.</p>
+  <div class="tabelle-rahmen"><table class="tabelle">
+    <tr><th>Du willst …</th><th>nimm</th></tr>
+    <tr><td>jeden Wert einmal lesen, zum Beispiel zählen oder ausgeben</td><td>for-each</td></tr>
+    <tr><td>die Nummer eines Werts wissen oder mit ausgeben</td><td><code>for</code> mit Index</td></tr>
+    <tr><td>nur jeden zweiten Wert, ab einem bestimmten Platz</td><td><code>for</code> mit Index und <code>i = i + 2</code></td></tr>
+    <tr><td>beim Durchlaufen Werte löschen</td><td>einen Iterator (gleich unten)</td></tr>
+  </table></div>
+
+  <h2>Eine Liste mit Startwerten: Arrays.asList</h2>
+  <p>Statt viermal <code>add</code> zu schreiben, kannst du eine Liste gleich mit Werten anlegen. <code>Arrays.asList("Mo", "Mi", "Fr")</code> baut eine Liste aus den Werten in den Klammern. Dafür brauchst du <code>import java.util.Arrays;</code>.</p>
+  <p>Diese Liste hat aber eine <strong>feste Größe</strong>: Eine Liste aus <code>Arrays.asList</code> kann Werte ändern, aber nicht wachsen oder schrumpfen (<code>UnsupportedOperationException</code>). Werte ändern heißt: einen Wert an einem Platz durch einen anderen ersetzen. Das geht mit der Methode <code>set</code>, die du in diesem Kurs nicht brauchst. Ein <code>add</code> oder <code>remove</code> dagegen bricht ab.</p>
+  <p>Brauchst du eine Liste, die wachsen darf, steckst du die feste Liste in eine neue <code>ArrayList</code>: <code>new ArrayList&lt;&gt;(Arrays.asList(…))</code>. Das baut eine neue <code>ArrayList</code> und kopiert die Werte hinein. Probier im Lauf beide Fassungen aus. Die WG legt fest, an welchen Tagen geputzt wird, und will den Sonntag dazunehmen.</p>
+
+  <div id="lauf2"></div>
+
+  <h2>Löschen beim Durchlaufen: der Iterator</h2>
+  <p>Am Wochenende streicht die WG alles Erledigte aus dem Plan. Dafür musst du die Liste durchlaufen und dabei löschen. Mit for-each geht das schief, wie du gleich siehst. Das richtige Werkzeug ist ein <strong>Iterator</strong>: ein Zeiger, der eine Sammlung Element für Element abläuft und dabei auch löschen darf. So sieht die Schleife mit Iterator aus. Du brauchst <code>import java.util.Iterator;</code>:</p>
+  <div class="code" data-code='«typ:Iterator<String>» «pink:it» = chores.iterator();
+while (it.hasNext()) {
+    String chore = it.next();
+    if (chore.equals("Bad putzen")) {
+        it.remove();
+    }
+}'></div>
+  <ul>
+    <li><code>chores.iterator()</code> liefert einen Iterator, der vor dem ersten Wert steht.</li>
+    <li><code>it.hasNext()</code> fragt: Gibt es noch einen Wert? Das ist die Bedingung der <code>while</code>-Schleife aus Kapitel 9.</li>
+    <li><code>it.next()</code> liefert den nächsten Wert und rückt den Zeiger dahinter. Ruf <code>next()</code> genau einmal pro Durchgang auf und merk dir den Wert in einer Variable.</li>
+    <li><code>it.remove()</code> löscht den Wert, den <code>next()</code> zuletzt geliefert hat. Der Iterator weiß davon und kommt nicht durcheinander. <code>remove()</code> geht nur nach einem <code>next()</code>.</li>
+  </ul>
+  <p>Rufst du <code>next()</code> auf, obwohl es keinen Wert mehr gibt, bekommst du eine <strong><code>NoSuchElementException</code></strong>: Java bricht ab, weil es kein (nächstes) Element mehr gibt. Deshalb fragst du vorher immer mit <code>hasNext()</code>.</p>
+  <p>Und warum geht es mit for-each nicht? Eine for-each-Schleife benutzt heimlich auch einen Iterator. Du siehst ihn nur nicht. Löschst du mit <code>chores.remove(…)</code>, löschst du an diesem heimlichen Iterator vorbei. Beim nächsten Durchgang merkt er, dass sich die Liste ohne ihn geändert hat, und bricht ab mit einer <strong><code>ConcurrentModificationException</code></strong>: Die Sammlung wurde verändert, während eine for-each-Schleife über sie lief. Dasselbe passiert in der Schleife mit Iterator, wenn du dort <code>chores.remove(…)</code> statt <code>it.remove()</code> schreibst.</p>
+  <p>Probier im Lauf beide Fassungen aus, zuerst for-each. Der Zeiger steht unter „Objekte“ zwischen den Fächern.</p>
+
+  <div id="lauf3"></div>
+
+  <p>Bei for-each bricht das Programm nicht in der Zeile mit <code>remove</code> ab, sondern erst im Kopf der Schleife beim nächsten Durchgang. Dort fragt der heimliche Iterator nach dem nächsten Wert und merkt die Änderung. Mit dem Iterator läuft die Schleife durch, und „Bad putzen“ ist weg.</p>
+
+  <div class="merke">
+    <h3>Sieben Regeln zum Merken</h3>
+    <ol>
+      <li>Eine Liste legst du mit <code>List&lt;Typ&gt; name = new ArrayList&lt;&gt;();</code> an. Der Typparameter sagt, was hineindarf. Für ganze Zahlen: <code>List&lt;Integer&gt;</code>.</li>
+      <li><code>add(i, x)</code> fügt an Platz <code>i</code> ein, <code>remove</code> löscht. Danach rücken die Werte dahinter nach, und ihre Nummern ändern sich.</li>
+      <li>Bei <code>List&lt;Integer&gt;</code> löscht <code>remove(3)</code> den Wert an Platz 3, nicht die Zahl 3.</li>
+      <li>Jeden Wert einmal lesen: for-each. Nummer gebraucht oder Schritte überspringen: <code>for</code> mit Index, Bedingung <code>i &lt; list.size()</code>.</li>
+      <li>Löschen beim Durchlaufen: am sichersten mit einem Iterator und <code>it.remove()</code>. <code>next()</code> genau einmal pro Durchgang, vorher <code>hasNext()</code> fragen.</li>
+      <li>Wer in einer for-each-Schleife mit <code>add</code> oder <code>remove</code> die Liste ändert, bekommt eine <code>ConcurrentModificationException</code> oder überspringt einen Wert (dritter Fehler unten).</li>
+      <li><code>Arrays.asList(…)</code> hat eine feste Größe. Soll die Liste wachsen oder schrumpfen: <code>new ArrayList&lt;&gt;(Arrays.asList(…))</code>.</li>
+    </ol>
+  </div>
+
+  <h2>Fünf häufige Fehler verstehen und beheben</h2>
+  <p>Die ersten beiden dieser Fehler stürzen nicht ab. Das Programm läuft, aber in der Liste steht etwas anderes, als du denkst. Gib die Liste deshalb beim Ausprobieren ruhig einmal mit <code>println</code> aus.</p>
+  <div id="fehler"></div>
+
+  <h2>Kurz geprüft: Plätze, Schleifen, Exceptions</h2>
+  <p>Fünf kurze Aufgaben zum Mitdenken. Zeichne dir die Liste als Reihe von Fächern mit Nummern auf, wenn es hilft.</p>
+  <div id="fragen"></div>
+
+  <h2>Jetzt schreibst du selbst: drei Aufgaben im Projekt</h2>
+  <p>Die Aufgaben liegen im Ordner <code>src/main/java/de/phl/crashkurs/k16</code>, in den Dateien <code>ChoreList.java</code> und <code>ChoreTimer.java</code>. Geh bei jeder Aufgabe in diesen vier Schritten vor:</p>
+  <ol class="schritte">
+    <li>Zeichne die Liste aus dem Beispiel der Aufgabe als Fächer mit Nummern.</li>
+    <li>Entscheide mit der Tabelle oben: for-each, <code>for</code> mit Index oder Iterator?</li>
+    <li>Schreib deinen Code an die Stellen mit <code>TODO</code>. Die Methodenköpfe bleiben unverändert. Die Imports stehen schon oben in der Datei.</li>
+    <li>Starte den Test. Ist er rot, lies die Meldung. Sie sagt dir auf Deutsch, welcher Fall noch nicht stimmt.</li>
+  </ol>
+  <p>So startest du einen Test: Öffne die Testdatei und klick links neben dem Klassennamen auf den grünen Pfeil. Oder tippe den Befehl aus der Aufgabe ins Terminal (unter Windows <code>.\gradlew.bat</code> statt <code>./gradlew</code>). Am Anfang sind alle Tests rot. Bis du einen Iterator benutzt, unterstreicht VS Code die Zeile <code>import java.util.Iterator;</code> gelb: <span class="meldung warnung">The import java.util.Iterator is never used</span>. Das ist nur eine Warnung.</p>
+  <div id="aufgaben"></div>
+
+</main>
+
+<script src="kurs.js"></script>
+<script>
+(function () {
+  var urteil = Kurs.urteil;
+  function q(t) { return '"' + t + '"'; }
+
+  var START = ['Abwasch', 'Bad putzen', 'Flur saugen', 'Müll rausbringen'];
+
+  Kurs.start({
+    nr: 16,
+    legende: { typ: 'Typ mit Typparameter', pink: 'Name', violett: 'Schlüsselwort', tuerkis: 'Wert, der hineingeht' },
+
+    laeufe: {
+      lauf1: {
+        eingabe: { art: 'wahl', label: 'Gestrichen wird', werte: ['Abwasch', 'Bad putzen', 'Fenster putzen'] },
+        code: function (v) {
+          return ['import java.util.ArrayList;', 'import java.util.List;', '', 'public class Main {', '    public static void main(String[] args) {',
+            '        «typ:List<String>» «pink:chores» = «violett:new» ArrayList<>();', '        chores.add(«tuerkis:"Bad putzen"»);', '        chores.add(«tuerkis:"Flur saugen"»);',
+            '        chores.add(0, «tuerkis:"Abwasch"»);', '        chores.remove("' + v + '");', '        System.out.println(chores.contains("Abwasch"));',
+            '        System.out.println(chores.get(1));', '        System.out.println(chores);', '    }', '}'];
+        },
+        schritte: function (v) {
+          var a = Kurs.ablauf(), l = ['Abwasch', 'Bad putzen', 'Flur saugen'], pos = l.indexOf(v);
+          a.reihe('L', 'ArrayList<String>', []).setze('chores', { ref: 'L' }).schritt(6, 'Eine neue, leere Liste. In <code>chores</code> steht die Marke, die auf sie zeigt.');
+          a.fuegeEin('L', 0, q('Bad putzen')).schritt(7, '<code>add</code> hängt „Bad putzen“ hinten an. Die Liste war leer, also landet es auf Platz 0.');
+          a.fuegeEin('L', 1, q('Flur saugen')).schritt(8, '„Flur saugen“ kommt hinten dazu, auf Platz 1.');
+          a.fuegeEin('L', 0, q('Abwasch')).schritt(9, '<code>add(0, "Abwasch")</code> fügt vorn ein. „Bad putzen“ und „Flur saugen“ rücken einen Platz nach hinten, auf 1 und 2.');
+          if (pos >= 0) {
+            a.loescheFach('L', pos).schritt(10, '<code>remove("' + v + '")</code> sucht den Wert und löscht ihn von Platz ' + pos + '. ' + (pos < 2 ? 'Alles dahinter rückt einen Platz nach vorn.' : ''));
+          } else {
+            a.schritt(10, '„Fenster putzen“ steht nicht in der Liste. <code>remove</code> findet nichts und ändert nichts.');
+          }
+          l = l.filter(function (x) { return x !== v; });
+          var hat = l.indexOf('Abwasch') >= 0;
+          a.aus(String(hat)).schritt(11, '<code>contains("Abwasch")</code> fragt: Steht „Abwasch“ noch drin? ' + urteil('chores.contains("Abwasch")', hat) + '.');
+          a.aus(l[1]).schritt(12, '<code>get(1)</code> holt den Wert an Platz 1: „' + l[1] + '“.' + (pos >= 0 && pos < 2 ? ' Vor dem Löschen stand er auf Platz 2.' : ''));
+          a.aus('[' + l.join(', ') + ']').schritt(13, '<code>println</code> gibt die ganze Liste in eckigen Klammern aus.');
+          return a.schritte;
+        }
+      },
+
+      lauf2: {
+        eingabe: { art: 'wahl', label: 'Liste', werte: [{ text: 'Arrays.asList(…)', wert: 'fest' }, { text: 'new ArrayList<>(Arrays.asList(…))', wert: 'kopie' }] },
+        code: function (v) {
+          return ['import java.util.ArrayList;', 'import java.util.Arrays;', 'import java.util.List;', '', 'public class Main {', '    public static void main(String[] args) {',
+            v === 'fest' ? '        «typ:List<String>» «pink:days» = Arrays.asList(«tuerkis:"Mo", "Mi", "Fr"»);' : '        «typ:List<String>» «pink:days» = «violett:new» ArrayList<>(Arrays.asList(«tuerkis:"Mo", "Mi", "Fr"»));',
+            '        System.out.println(days.size());', '        days.add(«tuerkis:"So"»);', '        System.out.println(days);', '    }', '}'];
+        },
+        schritte: function (v) {
+          var a = Kurs.ablauf(), fest = v === 'fest';
+          a.reihe('L', fest ? 'Liste aus Arrays.asList' : 'ArrayList<String>', [q('Mo'), q('Mi'), q('Fr')]).setze('days', { ref: 'L' })
+            .schritt(7, fest ? '<code>Arrays.asList</code> baut eine Liste mit drei Werten. Sie hat eine feste Größe.' : '<code>Arrays.asList</code> baut zuerst die feste Liste. <code>new ArrayList&lt;&gt;(…)</code> kopiert die drei Werte in eine neue <code>ArrayList</code>, die wachsen darf.');
+          a.aus('3').schritt(8, 'Ausgabe 3. Bis hierhin verhalten sich beide Listen gleich.');
+          if (fest) {
+            a.ausRot('Exception in thread "main" java.lang.UnsupportedOperationException')
+              .schritt(9, '<code>add</code> würde die Liste wachsen lassen. Eine Liste aus <code>Arrays.asList</code> kann das nicht. Java bricht ab.', { abbruch: true });
+          } else {
+            a.fuegeEin('L', 3, q('So')).schritt(9, '„So“ kommt hinten dazu, auf Platz 3. Die <code>ArrayList</code> wächst mit.');
+            a.aus('[Mo, Mi, Fr, So]').schritt(10, 'Ausgabe der Liste mit vier Tagen.');
+          }
+          return a.schritte;
+        }
+      },
+
+      lauf3: {
+        eingabe: { art: 'wahl', label: 'Fassung', werte: [{ text: 'for-each', wert: 'each' }, { text: 'Iterator', wert: 'it' }] },
+        code: function (v) {
+          var z = ['import java.util.ArrayList;', 'import java.util.Arrays;', 'import java.util.Iterator;', 'import java.util.List;', '', 'public class Main {', '    public static void main(String[] args) {',
+            '        «typ:List<String>» «pink:chores» = «violett:new» ArrayList<>(Arrays.asList(«tuerkis:"Abwasch", "Bad putzen", "Flur saugen", "Müll rausbringen"»));'];
+          if (v === 'each') z = z.concat(['        for (String chore : chores) {', '            if (chore.equals("Bad putzen")) {', '                chores.remove(chore);', '            }', '        }']);
+          else z = z.concat(['        «typ:Iterator<String>» «pink:it» = chores.iterator();', '        while (it.hasNext()) {', '            String chore = it.next();', '            if (chore.equals("Bad putzen")) {', '                it.remove();', '            }', '        }']);
+          return z.concat(['        System.out.println(chores);', '    }', '}']);
+        },
+        schritte: function (v) {
+          var a = Kurs.ablauf();
+          a.reihe('L', 'ArrayList<String>', START.map(q)).setze('chores', { ref: 'L' }).schritt(8, 'Der Putzplan mit vier Aufgaben, in einer <code>ArrayList</code>, die schrumpfen darf.');
+          if (v === 'each') {
+            a.zeiger('L', 'for-each', 1).setze('chore', q('Abwasch')).schritt(9, 'Die for-each-Schleife benutzt heimlich einen Iterator. Er liefert „Abwasch“ und steht jetzt vor Fach 1.');
+            a.schritt(10, urteil('chore.equals("Bad putzen")', false) + '. Nichts passiert.', { teil: 'orange', skip: [11] });
+            a.zeiger('L', 'for-each', 2).setze('chore', q('Bad putzen')).schritt(9, 'Nächster Durchgang: Der heimliche Iterator liefert „Bad putzen“ und steht vor Fach 2.');
+            a.schritt(10, urteil('chore.equals("Bad putzen")', true) + '.', { teil: 'orange' });
+            a.loescheFach('L', 1).zeiger('L', 'for-each', 2).schritt(11, '<code>chores.remove(chore)</code> löscht am heimlichen Iterator vorbei. „Flur saugen“ und „Müll rausbringen“ rücken nach vorn. Der heimliche Zeiger merkt davon nichts.');
+            a.ausRot('Exception in thread "main" java.util.ConcurrentModificationException')
+              .schritt(9, 'Nächster Durchgang: Der heimliche Iterator merkt, dass die Liste ohne ihn verändert wurde. Java bricht im Kopf der Schleife ab, nicht in Zeile 11.', { abbruch: true });
+          } else {
+            a.zeiger('L', 'it', 0).setze('it', '→ Zeiger', 'Iterator<String>').schritt(9, '<code>chores.iterator()</code> liefert einen Iterator. Er steht vor Fach 0.');
+            var pos = 0;
+            START.forEach(function (n) {
+              a.schritt(10, urteil('it.hasNext()', true) + ': Es gibt noch einen Wert.', { teil: 'orange' });
+              a.zeiger('L', 'it', pos + 1).setze('chore', q(n)).schritt(11, '<code>next()</code> liefert „' + n + '“ und rückt hinter dieses Fach.');
+              var w = n === 'Bad putzen';
+              a.schritt(12, urteil('chore.equals("Bad putzen")', w) + '.', { teil: 'orange', skip: w ? [] : [13] });
+              if (w) a.loescheFach('L', pos).schritt(13, '<code>it.remove()</code> löscht den Wert, den <code>next()</code> gerade geliefert hat. Die Fächer rücken nach, und der Zeiger rückt mit.');
+              else pos++;
+            });
+            a.schritt(10, urteil('it.hasNext()', false) + '. Die Schleife endet.', { teil: 'orange', skip: [11, 12, 13] });
+            a.zeiger('L', null).loesche('chore').aus('[Abwasch, Flur saugen, Müll rausbringen]').schritt(16, 'Ausgabe: „Bad putzen“ ist weg, ohne Absturz.');
+          }
+          return a.schritte;
+        }
+      }
+    },
+
+    fehler: [
+      { titel: 'remove mit einer Zahl auf List&lt;Integer&gt;', code: ['List<Integer> sizes = new ArrayList<>(Arrays.asList(10, 45, 3, 20));', 'sizes.remove(3);', 'System.out.println(sizes);'], rot: [2], quelle: 'Ausgabe',
+        meldung: '[10, 45, 3]',
+        text: '<p>Gemeint war: Lösch die Zahl 3. Gelöscht wurde aber die 20, der Wert an Platz 3. Es gibt zwei Methoden <code>remove</code>: eine mit einer Nummer (<code>int</code>) und eine mit einem Wert. Steht ein <code>int</code> in den Klammern, nimmt Java immer die mit der Nummer. Bei <code>List&lt;String&gt;</code> fällt das nie auf, bei <code>List&lt;Integer&gt;</code> schon.</p><p>Willst du einen Wert löschen, pack die Zahl selbst in ein <code>Integer</code>-Objekt: <code>sizes.remove(Integer.valueOf(3));</code>. Beim Durchlaufen mit einem Iterator hast du das Problem nicht: <code>it.remove()</code> löscht immer den Wert, den <code>next()</code> zuletzt geliefert hat.</p>' },
+      { titel: 'Löschen in einer Schleife mit Index', code: ['List<String> chores = new ArrayList<>(Arrays.asList("Bad putzen", "Balkon fegen", "Flur saugen"));', 'for (int i = 0; i < chores.size(); i++) {', '    if (chores.get(i).startsWith("B")) {', '        chores.remove(i);', '    }', '}', 'System.out.println(chores);'], rot: [4], quelle: 'Ausgabe',
+        meldung: '[Balkon fegen, Flur saugen]',
+        text: '<p>Alle Aufgaben mit B sollten weg. „Balkon fegen“ ist aber noch da. Bei <code>i = 0</code> löscht <code>remove(0)</code> „Bad putzen“. Wie in Lauf 1 rücken alle anderen nach vorn: „Balkon fegen“ steht jetzt auf Platz 0. Dann wird <code>i</code> zu 1, und Platz 0 wird nie mehr angeschaut. Kein Absturz, kein Rot, nur ein übersprungener Wert.</p><p>Zum Löschen beim Durchlaufen nimmst du einen Iterator und <code>it.remove()</code>.</p>' },
+      { titel: 'In der for-each-Schleife gelöscht', code: ['List<String> chores = new ArrayList<>(Arrays.asList("Abwasch", "Bad putzen", "Flur saugen"));', 'for (String chore : chores) {', '    if (chore.equals("Abwasch")) {', '        chores.remove(chore);', '    }', '}'], rot: [2], quelle: 'Programm',
+        meldung: 'Exception in thread "main" java.util.ConcurrentModificationException',
+        text: '<p>Darunter steht der Stacktrace aus Kapitel 11:</p><div class="konsole">at java.base/java.util.ArrayList$Itr.checkForComodification(ArrayList.java:1095)\nat java.base/java.util.ArrayList$Itr.next(ArrayList.java:1049)\nat Main.main(Main.java:8)</div><p>Lies ihn von unten: Deine Zeile ist die mit <code>Main.main</code>. Sie nennt Zeile 8 der ganzen Datei <code>Main.java</code>. Dort steht der Kopf der for-each-Schleife, oben im Kasten Zeile 2, nicht die Zeile mit <code>remove</code>. Darüber stehen zwei Zeilen aus Javas eigener Klasse <code>ArrayList</code>: Der heimliche Iterator hat in <code>next</code> gemerkt, dass sich die Liste ohne ihn geändert hat.</p><p>Nimm einen Iterator und <code>it.remove()</code>. Vorsicht: Löschst du das vorletzte Element, gibt es keine Exception. Die Schleife hört dann ohne Meldung auf, und der letzte Wert wird nie angeschaut. Auch darauf darfst du dich nicht verlassen.</p>' },
+      { titel: 'next() ohne hasNext()', code: ['List<String> chores = new ArrayList<>();', 'Iterator<String> it = chores.iterator();', 'String first = it.next();'], rot: [3], quelle: 'Programm',
+        meldung: 'Exception in thread "main" java.util.NoSuchElementException',
+        text: '<p>Die Liste ist leer, es gibt also kein erstes Element. <code>next()</code> bricht ab. Dasselbe kann passieren, wenn du in einem Durchgang zweimal <code>next()</code> aufrufst: Beim letzten Wert holt der zweite Aufruf einen, den es nicht mehr gibt.</p><p>Frag vor jedem <code>next()</code> mit <code>hasNext()</code>, am besten als Bedingung der <code>while</code>-Schleife, und ruf <code>next()</code> genau einmal pro Durchgang auf.</p>' },
+      { titel: 'Die Bedingung mit &lt;= statt &lt;', code: ['for (int i = 0; i <= chores.size(); i++) {', '    System.out.println(chores.get(i));', '}'], rot: [1], quelle: 'Programm',
+        meldung: 'Exception in thread "main" java.lang.IndexOutOfBoundsException: Index 3 out of bounds for length 3',
+        text: '<p>Die Liste hat drei Werte auf den Plätzen 0, 1 und 2. Mit <code>&lt;=</code> läuft die Schleife auch noch mit <code>i = 3</code> und fragt nach einem Platz, den es nicht gibt. Die drei Werte werden noch ausgegeben, dann bricht das Programm ab. Der Stacktrace nennt die Zeile mit <code>get(i)</code>, die Ursache ist aber das <code>&lt;=</code> in Zeile 1. Richtig ist <code>i &lt; chores.size()</code>, wie bei Arrays in Kapitel 10.</p>' }
+    ],
+
+    fragen: [
+      { art: 'wahl', frage: 'Bei welcher Aufgabe brauchst du die for-Schleife mit Index? For-each reicht dort nicht.',
+        optionen: [
+          { t: 'Jede zweite Aufgabe des Plans ausgeben, ab Platz 1', ok: true, warum: 'Richtig. Du brauchst die Nummern 1, 3, 5 … und Schritte von 2. Das geht nur mit <code>for (int i = 1; i &lt; chores.size(); i = i + 2)</code>.' },
+          { t: 'Jede Aufgabe des Plans einmal ausgeben', warum: 'Hier liest du jeden Wert genau einmal, von vorn nach hinten. Dafür reicht for-each. Die Nummer brauchst du nicht.' },
+          { t: 'Zählen, wie viele Aufgaben mit „B“ anfangen', warum: 'Auch hier liest du jeden Wert einmal und zählst mit, wie in Kapitel 10. Dafür reicht for-each.' }
+        ] },
+      { art: 'wahl', frage: 'Was gibt das Programm aus?',
+        code: ['List<String> chores = new ArrayList<>();', 'chores.add("Bad");', 'chores.add("Flur");', 'chores.add(0, "Abwasch");', 'chores.remove("Bad");', 'System.out.println(chores.get(1));'],
+        optionen: [
+          { t: 'Flur', ok: true, warum: 'Richtig. Nach Zeile 4 steht da [Abwasch, Bad, Flur]. Nach Zeile 5 [Abwasch, Flur]. „Flur“ ist auf Platz 1 nachgerückt.' },
+          { t: 'Bad', warum: '„Bad“ wurde in Zeile 5 gelöscht. Danach rückt „Flur“ von Platz 2 auf Platz 1 nach.' },
+          { t: 'Abwasch', warum: '„Abwasch“ steht auf Platz 0, denn <code>add(0, …)</code> fügt vorn ein. Gefragt ist Platz 1.' }
+        ] },
+      { art: 'wahl', frage: '<code>sizes</code> ist eine <code>List&lt;Integer&gt;</code> mit den Werten [5, 9, 1]. Was steht nach <code>sizes.remove(1);</code> darin?', mono: true,
+        optionen: [
+          { t: '[5, 1]', ok: true, warum: 'Richtig. <code>remove(1)</code> mit einem <code>int</code> löscht den Wert an Platz 1, also die 9.' },
+          { t: '[5, 9]', warum: 'Das wäre richtig, wenn Java die Zahl 1 löschen würde. Steht aber ein <code>int</code> in den Klammern, löscht Java den Wert an diesem Platz. Platz 1 hat die 9.' },
+          { t: '[9, 1]', warum: 'Platz 0 hat die 5, Platz 1 die 9. Gelöscht wird also die 9, nicht die 5.' }
+        ] },
+      { art: 'reihenfolge', frage: 'Bring die Zeilen in die richtige Reihenfolge: Alle Aufgaben, die mit „B“ anfangen, sollen aus dem Plan.',
+        zeilen: ['Iterator<String> it = chores.iterator();', 'while (it.hasNext()) {', '    String chore = it.next();', '    if (chore.startsWith("B")) {', '        it.remove();', '    }', '}'] },
+      { art: 'zuordnen', frage: 'Welche Exception passt zu welcher Ursache? Ordne zu.',
+        paare: [
+          ['NoSuchElementException', 'next() aufgerufen, obwohl kein Element mehr da ist', 'Kein (nächstes) Element: Das sagt <code>NoSuchElementException</code>.'],
+          ['ConcurrentModificationException', 'die Liste in einer for-each-Schleife verändert', 'Die Liste wurde verändert, während for-each über sie lief.'],
+          ['UnsupportedOperationException', 'add auf einer Liste aus Arrays.asList', 'Diese Liste hat eine feste Größe und kann nicht wachsen.'],
+          ['IndexOutOfBoundsException', 'get mit einer Nummer, die es nicht gibt', 'Der Index liegt außerhalb der Liste, etwa bei <code>i &lt;= size()</code>.']
+        ],
+        richtig: 'Alles richtig zugeordnet.', falsch: 'Noch nicht ganz.' }
+    ],
+
+    aufgaben: [
+      { titel: 'Aufgabe 1: Dringendes nach vorn, Plan aufteilen', datei: 'ChoreList.java, Methoden addUrgent und forPerson', befehl: './gradlew test --tests "*k16.ChoreListTest"',
+        text: '<p><code>ChoreList</code> hat den Plan im Attribut <code>chores</code> vom Typ <code>List&lt;String&gt;</code>. <code>add</code> und <code>getChores</code> sind fertig.</p><ol><li><code>addUrgent(String chore)</code> stellt eine dringende Aufgabe an den Anfang des Plans. Steht sie schon im Plan, passiert nichts: Sie wird nicht doppelt eingetragen und auch nicht nach vorn verschoben.</li><li><code>forPerson(int first)</code>: Zwei Leute teilen sich den Plan abwechselnd. <code>first</code> ist 0 oder 1. Die Methode gibt eine <em>neue</em> Liste mit den Aufgaben auf den Plätzen <code>first</code>, <code>first + 2</code>, <code>first + 4</code> und so weiter zurück. Der Plan selbst bleibt unverändert.</li></ol><table><tr><th>Plan</th><th>Aufruf</th><th>Ergebnis</th></tr><tr><td>[Abwasch, Bad, Flur, Küche, Müll]</td><td><code>forPerson(0)</code></td><td>[Abwasch, Flur, Müll]</td></tr><tr><td>[Abwasch, Bad, Flur, Küche, Müll]</td><td><code>forPerson(1)</code></td><td>[Bad, Küche]</td></tr><tr><td>[Bad, Flur]</td><td><code>addUrgent("Müll")</code></td><td>[Müll, Bad, Flur]</td></tr></table><p>Ein leerer Plan ergibt bei <code>forPerson</code> eine leere Liste. Die Methodenköpfe bleiben unverändert.</p><p>Aufgabe 1 und 2 haben eine gemeinsame Testdatei <code>ChoreListTest</code>. Die Tests für Aufgabe 1 stehen darin im Abschnitt „Aufgabe 1“. Solange Aufgabe 2 nicht gelöst ist, bleiben die Tests im Abschnitt „Aufgabe 2“ rot.</p>',
+        tipps: ['<code>addUrgent</code>: ein <code>if</code> mit <code>!chores.contains(chore)</code>, darin <code>add</code> mit dem Platz 0.', '<code>forPerson</code>: Leg mit <code>new ArrayList&lt;&gt;()</code> eine neue Liste an. Die <code>for</code>-Schleife beginnt bei <code>first</code>, die Bedingung ist <code>i &lt; chores.size()</code>, der Schritt <code>i = i + 2</code>. Hol mit <code>get(i)</code> und füg mit <code>add</code> in die neue Liste ein. Gib die neue Liste zurück.'],
+        loesung: ['public void addUrgent(String chore) {', '    if (!chores.contains(chore)) {', '        chores.add(0, chore);', '    }', '}', '',
+          'public List<String> forPerson(int first) {', '    List<String> mine = new ArrayList<>();', '    for (int i = first; i < chores.size(); i = i + 2) {', '        mine.add(chores.get(i));', '    }', '    return mine;', '}'] },
+      { titel: 'Aufgabe 2: Erledigtes streichen', datei: 'ChoreList.java, Methode removeDone', befehl: './gradlew test --tests "*k16.ChoreListTest"',
+        text: '<p><code>removeDone(List&lt;String&gt; done)</code> streicht alle erledigten Aufgaben aus dem Plan. <code>done</code> ist die Liste der erledigten Aufgaben. Steht eine erledigte Aufgabe mehrmals im Plan, fallen alle diese Einträge weg. Die übrigen behalten ihre Reihenfolge.</p><table><tr><th>Plan vorher</th><th><code>done</code></th><th>Plan nachher</th></tr><tr><td>[Abwasch, Bad, Flur, Küche, Müll]</td><td>[Bad, Flur]</td><td>[Abwasch, Küche, Müll]</td></tr><tr><td>[Bad, Abwasch, Flur, Abwasch]</td><td>[Abwasch]</td><td>[Bad, Flur]</td></tr></table><p>Der Test hat Fälle, in denen zwei erledigte Aufgaben direkt hintereinander stehen. Eine Schleife mit Index überspringt dann eine (zweiter Fehler oben), for-each bricht ab. Die Zeile <code>public void removeDone(List&lt;String&gt; done) {</code> bleibt unverändert.</p>',
+        tipps: ['Geh mit einem Iterator durch <code>chores</code>, genau wie im Abschnitt „Löschen beim Durchlaufen“. Merk dir den Wert von <code>it.next()</code> in einer Variable.', 'Ob eine Aufgabe erledigt ist, fragst du die andere Liste: <code>done.contains(chore)</code>. Ist das wahr, löschst du mit <code>it.remove()</code>.'],
+        loesung: ['public void removeDone(List<String> done) {', '    Iterator<String> it = chores.iterator();', '    while (it.hasNext()) {', '        String chore = it.next();', '        if (done.contains(chore)) {', '            it.remove();', '        }', '    }', '}'] },
+      { titel: 'Aufgabe 3: Lange Aufgaben aussortieren', datei: 'ChoreTimer.java, Methode removeLongerThan', befehl: './gradlew test --tests "*k16.ChoreTimerTest"',
+        text: '<p><code>ChoreTimer</code> hat im Attribut <code>minutes</code> vom Typ <code>List&lt;Integer&gt;</code> die Dauer jeder Aufgabe in Minuten. <code>removeLongerThan(int limit)</code> sortiert alle Aufgaben aus, die länger als <code>limit</code> Minuten dauern. Eine Aufgabe mit genau <code>limit</code> Minuten bleibt. Die Methode gibt die Summe der entfernten Minuten zurück (Summe wie in Kapitel 10).</p><table><tr><th><code>minutes</code> vorher</th><th>Aufruf</th><th>nachher</th><th>Rückgabe</th></tr><tr><td>[10, 45, 60, 5, 30]</td><td><code>removeLongerThan(25)</code></td><td>[10, 5]</td><td>135</td></tr><tr><td>[25, 26, 24]</td><td><code>removeLongerThan(25)</code></td><td>[25, 24]</td><td>26</td></tr></table><p>Ersetz die Zeile <code>return -1;</code>. Denk an den ersten Fehler oben: <code>minutes.remove(…)</code> mit einem <code>int</code> löscht einen Platz, nicht die Zahl.</p>',
+        tipps: ['Wieder ein Iterator, diesmal <code>Iterator&lt;Integer&gt;</code>. Java packt jede Zahl selbst aus: <code>int duration = it.next();</code>.', 'Ist <code>duration &gt; limit</code>, löschst du mit <code>it.remove()</code> und zählst <code>duration</code> zu einer Summe dazu, die vor der Schleife bei 0 beginnt. Nach der Schleife gibst du die Summe zurück.'],
+        loesung: ['public int removeLongerThan(int limit) {', '    int sum = 0;', '    Iterator<Integer> it = minutes.iterator();', '    while (it.hasNext()) {', '        int duration = it.next();', '        if (duration > limit) {', '            it.remove();', '            sum = sum + duration;', '        }', '    }', '    return sum;', '}'] }
+    ]
+  });
+})();
+</script>
+</body>
+</html>

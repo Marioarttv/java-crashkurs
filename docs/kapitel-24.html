@@ -1,0 +1,359 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kapitel 24: Interfaces – Java-Crashkurs</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:ital,wght@0,400;0,700;1,400&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="kurs.css">
+</head>
+<body>
+<main class="kurs">
+
+  <p class="vorwissen">Das solltest du schon kennen: abstrakte Klassen, statischer und dynamischer Typ und dynamisches Binden aus Kapitel 23, Klassenköpfe nur auf Anweisung ändern aus Kapitel 22, Konstanten und <code>Optional</code> aus Kapitel 21, das <code>TreeSet</code> aus Kapitel 18 und <code>Integer</code> mit Autoboxing aus Kapitel 14.</p>
+
+  <p>Eine Kalender-App erinnert dich an Termine. Wie lange vorher sie klingelt, ist nicht bei jedem Termin gleich. Bei wichtigen Terminen will die eine Person früher gewarnt werden. Eine andere will Termine am frühen Morgen schon am Abend vorher sehen. Die App soll beides können und morgen vielleicht eine dritte Art.</p>
+  <p>Die App selbst muss dafür nur eines wissen: Jede Regel kann sagen, wie viele Minuten vor einem Termin sie erinnern will. Wie sie das ausrechnet, ist Sache der Regel. Die App verlässt sich auf ein Versprechen. Für so ein Versprechen hat Java das Interface.</p>
+
+  <h2>Ein Versprechen ohne Code: interface</h2>
+  <p>Ein <strong>Interface</strong> ist ein Typ mit <code>interface</code>, der nur Methodenköpfe festlegt; Klassen versprechen mit <code>implements</code>, sie zu schreiben. So sieht das Interface für die Regeln aus:</p>
+  <div class="code" data-code='public «violett:interface» «pink:ReminderRule» {
+    «typ:int» «pink:minutesBefore»(int startMinute, int priority);
+}'></div>
+
+  <div class="aufbau">
+    <div class="teil" data-farbe="violett"><span class="stueck">interface</span><span class="heisst"><b>Das Wort interface</b>Steht statt <code>class</code>. Die Datei heißt wie das Interface: <code>ReminderRule.java</code>.</span></div>
+    <div class="teil" data-farbe="pink"><span class="stueck">ReminderRule</span><span class="heisst"><b>Der Name</b>Unter diesem Namen benutzt du das Interface als Typ.</span></div>
+    <div class="teil" data-farbe="typ"><span class="stueck">int</span><span class="heisst"><b>Der Rückgabetyp</b>Was jede Regel liefern muss: eine ganze Zahl.</span></div>
+    <div class="teil" data-farbe="pink"><span class="stueck">minutesBefore(…);</span><span class="heisst"><b>Der Methodenkopf</b>Mit Semikolon, ohne Rumpf: nur das Versprechen.</span></div>
+  </div>
+
+  <p class="vorlesen">Jede <span class="t-pink"><code>ReminderRule</code></span> verspricht: Gib mir die Startzeit und die Wichtigkeit eines Termins, und ich liefere eine <span class="t-typ">ganze Zahl</span>, die Minuten vorher.</p>
+  <p>Die Startzeit zählt in Minuten nach Mitternacht: 420 ist 7:00 Uhr, 600 ist 10:00 Uhr. Die Wichtigkeit geht von 1 bis 3. Die Methode sieht aus wie eine abstrakte Methode aus Kapitel 23, nur ohne das Wort <code>abstract</code>. In einem Interface sind Methodenköpfe von selbst abstrakt und <code>public</code>. Deshalb musst du sie in der Klasse, die das Interface umsetzt, mit <code>public</code> schreiben.</p>
+
+  <h2>Eine Klasse hält das Versprechen: implements</h2>
+  <p><strong><code>implements</code></strong> ist das Wort im Klassenkopf, hinter dem die Interfaces stehen, die die Klasse erfüllt. Die erste Regel heißt <code>PriorityRule</code>: Je wichtiger der Termin, desto früher die Erinnerung, 15 Minuten je Stufe.</p>
+  <div class="code" data-code='public class «pink:PriorityRule» «violett:implements» «typ:ReminderRule» {
+    public static final int MINUTES_PER_LEVEL = 15;
+
+    @Override
+    public int minutesBefore(int startMinute, int priority) {
+        return MINUTES_PER_LEVEL * priority;
+    }
+}'></div>
+  <p class="vorlesen">Die Klasse <span class="t-pink"><code>PriorityRule</code></span> <span class="t-violett">erfüllt</span> das Interface <span class="t-typ"><code>ReminderRule</code></span>: Sie schreibt jede Methode, die es verspricht.</p>
+  <p>Das sieht aus wie Überschreiben aus Kapitel 22: derselbe Kopf, <code>@Override</code> darüber, <code>public</code> davor. Die zweite Regel heißt <code>EarlyRule</code>. Sie kündigt Termine vor 8:00 Uhr schon am Vorabend um 20:00 Uhr an, alle anderen 30 Minuten vorher. Die Startzeit benutzt <code>PriorityRule</code> gar nicht, die Wichtigkeit benutzt <code>EarlyRule</code> nicht. Jede Regel nimmt aus den Parametern, was sie braucht.</p>
+
+  <h2>Das Interface als Typ</h2>
+  <p>Ein Interface ist ein Typ, wie eine Oberklasse. Eine Variable vom Typ <code>ReminderRule</code> darf auf ein Objekt jeder Klasse zeigen, die <code>ReminderRule</code> implementiert. Wie eine abstrakte Oberklasse in Kapitel 23 darf ein Interface auch als Typparameter stehen: In eine <code>List&lt;ReminderRule&gt;</code> passen Objekte jeder Klasse, die <code>ReminderRule</code> implementiert, gemischt. Was du über die Variable aufrufen darfst, sagt der statische Typ: nur <code>minutesBefore</code>. Welche Fassung läuft, sagt das Objekt. Das kennst du aus Kapitel 23.</p>
+  <p>Im Lauf geht es um einen Termin um 7:00 Uhr (Minute 420) mit Wichtigkeit 2. Wähl die Regel aus und vergleich die Zahlen. Auf der Karte steht unter dem Klassennamen, welches Interface die Klasse erfüllt.</p>
+
+  <div id="lauf1"></div>
+
+  <p>Dieselbe Zeile 4, zwei Ergebnisse: 30 Minuten oder 660 Minuten. 660 Minuten vor 7:00 Uhr ist 20:00 Uhr am Vorabend. <code>main</code> musste dafür nichts über die beiden Klassen wissen. Es kennt nur das Versprechen.</p>
+  <p>Von einem Interface gibt es keine Objekte, wie von einer abstrakten Klasse: <code>new ReminderRule()</code> geht nicht. Es gibt nur Objekte von Klassen, die es implementieren.</p>
+  <p>Jetzt kannst du den Satz aus Kapitel 16 auflösen: <code>List</code> ist ein Interface, und <code>ArrayList</code> implementiert es. Deshalb darfst du <code>List&lt;String&gt; names = new ArrayList&lt;&gt;();</code> schreiben: statischer Typ <code>List</code>, dynamischer Typ <code>ArrayList</code>. Genauso in Kapitel 17: <code>Queue</code> ist ein Interface, und <code>ArrayDeque</code> und <code>LinkedList</code> implementieren es beide.</p>
+  <p>Eine Klasse hat genau eine Oberklasse, aber beliebig viele Interfaces. Im Klassenkopf steht zuerst <code>extends</code> mit der Oberklasse, dann <code>implements</code> mit allen Interfaces, durch Kommas getrennt.</p>
+
+  <h2>Eine Methode mit Rumpf im Interface: default</h2>
+  <p>Manche Regeln gelten nicht für jeden Termin. Dafür bekommt das Interface eine zweite Methode, <code>appliesTo</code>. Sie hat einen Rumpf und das Wort <code>default</code> davor. Eine <strong><code>default</code>-Methode</strong> ist eine Methode mit Rumpf in einem Interface; Klassen bekommen sie geschenkt und dürfen sie überschreiben.</p>
+  <div class="code" data-code='public interface ReminderRule {
+    int minutesBefore(int startMinute, int priority);
+
+    «violett:default» boolean appliesTo(int priority) {
+        return true;
+    }
+}' data-legende="violett=Schlüsselwort"></div>
+  <p>Ohne eigene Fassung gilt jede Regel für jeden Termin: <code>true</code>. <code>EarlyRule</code> übernimmt das so. <code>PriorityRule</code> überschreibt <code>appliesTo</code>: Sie erinnert erst ab Wichtigkeit 2 (<code>return priority &gt;= 2;</code>).</p>
+  <p>Implementiert eine Klasse zwei Interfaces, die beide eine <code>default</code>-Methode mit demselben Kopf mitbringen, weiß Java nicht, welche gelten soll. Dann muss die Klasse die Methode selbst überschreiben. Sonst meldet VS Code einen Fehler, der mit „Duplicate default methods named …“ beginnt.</p>
+
+  <h2>Ein Verhalten zum Austauschen: die Strategie</h2>
+  <p>Eine Erinnerung (<code>Reminder</code>) hat einen Titel, eine Startzeit, eine Wichtigkeit und eine Regel. Die Regel ist ein Attribut vom Typ <code>ReminderRule</code>. Welche Regel es ist, bestimmt, wer die Erinnerung baut: <code>new Reminder("Yoga", 420, 1, new EarlyRule())</code>.</p>
+  <p>Dieser Aufbau hat einen Namen. Eine <strong>Strategie</strong> (Strategy-Muster) ist ein Verhalten als eigenes Objekt in einem Attribut vom Typ eines Interfaces; die Klasse fragt es und rechnet mit der Antwort weiter, ein anderes Objekt bringt ein anderes Verhalten mit. <code>Reminder</code> muss keine einzige Regel kennen. Kommt eine neue Art von Regel dazu, bleibt <code>Reminder</code>, wie es ist.</p>
+  <p>Im Lauf fragt eine Erinnerung mit Wichtigkeit 1, ob sie überhaupt klingeln soll: <code>r.isActive()</code>. Dafür fragt sie ihre Regel. Wähl die Regel und achte auf die Zeile „läuft: … aus …“ auf der Karte der Regel.</p>
+
+  <div id="lauf2"></div>
+
+  <p>Bei <code>EarlyRule</code> kam <code>appliesTo</code> aus dem Interface, denn die Klasse hat keine eigene Fassung. Bei <code>PriorityRule</code> lief ihre eigene Fassung. Welche Fassung läuft, entscheidet auch hier das Objekt. In Aufgabe 2 rechnest du mit der Antwort der Regel weiter: Wann genau klingelt es?</p>
+
+  <h2>Eine Reihenfolge festlegen: Comparable</h2>
+  <p>Am Abend soll die App alle Erinnerungen des nächsten Tages der Uhrzeit nach zeigen. Ein <code>TreeSet</code> aus Kapitel 18 hält seine Elemente sortiert. Bei Texten und Zahlen weiß es, wie. Bei einer eigenen Klasse wie <code>Reminder</code> muss die Klasse es selbst sagen.</p>
+  <p>Dafür gibt es ein fertiges Interface. <strong><code>Comparable</code></strong> ist ein Interface der Java-API: <code>compareTo</code> sagt, ob ein Objekt vor (negativ), gleich (0) oder nach (positiv) einem anderen kommt. Im Klassenkopf steht der Typ in spitzen Klammern dazu, wie bei <code>List&lt;String&gt;</code>: <code>Comparable&lt;Reminder&gt;</code> heißt „vergleichbar mit einer anderen <code>Reminder</code>“.</p>
+  <div class="tabelle-rahmen"><table class="tabelle">
+    <tr><th><code>a.compareTo(b)</code> liefert …</th><th>heißt</th></tr>
+    <tr><td>eine negative Zahl</td><td><code>a</code> kommt vor <code>b</code></td></tr>
+    <tr><td>0</td><td><code>a</code> und <code>b</code> gelten als gleich</td></tr>
+    <tr><td>eine positive Zahl</td><td><code>a</code> kommt nach <code>b</code></td></tr>
+  </table></div>
+  <p>Wie groß die Zahl ist, spielt keine Rolle, nur ihr Vorzeichen. Auch <code>String</code> implementiert <code>Comparable</code> und vergleicht nach dem Alphabet: <code>"Arzt".compareTo("Kino")</code> ist negativ, denn A kommt vor K.</p>
+  <p>Im Lauf vergleicht eine gekürzte <code>Reminder</code>-Klasse nur die Startzeiten. Ändere die Startzeit des Zahnarzttermins. Probier auch 750: Dann beginnt er genau wie das Mittagessen.</p>
+
+  <div id="lauf3"></div>
+
+  <p>Das <code>TreeSet</code> ruft beim Einfügen selbst <code>compareTo</code> auf und setzt jede Erinnerung an ihre Stelle. Die Vergleiche im Inneren zeigt der Lauf nicht. Wichtig ist das Ergebnis: Die for-each-Schleife liefert die Erinnerungen der Uhrzeit nach.</p>
+  <p>Bei 750 fehlte das Mittagessen. <code>compareTo</code> lieferte 0, und 0 heißt für das <code>TreeSet</code>: gleich. Ein <code>TreeSet</code> nimmt nichts doppelt auf. Von zwei verschiedenen Terminen zur selben Uhrzeit ginge so der zweite verloren. Wie du das verhinderst, ist ein Teil von Aufgabe 3.</p>
+
+  <h2>Abstrakte Klasse oder Interface?</h2>
+  <p>Beide legen Methoden fest, die andere Klassen schreiben müssen, und von beiden gibt es keine eigenen Objekte. Trotzdem passen sie zu verschiedenen Aufgaben:</p>
+  <div class="tabelle-rahmen"><table class="tabelle">
+    <tr><th>Abstrakte Klasse (Kapitel 23)</th><th>Interface</th></tr>
+    <tr><td>Die Unterklassen sind Arten von etwas Gemeinsamem: Jeder Abschnitt ist ein <code>Segment</code>.</td><td>Ganz verschiedene Klassen können dasselbe: Etwas lässt sich vergleichen, etwas braucht Minuten im Kalender.</td></tr>
+    <tr><td>Sie darf Attribute und einen Konstruktor haben.</td><td>Es hat keine Attribute für seine Objekte und keinen Konstruktor. Erlaubt sind nur Konstanten wie in Kapitel 21.</td></tr>
+    <tr><td>Eine Klasse erbt von genau einer Oberklasse.</td><td>Eine Klasse darf beliebig viele Interfaces implementieren.</td></tr>
+  </table></div>
+
+  <div class="merke">
+    <h3>Sieben Regeln zum Merken</h3>
+    <ol>
+      <li>Ein Interface (<code>public interface Name { … }</code>) legt Methodenköpfe mit Semikolon fest, dazu höchstens <code>default</code>-Methoden mit Rumpf. Es hat keine Attribute für seine Objekte (nur Konstanten) und keinen Konstruktor, und es gibt keine Objekte von ihm.</li>
+      <li>Die Methodenköpfe in einem Interface sind von selbst <code>public</code>. Die Klasse, die sie schreibt, muss deshalb <code>public</code> davorsetzen, sonst meldet VS Code einen Fehler.</li>
+      <li><code>implements</code> im Klassenkopf verspricht: Diese Klasse schreibt jede Methode des Interfaces, die keinen Rumpf hat, mit demselben Kopf und <code>@Override</code>, wenn sie sie nicht schon von ihrer Oberklasse erbt. Nur eine abstrakte Klasse darf das Schreiben ihren Unterklassen überlassen. Eine Klasse hat genau eine Oberklasse (außer <code>Object</code> selbst), aber beliebig viele Interfaces.</li>
+      <li>Ein Interface ist ein Typ für Variablen, Attribute, Parameter und Rückgabewerte, auch als Typparameter wie in <code>List&lt;ReminderRule&gt;</code>. Welche Fassung einer Methode läuft, entscheidet das Objekt.</li>
+      <li>Eine <code>default</code>-Methode hat im Interface einen Rumpf. Klassen bekommen sie geschenkt und dürfen sie überschreiben. Bringen zwei Interfaces dieselbe <code>default</code>-Methode mit, muss die Klasse sie überschreiben.</li>
+      <li>Strategie: Steckt ein Verhalten als Objekt in einem Attribut vom Typ eines Interfaces, tauschst du das Verhalten aus, indem du ein anderes Objekt übergibst. Die Klasse selbst bleibt, wie sie ist.</li>
+      <li><code>Comparable&lt;…&gt;</code> verlangt <code>compareTo</code>: negativ heißt davor, 0 gleich, positiv danach. Ein <code>TreeSet</code> sortiert damit. Liefert <code>compareTo</code> gegen ein Element, das schon drin ist, 0, nimmt es das neue nicht auf.</li>
+    </ol>
+  </div>
+
+  <h2>Fünf häufige Fehler verstehen und beheben</h2>
+  <p>Bei Interfaces arbeiten zwei Dateien zusammen: das Interface und die Klasse, die es implementiert. Die Meldung steht oft an der Klasse und nennt das Interface.</p>
+  <div id="fehler"></div>
+
+  <h2>Kurz geprüft: Wer verspricht was?</h2>
+  <p>Fünf kurze Aufgaben zum Mitdenken. Überleg bei jeder: Was verspricht das Interface, und was schreibt die Klasse selbst?</p>
+  <div id="fragen"></div>
+
+  <h2>Jetzt schreibst du selbst: drei Aufgaben im Projekt</h2>
+  <p>Die Aufgaben liegen im Ordner <code>src/main/java/de/phl/crashkurs/k24</code>. Dort findest du <code>ReminderRule.java</code>, <code>PriorityRule.java</code>, <code>EarlyRule.java</code>, <code>Reminder.java</code>, <code>Day.java</code> und <code>Commute.java</code>. Geh bei jeder Aufgabe in diesen vier Schritten vor:</p>
+  <ol class="schritte">
+    <li>Lies, welches Interface im Spiel ist und welche Methodenköpfe es festlegt.</li>
+    <li>Schau nach, welche Klasse es implementiert und welche Methoden es dort schon gibt. Benutz sie, statt sie neu zu schreiben.</li>
+    <li>Schreib deinen Code an die Stellen mit <code>TODO</code>. Einen Klassenkopf änderst du nur in Aufgabe 1, weil sie es ausdrücklich verlangt.</li>
+    <li>Starte den Test. Ist er rot, lies die Meldung. Sie sagt dir auf Deutsch, welcher Fall noch nicht stimmt.</li>
+  </ol>
+  <p>So startest du einen Test: Öffne die Testdatei und klick links neben dem Klassennamen auf den grünen Pfeil. Oder tippe den Befehl aus der Aufgabe ins Terminal (unter Windows <code>.\gradlew.bat</code> statt <code>./gradlew</code>). Am Anfang sind alle Tests dieses Kapitels rot.</p>
+  <div id="aufgaben"></div>
+
+</main>
+
+<script src="kurs.js"></script>
+<script>
+(function () {
+  var urteil = Kurs.urteil;
+
+  /* ---------- Dateien der Läufe ---------- */
+  var RR1 = ['public «violett:interface» «pink:ReminderRule» {', '    int minutesBefore(int startMinute, int priority);', '}'];
+  var RR2 = ['public interface ReminderRule {', '    int minutesBefore(int startMinute, int priority);', '', '    «violett:default» boolean appliesTo(int priority) {', '        return true;', '    }', '}'];
+  var PRIO_KOPF = ['public class «pink:PriorityRule» «violett:implements» «typ:ReminderRule» {', '    public static final int MINUTES_PER_LEVEL = 15;', '',
+    '    @Override', '    public int minutesBefore(int startMinute, int priority) {', '        return MINUTES_PER_LEVEL * priority;', '    }'];
+  var PRIO1 = PRIO_KOPF.concat(['}']);
+  var PRIO2 = PRIO_KOPF.concat(['', '    @Override', '    public boolean appliesTo(int priority) {', '        return priority >= 2;', '    }', '}']);
+  var EARLY = ['public class «pink:EarlyRule» «violett:implements» «typ:ReminderRule» {', '    public static final int MORNING = 480;', '    public static final int EVENING = 1200;', '    public static final int LEAD = 30;', '',
+    '    @Override', '    public int minutesBefore(int startMinute, int priority) {', '        if (startMinute < MORNING) {', '            return startMinute + (1440 - EVENING);', '        }', '        return LEAD;', '    }', '}'];
+  var REM2 = ['public class Reminder {', '    private String title;', '    private int startMinute;', '    private int priority;', '    private «typ:ReminderRule» rule;', '',
+    '    public Reminder(String title, int startMinute, int priority, ReminderRule rule) {', '        this.title = title;', '        this.startMinute = startMinute;', '        this.priority = priority;', '        this.rule = rule;', '    }', '',
+    '    public boolean isActive() {', '        return rule.appliesTo(priority);', '    }', '}'];
+  var REM3 = ['public class Reminder «violett:implements» «typ:Comparable<Reminder>» {', '    private String title;', '    private int startMinute;', '',
+    '    public Reminder(String title, int startMinute) {', '        this.title = title;', '        this.startMinute = startMinute;', '    }', '',
+    '    public String getTitle() {', '        return title;', '    }', '',
+    '    @Override', '    public int compareTo(Reminder other) {', '        return startMinute - other.startMinute;', '    }', '}'];
+  function regel(a, id, klasse) { return a.objekt(id, klasse, [], { interfaces: ['ReminderRule'] }); }
+
+  Kurs.start({
+    nr: 24,
+    legende: { violett: 'Schlüsselwort', pink: 'Name', typ: 'Typ, auch das Interface hinter implements', tuerkis: 'Werte, die hineingehen' },
+
+    laeufe: {
+      lauf1: {
+        untereinander: true,
+        eingabe: { art: 'wahl', label: 'Regel', werte: ['PriorityRule', 'EarlyRule'] },
+        dateien: function (v) {
+          return [{ name: 'Main.java', code: ['public class Main {', '    public static void main(String[] args) {', '        «typ:ReminderRule» rule = new ' + v + '();',
+            '        System.out.println(rule.minutesBefore(«tuerkis:420, 2»));', '    }', '}'] },
+            { name: 'ReminderRule.java', code: RR1 }, { name: v + '.java', code: v === 'PriorityRule' ? PRIO1 : EARLY }];
+        },
+        schritte: function (v) {
+          var a = Kurs.ablauf().datei('Main.java'), p = v === 'PriorityRule';
+          if (p) a.statisch('PriorityRule', 'MINUTES_PER_LEVEL', 15);
+          else a.statisch('EarlyRule', 'MORNING', 480).statisch('EarlyRule', 'EVENING', 1200).statisch('EarlyRule', 'LEAD', 30);
+          regel(a, '1', v).setze('rule', { ref: '1' }, 'ReminderRule')
+            .schritt(3, 'Ein Objekt ① der Klasse <code>' + v + '</code> entsteht. Die Variable <code>rule</code> hat den statischen Typ <code>ReminderRule</code>. Das darf sie, weil <code>' + v + '</code> das Interface implementiert.');
+          a.schritt(4, '<code>rule.minutesBefore(420, 2)</code>: Der statische Typ <code>ReminderRule</code> hat diesen Methodenkopf (Zeile 2 in <code>ReminderRule.java</code>). Also darfst du die Methode aufrufen. Einen Rumpf hat sie dort nicht.');
+          a.bereich('minutesBefore(…)', v + '.java').setze('this', { ref: '1' }).setze('startMinute', 420).setze('priority', 2).methode('1', v, 'minutesBefore(…)');
+          if (p) {
+            a.schritt(6, 'Es läuft die Fassung aus <code>PriorityRule</code>, denn das Objekt ist eine <code>PriorityRule</code>. 15 * 2 = 30. Die Startzeit spielt keine Rolle.', { gibt: 30 });
+            a.verlasse().methode('1', null).aus('30').schritt(4, 'Ausgabe 30: Die Erinnerung kommt 30 Minuten vorher, um 6:30 Uhr.');
+          } else {
+            a.schritt(8, 'Es läuft die Fassung aus <code>EarlyRule</code>. Liegt der Termin vor 8:00 Uhr? ' + urteil('420 < 480', true) + '.', { teil: 'orange' });
+            a.schritt(9, '420 + (1440 - 1200) = 420 + 240 = 660. Die Wichtigkeit spielt keine Rolle.', { gibt: 660 });
+            a.verlasse().methode('1', null).aus('660').schritt(4, 'Ausgabe 660: 660 Minuten vor 7:00 Uhr ist 20:00 Uhr am Vorabend.');
+          }
+          return a.schritte;
+        }
+      },
+
+      lauf2: {
+        untereinander: true,
+        eingabe: { art: 'wahl', label: 'Regel der Erinnerung', werte: ['EarlyRule', 'PriorityRule'] },
+        dateien: function (v) {
+          return [{ name: 'Main.java', code: ['public class Main {', '    public static void main(String[] args) {', '        Reminder r = new Reminder(«tuerkis:"Yoga", 420, 1, new ' + v + '()»);',
+            '        System.out.println(r.isActive());', '    }', '}'] },
+            { name: 'Reminder.java', code: REM2 }, { name: 'ReminderRule.java', code: RR2 }, { name: v + '.java', code: v === 'PriorityRule' ? PRIO2 : EARLY }];
+        },
+        schritte: function (v) {
+          var a = Kurs.ablauf().datei('Main.java'), p = v === 'PriorityRule';
+          regel(a, '2', v);
+          a.objekt('1', 'Reminder', [['title', '"Yoga"'], ['startMinute', 420], ['priority', 1], ['rule', { ref: '2' }]]).setze('r', { ref: '1' })
+            .schritt(3, 'In Zeile 3 entstehen die Erinnerung ① und ihre Regel ②. Das Attribut <code>rule</code> von ① zeigt auf ②. Die Sprünge in die Konstruktoren sind hier weggelassen.');
+          a.schritt(4, '<code>r.isActive()</code>: Soll diese Erinnerung überhaupt klingeln?');
+          a.bereich('isActive()', 'Reminder.java').setze('this', { ref: '1' }).methode('1', 'Reminder', 'isActive()')
+            .schritt(15, 'Die Erinnerung entscheidet das nicht selbst. Sie fragt ihre Regel ② mit <code>rule.appliesTo(priority)</code>, die Wichtigkeit ist 1.');
+          if (p) {
+            a.bereich('appliesTo(…)', 'PriorityRule.java').setze('this', { ref: '2' }).setze('priority', 1).methode('2', 'PriorityRule', 'appliesTo(…)')
+              .schritt(11, '<code>PriorityRule</code> hat eine eigene Fassung von <code>appliesTo</code>. Sie überschreibt die <code>default</code>-Methode. ' + urteil('1 >= 2', false) + '.', { gibt: false });
+          } else {
+            a.bereich('appliesTo(…)', 'ReminderRule.java').setze('this', { ref: '2' }).setze('priority', 1).methode('2', 'ReminderRule', 'appliesTo(…)')
+              .schritt(5, '<code>EarlyRule</code> hat kein eigenes <code>appliesTo</code>. Also läuft die <code>default</code>-Methode aus dem Interface <code>ReminderRule</code>. Sie liefert immer <code>true</code>.', { gibt: true });
+          }
+          a.verlasse().methode('2', null).schritt(15, 'Zurück in <code>Reminder</code>: Die Antwort der Regel ist auch die Antwort von <code>isActive()</code>.', { gibt: !p });
+          a.verlasse().methode('1', null).aus(String(!p)).schritt(4, 'Ausgabe <code>' + !p + '</code>. ' + (p ? 'Mit <code>PriorityRule</code> klingelt ein Termin der Wichtigkeit 1 nicht.' : 'Mit <code>EarlyRule</code> klingelt jeder Termin.'));
+          return a.schritte;
+        }
+      },
+
+      lauf3: {
+        nebeneinander: true,
+        eingabe: { art: 'zahl', label: 'Startzeit Zahnarzt (Minute)', start: 540, proben: [540, 900, 750], min: 0, max: 1439 },
+        dateien: function (v) {
+          return [{ name: 'Main.java', code: ['import java.util.Set;', 'import java.util.TreeSet;', '', 'public class Main {', '    public static void main(String[] args) {',
+            '        Reminder dentist = new Reminder(«tuerkis:"Zahnarzt", ' + v + '»);', '        Reminder lunch = new Reminder(«tuerkis:"Mittagessen", 750»);', '        Reminder call = new Reminder(«tuerkis:"Anruf", 1080»);',
+            '        System.out.println(dentist.compareTo(lunch));', '        «typ:Set<Reminder>» day = new TreeSet<>();', '        day.add(dentist);', '        day.add(lunch);', '        day.add(call);',
+            '        for (Reminder r : day) {', '            System.out.println(r.getTitle());', '        }', '    }', '}'] },
+            { name: 'Reminder.java', code: REM3 }];
+        },
+        schritte: function (v) {
+          var a = Kurs.ablauf().datei('Main.java');
+          var alle = [{ id: '1', t: 'Zahnarzt', s: v }, { id: '2', t: 'Mittagessen', s: 750 }, { id: '3', t: 'Anruf', s: 1080 }];
+          a.objekt('1', 'Reminder', [['title', '"Zahnarzt"'], ['startMinute', v]]).setze('dentist', { ref: '1' })
+            .schritt(6, 'Der Zahnarzttermin ① beginnt in Minute ' + v + '. Der Sprung in den Konstruktor ist hier weggelassen.');
+          a.objekt('2', 'Reminder', [['title', '"Mittagessen"'], ['startMinute', 750]]).setze('lunch', { ref: '2' }).schritt(7, 'Das Mittagessen ② um 12:30 Uhr (750).');
+          a.objekt('3', 'Reminder', [['title', '"Anruf"'], ['startMinute', 1080]]).setze('call', { ref: '3' }).schritt(8, 'Ein Anruf ③ um 18:00 Uhr (1080).');
+          a.schritt(9, '<code>dentist.compareTo(lunch)</code>: Kommt der Zahnarzt vor dem Mittagessen?');
+          var d = v - 750;
+          a.bereich('compareTo(…)', 'Reminder.java').setze('this', { ref: '1' }).setze('other', { ref: '2' })
+            .schritt(16, '<code>this</code> ist ①, <code>other</code> ist ②. ' + v + ' - 750 = ' + d + '. ' + (d < 0 ? 'Negativ: Der Zahnarzt kommt vor dem Mittagessen.' : d > 0 ? 'Positiv: Der Zahnarzt kommt nach dem Mittagessen.' : '0: Beide beginnen gleichzeitig, für <code>compareTo</code> sind sie gleich.') + ' <code>other.startMinute</code> darf die Methode lesen, obwohl es <code>private</code> ist: Sie steht in <code>Reminder</code> (Kapitel 22).', { gibt: d });
+          a.verlasse().aus(String(d)).schritt(9, 'Ausgabe ' + d + '.');
+          a.menge('S', 'TreeSet<Reminder>', { ordnung: 'sortiert' }).setze('day', { ref: 'S' })
+            .schritt(10, 'Ein leeres <code>TreeSet</code>. Es wird seine Elemente mit <code>compareTo</code> sortieren.');
+          var drin = [];
+          alle.forEach(function (e, i) {
+            var gleich = drin.filter(function (x) { return x.s === e.s; })[0];
+            if (gleich) {
+              a.schritt(11 + i, '<code>add</code> vergleicht ' + ['①', '②', '③'][i] + ' mit <code>compareTo</code>. Gegen „' + gleich.t + '“ liefert es 0: Für das <code>TreeSet</code> ist „' + e.t + '“ gleich „' + gleich.t + '“. <code>add</code> nimmt es nicht auf.');
+              return;
+            }
+            var pos = drin.filter(function (x) { return x.s < e.s; }).length;
+            drin.splice(pos, 0, e);
+            a.hinzu('S', { ref: e.id }, pos)
+              .schritt(11 + i, i === 0 ? '<code>day.add(dentist)</code>: Die Menge ist leer, ① kommt hinein.'
+                : '<code>add</code> vergleicht ' + ['①', '②', '③'][i] + ' mit <code>compareTo</code> mit den Erinnerungen, die schon drin sind, und setzt es an die passende Stelle.');
+          });
+          drin.forEach(function (e, k) {
+            a.setze('r', { ref: e.id }).schritt(14, (k === 0 ? 'Die for-each-Schleife läuft das <code>TreeSet</code> in seiner Reihenfolge ab. ' : '') + '<code>r</code> zeigt auf ' + ['①', '②', '③'][Number(e.id) - 1] + '.');
+            a.aus(e.t).schritt(15, 'Ausgabe „' + e.t + '“.');
+          });
+          a.loesche('r').schritt(14, 'Keine Erinnerung mehr. Die Ausgabe zeigt die Titel der Uhrzeit nach, egal in welcher Reihenfolge <code>add</code> sie bekam.' + (v === 750 ? ' Das Mittagessen fehlt: <code>add</code> hat es nicht aufgenommen.' : ''), { skip: [15] });
+          return a.schritte;
+        }
+      }
+    },
+
+    fehler: [
+      { titel: 'Die Methode aus dem Interface ohne public',
+        code: ['public class Commute implements Plannable {', '    // Attribute, Konstruktor und travelMinutes() wie vorgegeben', '', '    int minutes() {', '        …', '    }', '}'], rot: [4],
+        meldung: 'Cannot reduce the visibility of the inherited method from Plannable',
+        text: '<p>„Reduce the visibility“ heißt „die Sichtbarkeit verringern“. Im Interface ist <code>minutes()</code> von selbst <code>public</code>, auch wenn dort kein <code>public</code> steht. Ohne <code>public</code> wäre die Methode in <code>Commute</code> nur im eigenen Paket sichtbar, also weniger als versprochen. Im Terminal: <span class="meldung">attempting to assign weaker access privileges; was public</span>.</p><p>Schreib <code>public</code> davor, dazu <code>@Override</code> darüber: <code>public int minutes() {</code>.</p>' },
+      { titel: 'implements ergänzt, aber die Methode fehlt',
+        code: ['public class Commute implements Plannable {', '    // Attribute, Konstruktor und travelMinutes() wie vorgegeben', '}'], rot: [1],
+        meldung: 'The type Commute must implement the inherited abstract method Plannable.minutes()',
+        text: '<p>Diese Meldung kennst du fast wörtlich aus Kapitel 23. Mit <code>implements Plannable</code> verspricht <code>Commute</code>, <code>minutes()</code> zu schreiben. Solange die Methode fehlt, ist das Versprechen nicht gehalten, und VS Code unterstreicht den Klassennamen rot.</p><p>In Aufgabe 1 siehst du die Meldung, sobald du <code>implements Plannable</code> ergänzt hast. Sie verschwindet, wenn <code>minutes()</code> dasteht.</p>' },
+      { titel: 'Ein Objekt vom Interface erzeugen',
+        code: ['ReminderRule rule = new ReminderRule();'], rot: [1],
+        meldung: 'Cannot instantiate the type ReminderRule',
+        text: '<p>Von einem Interface gibt es keine Objekte, genau wie von einer abstrakten Klasse. Es ist nur ein Versprechen ohne Rechnung. Im Terminal: <span class="meldung">ReminderRule is abstract; cannot be instantiated</span>.</p><p>Erzeuge ein Objekt einer Klasse, die das Interface implementiert. Die Variable darf den Typ des Interfaces behalten: <code>ReminderRule rule = new PriorityRule();</code>.</p>' },
+      { titel: 'Ein Methodenrumpf im Interface ohne default',
+        code: ['public interface Plannable {', '    int minutes() {', '        return 0;', '    }', '}'], rot: [2],
+        meldung: 'Abstract methods do not specify a body',
+        text: '<p>Ein Methodenkopf im Interface ist von selbst abstrakt, auch ohne das Wort <code>abstract</code>. Deshalb meldet VS Code dasselbe wie bei einer abstrakten Methode mit Rumpf in Kapitel 23. Im Terminal: <span class="meldung">interface abstract methods cannot have body</span>.</p><p>Im Interface steht nur der Kopf mit Semikolon: <code>int minutes();</code>. Den Rumpf schreibt die Klasse. Einen Rumpf im Interface gibt es nur mit <code>default</code> davor, wie bei <code>appliesTo</code>.</p>' },
+      { titel: 'Eine Klasse ohne Comparable im TreeSet',
+        code: ['Set<Commute> ways = new TreeSet<>();', 'ways.add(new Commute(12, 24));'], rot: [2],
+        meldung: "Exception in thread \"main\" java.lang.ClassCastException: class Commute cannot be cast to class java.lang.Comparable (Commute is in unnamed module of loader 'app'; java.lang.Comparable is in module java.base of loader 'bootstrap')", quelle: 'Programm',
+        text: '<p>VS Code meldet nichts. Erst beim Laufen bricht das Programm ab, schon beim ersten <code>add</code>. Das <code>TreeSet</code> will das neue Element mit <code>compareTo</code> einsortieren. Dafür behandelt es das Objekt als <code>Comparable</code> (ein Cast wie in Kapitel 23). <code>Commute</code> implementiert <code>Comparable</code> aber nicht. Den Teil in Klammern über „module“ und „loader“ überliest du.</p><p>Soll eine eigene Klasse in ein <code>TreeSet</code>, braucht sie <code>implements Comparable&lt;…&gt;</code> und ein <code>compareTo</code>, wie <code>Reminder</code>.</p>' }
+    ],
+
+    fragen: [
+      { art: 'wahl', frage: 'Welche Methoden muss Commute schreiben, damit die Klasse kompiliert?',
+        code: ['public class Commute implements Plannable, Comparable<Commute> {', '    // …', '}'],
+        optionen: [
+          { t: 'Nur minutes(), denn eine Klasse darf nur ein Interface wirklich erfüllen.', warum: 'Eine Klasse hat genau eine Oberklasse, aber beliebig viele Interfaces. Jedes davon verspricht seine Methoden, und die Klasse muss alle schreiben.' },
+          { t: 'minutes() aus Plannable und compareTo(Commute other) aus Comparable.', ok: true, warum: 'Richtig. Jedes Interface hinter <code>implements</code> ist ein eigenes Versprechen. Hinter <code>Comparable</code> steht <code>&lt;Commute&gt;</code>, deshalb hat der Parameter von <code>compareTo</code> den Typ <code>Commute</code>.' },
+          { t: 'Keine, denn die Interfaces bringen die Rümpfe mit.', warum: 'Ein Interface legt nur Methodenköpfe fest. Rümpfe bringt es nur bei <code>default</code>-Methoden mit, und weder <code>minutes()</code> noch <code>compareTo</code> ist eine.' }
+        ] },
+      { art: 'wahl', frage: 'In der App sollen ein Weg, ein Termin und eine Pause sagen können, wie viele Minuten sie im Kalender brauchen. Sonst haben die drei nichts gemeinsam, und eine davon erbt schon von einer anderen Klasse. Was passt?',
+        optionen: [
+          { t: 'Ein Interface mit int minutes(), das alle drei implementieren.', ok: true, warum: 'Richtig. Die drei haben nur eine Fähigkeit gemeinsam, keine Attribute. Und eine Klasse, die schon eine Oberklasse hat, kann trotzdem noch ein Interface implementieren.' },
+          { t: 'Eine abstrakte Oberklasse mit abstract int minutes(), von der alle drei erben.', warum: 'Die Klasse, die schon von einer anderen erbt, könnte nicht auch noch von dieser Oberklasse erben: Eine Klasse hat genau eine Oberklasse. Außerdem gibt es keine gemeinsamen Attribute, die eine abstrakte Klasse halten müsste.' },
+          { t: 'In jede Klasse eine Methode minutes() schreiben, ohne extends oder implements.', warum: 'Dann hätte jede Klasse die Methode, aber es gäbe keinen gemeinsamen Typ. Eine Liste mit allen dreien könnte <code>minutes()</code> nicht aufrufen, weil ihr statischer Typ die Methode nicht kennt.' }
+        ] },
+      { art: 'wahl', frage: 'Was liefert der Aufruf in der letzten Zeile, und warum?',
+        code: ['// in PriorityRule:', '// public boolean appliesTo(int priority) { return priority >= 2; }', '', 'ReminderRule rule = new PriorityRule();', 'System.out.println(rule.appliesTo(2));'],
+        optionen: [
+          { t: 'true: PriorityRule überschreibt appliesTo, und 2 >= 2 ist wahr.', ok: true, warum: 'Richtig. Das Objekt ist eine <code>PriorityRule</code>, und ihre eigene Fassung läuft. <code>&gt;=</code> schließt die 2 ein.' },
+          { t: 'true: Es läuft die default-Methode aus ReminderRule, und die liefert immer true.', warum: 'Das Ergebnis stimmt, der Grund nicht. Der statische Typ ist zwar <code>ReminderRule</code>, aber welche Fassung läuft, entscheidet das Objekt. <code>PriorityRule</code> hat eine eigene, und die läuft. Mit 1 statt 2 käme <code>false</code> heraus.' },
+          { t: 'false: PriorityRule erinnert erst ab Wichtigkeit 3.', warum: 'Die Bedingung heißt <code>priority &gt;= 2</code>, also „2 oder mehr“. Für 2 ist sie wahr.' }
+        ] },
+      { art: 'luecke', frage: 'Welches Wort gehört in die Lücke?',
+        code: ['public class PriorityRule ___ ReminderRule {', '    // …', '}'], ok: ['implements'], proben: ['extends', 'implements', 'interface'],
+        falschBei: { 'extends': '<code>extends</code> steht vor einer Oberklasse. <code>ReminderRule</code> ist aber ein Interface. Klassen erfüllen ein Interface mit einem anderen Wort.',
+                     'interface': '<code>interface</code> steht nur am Anfang der Datei des Interfaces selbst, statt <code>class</code>. Hier geht es um eine Klasse, die ein Interface erfüllt.' },
+        richtig: 'Stimmt. Mit <code>implements</code> verspricht <code>PriorityRule</code>, jede Methode ohne Rumpf von <code>ReminderRule</code> zu schreiben.',
+        falsch: 'Das passt noch nicht. Gesucht ist das Wort, mit dem eine Klasse ein Interface erfüllt.' },
+      { art: 'zuordnen', frage: 'Was bedeutet welches Stück? Ordne zu.',
+        paare: [
+          ['a.compareTo(b) ist negativ', 'a kommt vor b', 'Negativ heißt „davor“, wie bei 540 - 750.'],
+          ['a.compareTo(b) ist 0', 'ein TreeSet nimmt b nicht mehr auf, wenn a schon drin ist', 'Bei 0 gelten beide als gleich, wie in Lauf 3 bei Minute 750.'],
+          ['a.compareTo(b) ist positiv', 'a kommt nach b', 'Positiv heißt „danach“.'],
+          ['implements', 'steht im Klassenkopf vor den Interfaces, die die Klasse erfüllt', '<code>implements</code> steht in der Klasse, nicht im Interface.'],
+          ['default', 'eine Methode mit Rumpf im Interface, die Klassen geschenkt bekommen', '<code>default</code> steht im Interface vor einer Methode mit Rumpf.']
+        ],
+        richtig: 'Alles richtig zugeordnet.', falsch: 'Noch nicht ganz.' }
+    ],
+
+    aufgaben: [
+      { titel: 'Aufgabe 1: Ein eigenes Interface', datei: 'neue Datei Plannable.java, dazu Commute.java', befehl: './gradlew test --tests "*k24.PlannableTest"',
+        text: '<p>Nicht nur Termine brauchen Zeit im Kalender. Auch der Weg dorthin will eingeplant sein. Dafür legst du ein eigenes Interface an und lässt <code>Commute</code> (der Weg zu einem Termin) es erfüllen. Ein <code>Commute</code> bekommt im Konstruktor die Strecke in Kilometern und das Tempo in km/h.</p><ol><li>Leg im Ordner <code>k24</code> das Interface <code>Plannable</code> an. Es hat genau einen Methodenkopf: <code>int minutes();</code>. Er beantwortet die Frage: Wie viele Minuten braucht das im Kalender?</li><li>Hier verlangt die Aufgabe ausdrücklich, einen Klassenkopf zu ändern: Ergänze in <code>Commute.java</code> den Kopf zu <code>public class Commute implements Plannable {</code>.</li><li>Schreib in <code>Commute</code> an der Stelle mit <code>TODO</code> die Methode <code>minutes()</code>: die Fahrzeit aus <code>travelMinutes()</code> plus den Puffer <code>BUFFER</code> (10 Minuten).</li></ol><table><tr><th>Aufruf</th><th><code>travelMinutes()</code></th><th><code>minutes()</code></th></tr><tr><td><code>new Commute(12, 24)</code></td><td>30</td><td>40</td></tr><tr><td><code>new Commute(10, 25)</code></td><td>24</td><td>34</td></tr><tr><td><code>new Commute(3, 40)</code></td><td>4 (abgeschnitten)</td><td>14</td></tr></table><p>Der Test ruft <code>minutes()</code> über das Interface auf, an <code>Commute</code>-Objekten. Solange es <code>Plannable</code> nicht gibt, sind alle Tests von <code>PlannableTest</code> rot.</p>',
+        tipps: ['Rechtsklick im Explorer auf den Ordner <code>k24</code>, dann „New Java File“ und „Interface...“. Tippe <code>Plannable</code> und drück <kbd>Enter</kbd>. Im Interface steht der Methodenkopf mit Semikolon, ohne Rumpf. <code>public</code> lässt du dort weg, es gilt von selbst (vor <code>interface</code> steht <code>public</code> wie sonst vor <code>class</code>).', 'Nach dem Ergänzen von <code>implements Plannable</code> unterstreicht VS Code den Klassennamen rot: Das ist der zweite Fehler aus der Liste oben. In <code>Commute</code> schreibst du <code>@Override</code> und <code>public int minutes() {</code>, denn im Interface ist die Methode von selbst <code>public</code>. Rechne nicht selbst nach, ruf <code>travelMinutes()</code> auf.'],
+        loesung: [
+          { datei: 'Plannable.java', code: ['package de.phl.crashkurs.k24;', '', 'public interface Plannable {', '', '    int minutes();', '}'] },
+          { datei: 'Commute.java (Klassenkopf und neue Methode)', code: ['public class Commute implements Plannable {', '', '    // … Attribute, Konstruktor und travelMinutes() bleiben, wie sie sind …', '',
+            '    @Override', '    public int minutes() {', '        return travelMinutes() + BUFFER;', '    }', '}'] }
+        ] },
+      { titel: 'Aufgabe 2: Wann klingelt es?', datei: 'Reminder.java, Methode alarmMinute', befehl: './gradlew test --tests "*k24.ReminderTest"',
+        text: '<p>Die Methode <code>alarmMinute()</code> sagt, in welcher Minute nach Mitternacht die Erinnerung klingelt. Sie rechnet mit der Antwort ihrer Regel weiter. Schreib sie in dieser Reihenfolge:</p><ol><li>Ist die Erinnerung nicht aktiv (<code>isActive()</code> liefert <code>false</code>), gibt es keinen Alarm: Gib <code>Optional.empty()</code> zurück.</li><li>Sonst frag die Regel im Attribut <code>rule</code> nach dem Vorlauf: <code>rule.minutesBefore(startMinute, priority)</code>.</li><li>Zieh den Vorlauf von der Startzeit ab.</li><li>Gib das Ergebnis durch die vorgegebene Hilfsmethode <code>toDayMinute</code> zurück, verpackt mit <code>Optional.of(…)</code>. Ein Alarm vor Mitternacht ist negativ, <code>toDayMinute</code> macht daraus die Uhrzeit am Vortag.</li></ol><table><tr><th>Erinnerung</th><th>Vorlauf</th><th>Startzeit minus Vorlauf</th><th>Ergebnis</th></tr><tr><td>10:00 (600), Wichtigkeit 2, <code>PriorityRule</code></td><td>30</td><td>570</td><td>570</td></tr><tr><td>10:00 (600), Wichtigkeit 1, <code>PriorityRule</code></td><td>nicht aktiv</td><td>–</td><td>leer</td></tr><tr><td>7:00 (420), Wichtigkeit 1, <code>EarlyRule</code></td><td>660</td><td>-240</td><td>1200 (Vortag, 20:00)</td></tr><tr><td>0:20 (20), Wichtigkeit 3, <code>PriorityRule</code></td><td>45</td><td>-25</td><td>1415 (Vortag, 23:35)</td></tr></table><p>Das Ergebnis hat den Typ <code>Optional&lt;Integer&gt;</code>. In spitzen Klammern steht dort <code>Integer</code>, nicht <code>int</code>. Du darfst trotzdem eine <code>int</code>-Zahl in <code>Optional.of(…)</code> stecken: Java packt sie von selbst ein (Autoboxing, Kapitel 14).</p><p>Unterscheide nicht selbst zwischen den Regeln. Der Test prüft auch eine dritte Regel, die nur im Test steht und die <code>Reminder</code> nicht kennt.</p>',
+        tipps: ['Die Regel ist eine Strategie: Du fragst sie, und mit der Antwort rechnest du weiter. Welche Fassung von <code>minutesBefore</code> dabei läuft, entscheidet das Objekt in <code>rule</code>. Ein <code>instanceof</code> brauchst du nicht.', 'Merk dir die Differenz zuerst in einer Variable: <code>int alarm = startMinute - rule.minutesBefore(startMinute, priority);</code>. Danach reicht eine Zeile mit <code>return</code>, <code>Optional.of</code> und <code>toDayMinute(alarm)</code>.'],
+        loesung: ['public Optional<Integer> alarmMinute() {', '    if (!isActive()) {', '        return Optional.empty();', '    }', '    int alarm = startMinute - rule.minutesBefore(startMinute, priority);', '    return Optional.of(toDayMinute(alarm));', '}'] },
+      { titel: 'Aufgabe 3: Nach Uhrzeit sortiert', datei: 'Reminder.java, Methode compareTo, und Day.java, Methode upcoming', befehl: './gradlew test --tests "*k24.DayTest"',
+        text: '<p>Am Abend zeigt die App alle Erinnerungen des nächsten Tages, die früheste zuerst. Der Klassenkopf <code>public class Reminder implements Comparable&lt;Reminder&gt;</code> und der Kopf von <code>compareTo</code> stehen schon da.</p><ol><li>Schreib den Rumpf von <code>compareTo</code> in <code>Reminder</code>: Haben die beiden Erinnerungen verschiedene Startzeiten, entscheidet die Startzeit (die frühere kommt zuerst). Haben sie dieselbe Startzeit, entscheidet der Titel nach dem Alphabet. Für den Titel benutzt du <code>compareTo</code> von <code>String</code>.</li><li>Schreib <code>upcoming()</code> in <code>Day</code>: Leg ein neues <code>TreeSet</code> an, füg jede Erinnerung aus der Liste <code>reminders</code> hinzu und gib es zurück. Gemeint sind alle Erinnerungen, nicht nur die aktiven.</li></ol><table><tr><th>Erinnerungen in <code>reminders</code></th><th>Reihenfolge in <code>upcoming()</code></th></tr><tr><td>Friseur 10:00, Elternabend 19:00, Yoga 7:00, Arzt 15:00</td><td>Yoga, Friseur, Arzt, Elternabend</td></tr><tr><td>Kino 19:00, Arzt 15:00, Elternabend 19:00</td><td>Arzt, Elternabend, Kino</td></tr></table><p>Denk an Lauf 3: Liefert <code>compareTo</code> bei zwei verschiedenen Terminen 0, nimmt das <code>TreeSet</code> den zweiten nicht auf. Die Zeilen mit <code>return 0;</code> und <code>return new TreeSet&lt;&gt;();</code> sind Platzhalter, damit die Dateien kompilieren. Ersetz sie.</p>',
+        tipps: ['In <code>compareTo</code> brauchst du ein <code>if</code>: Sind die Startzeiten verschieden, gib ihre Differenz zurück wie in Lauf 3. Sonst gib das Ergebnis von <code>title.compareTo(other.title)</code> zurück. <code>other.title</code> darfst du lesen, weil der Code in <code>Reminder</code> steht.', 'In <code>upcoming</code>: <code>Set&lt;Reminder&gt; sorted = new TreeSet&lt;&gt;();</code>, dann eine for-each-Schleife über <code>reminders</code> mit <code>add</code>. Das <code>TreeSet</code> sortiert beim Einfügen von selbst.'],
+        loesung: [
+          { datei: 'Reminder.java (compareTo)', code: ['@Override', 'public int compareTo(Reminder other) {', '    if (startMinute != other.startMinute) {', '        return startMinute - other.startMinute;', '    }', '    return title.compareTo(other.title);', '}'] },
+          { datei: 'Day.java (upcoming)', code: ['public Set<Reminder> upcoming() {', '    Set<Reminder> sorted = new TreeSet<>();', '    for (Reminder r : reminders) {', '        sorted.add(r);', '    }', '    return sorted;', '}'] }
+        ] }
+    ]
+  });
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,358 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kapitel 23: Abstrakte Klassen und Polymorphie – Java-Crashkurs</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:ital,wght@0,400;0,700;1,400&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="kurs.css">
+</head>
+<body>
+<main class="kurs">
+
+  <p class="vorwissen">Das solltest du schon kennen: Vererbung mit <code>extends</code>, <code>super(…)</code>, <code>@Override</code> und <code>super.methode()</code> aus Kapitel 22, das Teilen mit Kommastellen und den Cast aus Kapitel 14, Summe und Maximum mit einer Schleife aus Kapitel 10, Listen mit Typparameter aus Kapitel 16 und <code>Optional</code> aus Kapitel 21.</p>
+
+  <p>Eine Wandergruppe plant ihre Route. Die Route besteht aus Abschnitten: erst ein ebener Weg am Fluss, dann ein Anstieg zum Aussichtspunkt, dann eine Fähre über den See. Für jeden Abschnitt will die Gruppe wissen, wie viele Minuten sie braucht.</p>
+  <p>Jede Art von Abschnitt rechnet anders. Beim ebenen Weg zählt nur die Länge. Beim Anstieg kommen die Höhenmeter dazu. Bei der Fähre zählen die Wartezeit und die Fahrt, die Länge des Wegs spielt keine Rolle.</p>
+  <p>Und wie lange dauert ein Abschnitt, der nur „ein Abschnitt“ ist? Diese Frage hat keine Antwort. Unterwegs ist jeder Abschnitt ein Weg, ein Anstieg oder eine Fähre. Einen Abschnitt an sich gibt es nicht. Trotzdem gilt für alle: Jeder Abschnitt kann sagen, wie viele Minuten er dauert. Genau dafür hat Java die abstrakte Klasse.</p>
+
+  <h2>Eine Klasse ohne eigene Objekte: abstract</h2>
+  <p>Eine <strong>abstrakte Klasse</strong> ist eine Klasse mit <code>abstract</code>, von der es keine eigenen Objekte gibt, nur Objekte ihrer Unterklassen. In ihr darf eine <strong>abstrakte Methode</strong> stehen: eine Methode ohne Rumpf; jede Unterklasse muss sie schreiben. So sieht die Klasse <code>Segment</code> (Abschnitt) aus:</p>
+  <div class="code" data-code='public «violett:abstract» class «pink:Segment» {
+    public «violett:abstract» «typ:int» «pink:minutes»();
+}'></div>
+
+  <div class="aufbau">
+    <div class="teil" data-farbe="violett"><span class="stueck">abstract</span><span class="heisst"><b>Das Wort „abstrakt“</b>Vor <code>class</code>: Es gibt keine Objekte von <code>Segment</code> selbst. Vor einer Methode: Sie hat keinen Rumpf.</span></div>
+    <div class="teil" data-farbe="typ"><span class="stueck">int</span><span class="heisst"><b>Der Rückgabetyp</b>Was die Methode liefern wird: eine ganze Zahl.</span></div>
+    <div class="teil" data-farbe="pink"><span class="stueck">minutes()</span><span class="heisst"><b>Der Name</b>Jede Unterklasse schreibt eine Methode mit genau diesem Kopf.</span></div>
+  </div>
+
+  <p class="vorlesen"><span class="t-violett">Abstrakt</span>: Jeder Abschnitt kann sagen, wie viele Minuten er dauert, und liefert dafür eine <span class="t-typ">ganze Zahl</span> mit dem Namen <span class="t-pink"><code>minutes</code></span>. Wie er das ausrechnet, sagt erst die Unterklasse.</p>
+  <p>Achte auf das Ende von Zeile 2. Wo sonst ein Block mit <code>{</code> und <code>}</code> steht, steht hier nur ein Semikolon. Die Methode hat keinen Rumpf, also auch keine Rechnung.</p>
+
+  <h2>Die Unterklassen schreiben die Methode</h2>
+  <p>Ein ebener Weg ist ein Abschnitt. Die Klasse <code>FlatSegment</code> erbt deshalb von <code>Segment</code> und schreibt <code>minutes()</code> aus. Die Gruppe schafft 80 Meter in der Minute:</p>
+  <div class="code" data-code='public class «pink:FlatSegment» «violett:extends» «typ:Segment» {
+    private int meters;
+
+    public FlatSegment(int meters) {
+        this.meters = meters;
+    }
+
+    «violett:@Override»
+    public int minutes() {
+        return meters / 80;
+    }
+}'></div>
+  <p>Das ist Überschreiben aus Kapitel 22: derselbe Kopf wie in der Oberklasse, eigener Rumpf, <code>@Override</code> darüber. Neu ist nur, dass es in <code>Segment</code> gar keine Fassung mit Rumpf gibt. <code>FlatSegment</code> ergänzt nichts, sie schreibt die erste und einzige Rechnung.</p>
+  <p>Genauso gibt es <code>ClimbSegment</code> für einen Anstieg (Strecke wie beim Weg, dazu eine Minute je 5 Höhenmeter) und <code>FerrySegment</code> für eine Fähre (Wartezeit plus Fahrzeit). Du siehst beide gleich im Lauf. Alle drei liegen fertig im Projekt.</p>
+
+  <h2>Statischer und dynamischer Typ</h2>
+  <p>Eine Variable darf den Typ der Oberklasse haben und trotzdem auf ein Objekt der Unterklasse zeigen. Ein ebener Weg ist ja ein Abschnitt:</p>
+  <div class="code" data-code='«typ:Segment» «pink:s» = new «typ:FlatSegment»(2400);'></div>
+  <div class="aufbau">
+    <div class="teil" data-farbe="typ"><span class="stueck">Segment</span><span class="heisst"><b>Statischer Typ</b>Der Typ, mit dem die Variable deklariert ist. Er steht fest, solange es die Variable gibt.</span></div>
+    <div class="teil" data-farbe="pink"><span class="stueck">s</span><span class="heisst"><b>Der Name</b>Die Variable.</span></div>
+    <div class="teil" data-farbe="typ"><span class="stueck">FlatSegment</span><span class="heisst"><b>Dynamischer Typ</b>Die Klasse des Objekts, auf das die Variable gerade zeigt.</span></div>
+  </div>
+  <p>Es gibt also zwei Typen. Der <strong>statische Typ</strong> ist der Typ, mit dem eine Variable deklariert ist; er entscheidet, welche Methoden du aufrufen darfst. Der <strong>dynamische Typ</strong> ist die Klasse des Objekts, auf das die Variable gerade zeigt. In den Läufen gleich siehst du im Speicher beide: den statischen Typ am Namen der Variable, den dynamischen Typ als Titel der Karte.</p>
+  <p class="vorlesen">Die Variable <span class="t-pink"><code>s</code></span> ist ein <span class="t-typ"><code>Segment</code></span>. Gerade zeigt sie auf ein <span class="t-typ"><code>FlatSegment</code></span>.</p>
+
+  <h2>Eine Liste für alle Abschnitte</h2>
+  <p>Weil jeder Weg, jeder Anstieg und jede Fähre ein <code>Segment</code> ist, passen alle in eine <code>List&lt;Segment&gt;</code>. Im Lauf unten baut <code>main</code> so eine Route und zählt die Minuten zusammen. In der Schleife steht nur eine Anweisung: <code>total = total + s.minutes();</code>. Schau, welche Datei bei jedem Durchgang „läuft gerade“ zeigt, und lies auf der Karte die Zeile „läuft: … aus …“. Probier auch andere Höhenmeter für den Anstieg.</p>
+
+  <div id="lauf1"></div>
+
+  <p>Dreimal dieselbe Zeile 12, dreimal lief eine andere Methode. Java hat bei jedem Durchgang nachgesehen, auf welches Objekt <code>s</code> gerade zeigt, und dessen <code>minutes()</code> genommen. Das heißt <strong>dynamisches Binden</strong>: Java wählt die Methode erst beim Laufen, nach dem dynamischen Typ.</p>
+  <p>Für das, was du dabei siehst, gibt es ein eigenes Wort: <strong>Polymorphie</strong> (griechisch „Vielgestaltigkeit“). Dieselbe Anweisung ruft je nach Objekt verschiedene Methoden auf. Die Schleife muss nicht wissen, welche Arten von Abschnitten es gibt. Kommt morgen eine neue Art dazu, rechnet dieselbe Schleife sie richtig mit. Genau das tust du in Aufgabe 1.</p>
+
+  <h2>Was der statische Typ erlaubt</h2>
+  <p>Eine Fähre hat eine Methode, die die anderen Abschnitte nicht haben: <code>getWaitMinutes()</code> liefert nur die Wartezeit. Was passiert, wenn die Variable den Typ <code>Segment</code> hat? Probier im Lauf beide Typen für die Variable <code>ferry</code> aus. Das Objekt ist jedes Mal dasselbe: eine Fähre mit 20 Minuten Wartezeit und 15 Minuten Fahrt.</p>
+
+  <div id="lauf2"></div>
+
+  <p>Beim Typ <code>Segment</code> durfte <code>main</code> zwar <code>ferry.minutes()</code> aufrufen, denn <code>minutes()</code> steht in <code>Segment</code>. Aber <code>ferry.getWaitMinutes()</code> wäre ein Fehler, obwohl das Objekt eine Fähre ist. Der statische Typ entscheidet, was du aufrufen darfst. Welche Fassung dann läuft, entscheidet der dynamische Typ.</p>
+  <p>Für diesen Fall gibt es zwei neue Werkzeuge. <code>instanceof</code> fragt, ob das Objekt ein <code>FerrySegment</code> ist (oder ein Objekt einer Unterklasse davon). <code>(FerrySegment) ferry</code> ist ein Cast wie in Kapitel 14, nur zwischen Klassen: Er liefert dasselbe Objekt mit dem statischen Typ <code>FerrySegment</code>. Ohne die Frage mit <code>instanceof</code> davor wäre der Cast gefährlich: Zeigt die Variable auf einen ebenen Weg, bricht das Programm mit einer <code>ClassCastException</code> ab.</p>
+  <p>Benutz beides sparsam, als Ausweg. Brauchst du die Methoden der Unterklasse, gib der Variable gleich den Typ der Unterklasse, wie in der zweiten Probe. Stehen verschiedene Arten gemischt in einer Liste, frag nur, was alle können: <code>minutes()</code>. Der übliche Ort für <code>instanceof</code> ist <code>equals</code>. Außerhalb davon deuten viele <code>instanceof</code> in einem Programm meist auf einen Entwurfsfehler: Dann fehlt eine Methode in der Oberklasse, die jede Unterklasse selbst schreibt.</p>
+
+  <h3>Zurück zu equals aus Kapitel 22</h3>
+  <p>Jetzt kannst du die beiden Stellen lesen, die in Kapitel 22 vorgegeben waren: <code>instanceof</code> und den Cast.</p>
+  <div class="code" data-code='public boolean equals(«typ:Object» o) {
+    if (!(o instanceof Device)) {
+        return false;
+    }
+    «typ:Device» other = (Device) o;
+    return id.equals(other.id);
+}' data-legende="typ=statischer Typ"></div>
+  <p>Der Parameter <code>o</code> hat den statischen Typ <code>Object</code>. In Lauf 3 von Kapitel 22 war sein dynamischer Typ <code>Lamp</code>. Das durfte sein, weil jede Lampe ein <code>Object</code> ist. Über den Typ <code>Object</code> kommt <code>equals</code> aber nicht an <code>id</code> heran. Deshalb fragt Zeile 2 zuerst mit <code>instanceof</code>, ob das Objekt ein <code>Device</code> ist. Zeile 5 holt es dann mit dem Cast in eine Variable vom statischen Typ <code>Device</code>. Über sie darf Zeile 6 <code>other.id</code> lesen.</p>
+
+  <h2>Mehr als zwei Stufen: die Vererbungshierarchie</h2>
+  <p>Ein steiler Anstieg ist ein Anstieg, der mehr Kraft kostet. Dafür gibt es eine Klasse <code>SteepClimbSegment</code>, die von <code>ClimbSegment</code> erbt. <code>ClimbSegment</code> erbt selbst von <code>Segment</code>. Hier stehen nur die Klassenköpfe:</p>
+  <div class="code" data-code='public abstract class «pink:Segment» { … }
+public class «pink:ClimbSegment» «violett:extends» «typ:Segment» { … }
+public class «pink:SteepClimbSegment» «violett:extends» «typ:ClimbSegment» { … }'></div>
+  <p>So eine Kette heißt <strong>Vererbungshierarchie</strong>: eine Kette von Klassen, in der eine Unterklasse selbst wieder Oberklasse einer weiteren ist. Ein Objekt ist dann ein Objekt jeder Klasse über ihm. Ein steiler Anstieg ist ein <code>ClimbSegment</code>, ein <code>Segment</code> und ein <code>Object</code>. Er passt also auch in eine <code>List&lt;Segment&gt;</code>.</p>
+  <p><code>SteepClimbSegment</code> überschreibt <code>minutes()</code> noch einmal und ruft darin mit <code>super.minutes()</code> die Fassung aus <code>ClimbSegment</code> auf. <code>super</code> meint immer die Stufe direkt darüber. Hat die Oberklasse die Methode nur abstrakt, ohne Rumpf, gibt es nichts zum Aufrufen, und VS Code meldet einen Fehler. Welche Zahl dabei herauskommt, rechnest du unten in den Fragen aus.</p>
+
+  <h2>Eine abstrakte Klasse mit Attribut und Konstruktor</h2>
+  <p><code>Segment</code> hat nur eine abstrakte Methode. Eine abstrakte Klasse kann aber mehr. Auch eine abstrakte Klasse darf Attribute und einen Konstruktor haben. Mit <code>new</code> erzeugen kannst du sie trotzdem nicht; ihr Konstruktor läuft, wenn eine Unterklasse ihn mit <code>super(…)</code> aufruft, wie in Kapitel 22.</p>
+  <p>Eine Methode der abstrakten Klasse darf auch die abstrakte Methode aufrufen. Welche Fassung dann läuft, entscheidet das Objekt, wie beim dynamischen Binden in Lauf 1. Das klingt zuerst seltsam, denn die abstrakte Methode hat ja keinen Rumpf. Aber es gibt nie ein Objekt, das nur ein Objekt der abstrakten Klasse ist. Jedes Objekt gehört zu einer Unterklasse, und die hat die Methode geschrieben. In Aufgabe 2 baust du so eine Klasse selbst.</p>
+
+  <div class="merke">
+    <h3>Sechs Regeln zum Merken</h3>
+    <ol>
+      <li><code>abstract</code> vor <code>class</code> heißt: Es gibt keine Objekte dieser Klasse, <code>new Segment()</code> geht nicht. Objekte gibt es nur von Unterklassen, die nicht abstrakt sind. Attribute, einen Konstruktor und Methoden mit Rumpf darf eine abstrakte Klasse trotzdem haben.</li>
+      <li>Eine abstrakte Methode hat <code>abstract</code> im Kopf und statt eines Rumpfs ein Semikolon. In einer Klasse darf sie nur stehen, wenn die Klasse abstrakt ist (einen zweiten Ort zeigt Kapitel 24: das Interface). Jede Unterklasse, die nicht abstrakt ist, muss sie schreiben (oder eine Fassung mit Rumpf von einer Oberklasse erben): derselbe Kopf mit derselben Sichtbarkeit (hier <code>public</code>), ohne <code>abstract</code>, mit <code>@Override</code> darüber.</li>
+      <li>Eine Variable vom Typ der Oberklasse darf auf ein Objekt jeder Unterklasse zeigen. Eine Liste vom Typ der Oberklasse nimmt Objekte aller Unterklassen auf.</li>
+      <li>Der statische Typ entscheidet, welche Methoden du aufrufen darfst. Der dynamische Typ entscheidet, welche Fassung einer überschriebenen Methode läuft (dynamisches Binden).</li>
+      <li><code>instanceof</code> und der Cast auf eine Unterklasse sind ein Ausweg. Brauchst du Methoden der Unterklasse, gib der Variable gleich ihren Typ. Außerhalb von <code>equals</code> deuten viele <code>instanceof</code> meist auf einen Entwurfsfehler.</li>
+      <li>In einer Vererbungshierarchie ist ein Objekt ein Objekt jeder Klasse über ihm. In der überschreibenden Methode ruft <code>super.minutes()</code> die Fassung der Oberklasse auf. Hat die Oberklasse nur die abstrakte Methode, meldet VS Code einen Fehler. Ein <code>minutes()</code> ohne <code>super.</code> ruft dort die Methode selbst noch einmal auf.</li>
+    </ol>
+  </div>
+
+  <h2>Sieben häufige Fehler verstehen und beheben</h2>
+  <p>Viele dieser Meldungen nennen das Wort „abstract“ oder eine Methode, die fehlt. Lies genau, welche Klasse die Meldung nennt: Oft steht der Fehler in einer anderen Datei als der, an der VS Code ihn anzeigt.</p>
+  <div id="fehler"></div>
+
+  <h2>Kurz geprüft: Welcher Typ, welche Methode?</h2>
+  <p>Fünf kurze Aufgaben zum Mitdenken. Überleg bei jeder zuerst: Welchen statischen Typ hat die Variable, und auf welches Objekt zeigt sie?</p>
+  <div id="fragen"></div>
+
+  <h2>Jetzt schreibst du selbst: drei Aufgaben im Projekt</h2>
+  <p>Die Aufgaben liegen im Ordner <code>src/main/java/de/phl/crashkurs/k23</code>. Dort findest du <code>Segment.java</code>, <code>FlatSegment.java</code>, <code>ClimbSegment.java</code>, <code>FerrySegment.java</code> und <code>Route.java</code>. In Aufgabe 1 und 2 legst du neue Dateien an. Geh bei jeder Aufgabe in diesen vier Schritten vor:</p>
+  <ol class="schritte">
+    <li>Lies, welche Klasse du schreibst und von welcher Klasse sie erbt.</li>
+    <li>Schau in der Oberklasse nach, welche Methoden abstrakt sind. Die musst du schreiben, mit genau demselben Kopf.</li>
+    <li>Schreib deinen Code an die Stellen mit <code>TODO</code> oder in die neue Datei. Einen Klassenkopf mit <code>extends</code> oder <code>abstract</code> schreibst du nur, wenn die Aufgabe es verlangt.</li>
+    <li>Starte den Test. Ist er rot, lies die Meldung. Sie sagt dir auf Deutsch, welcher Fall noch nicht stimmt.</li>
+  </ol>
+  <p>So startest du einen Test: Öffne die Testdatei und klick links neben dem Klassennamen auf den grünen Pfeil. Oder tippe den Befehl aus der Aufgabe ins Terminal (unter Windows <code>.\gradlew.bat</code> statt <code>./gradlew</code>). Am Anfang sind alle Tests dieses Kapitels rot.</p>
+  <div id="aufgaben"></div>
+
+</main>
+
+<script src="kurs.js"></script>
+<script>
+(function () {
+  var urteil = Kurs.urteil;
+
+  /* ---------- Dateien der Läufe ---------- */
+  var SEGMENT = ['public «violett:abstract» class «pink:Segment» {', '    public «violett:abstract» «typ:int» «pink:minutes»();', '}'];
+  var FLAT = ['public class «pink:FlatSegment» «violett:extends» «typ:Segment» {', '    private int meters;', '', '    public FlatSegment(int meters) {', '        this.meters = meters;', '    }', '',
+    '    @Override', '    public int minutes() {', '        return meters / 80;', '    }', '}'];
+  var CLIMB = ['public class «pink:ClimbSegment» «violett:extends» «typ:Segment» {', '    private int meters;', '    private int ascent;', '',
+    '    public ClimbSegment(int meters, int ascent) {', '        this.meters = meters;', '        this.ascent = ascent;', '    }', '',
+    '    @Override', '    public int minutes() {', '        return meters / 80 + ascent / 5;', '    }', '}'];
+  var FERRY = ['public class «pink:FerrySegment» «violett:extends» «typ:Segment» {', '    private int waitMinutes;', '    private int crossingMinutes;', '',
+    '    public FerrySegment(int waitMinutes, int crossingMinutes) {', '        this.waitMinutes = waitMinutes;', '        this.crossingMinutes = crossingMinutes;', '    }', '',
+    '    public int getWaitMinutes() {', '        return waitMinutes;', '    }', '',
+    '    @Override', '    public int minutes() {', '        return waitMinutes + crossingMinutes;', '    }', '}'];
+  function main1(v) {
+    return ['import java.util.ArrayList;', 'import java.util.List;', '', 'public class Main {', '    public static void main(String[] args) {',
+      '        «typ:List<Segment>» route = new ArrayList<>();', '        route.add(new FlatSegment(«tuerkis:2400»));', '        route.add(new ClimbSegment(«tuerkis:1200, ' + v + '»));',
+      '        route.add(new FerrySegment(«tuerkis:20, 15»));', '        int total = 0;', '        for («typ:Segment» s : route) {', '            total = total + s.minutes();', '        }',
+      '        System.out.println(total);', '    }', '}'];
+  }
+  /* Code ohne Farbmarken, für lauf-java.py (Segment.java ist in Lauf 1 nicht zu sehen, wird aber übersetzt) */
+  function k23ohneFarben(zeilen) { return zeilen.map(function (z) { return z.replace(/«[a-z]+:([^»]*)»/g, '$1'); }).join('\n') + '\n'; }
+
+  Kurs.start({
+    nr: 23,
+    legende: { violett: 'Schlüsselwort', pink: 'Name', typ: 'Typ (auch statischer und dynamischer Typ)', tuerkis: 'Werte für den Konstruktor' },
+
+    laeufe: {
+      lauf1: {
+        untereinander: true,
+        eingabe: { art: 'zahl', label: 'Höhenmeter des Anstiegs', start: 150, proben: [150, 300, 50], min: 0, max: 1000 },
+        dateien: function (v) {
+          return [{ name: 'Main.java', code: main1(v) }, { name: 'FlatSegment.java', code: FLAT }, { name: 'ClimbSegment.java', code: CLIMB }, { name: 'FerrySegment.java', code: FERRY }];
+        },
+        java: function (v) {
+          return { dateien: { 'Main.java': k23ohneFarben(main1(v)), 'Segment.java': k23ohneFarben(SEGMENT), 'FlatSegment.java': k23ohneFarben(FLAT),
+            'ClimbSegment.java': k23ohneFarben(CLIMB), 'FerrySegment.java': k23ohneFarben(FERRY) }, main: 'Main' };
+        },
+        schritte: function (v) {
+          var a = Kurs.ablauf().datei('Main.java');
+          var climb = 1200 / 80 + Math.floor(v / 5);
+          var teile = [
+            { id: '1', klasse: 'FlatSegment', datei: 'FlatSegment.java', z: 10, m: 30, rechnung: 'meters / 80 = 2400 / 80 = 30' },
+            { id: '2', klasse: 'ClimbSegment', datei: 'ClimbSegment.java', z: 12, m: climb, rechnung: 'meters / 80 + ascent / 5 = 15 + ' + v + ' / 5 = ' + climb },
+            { id: '3', klasse: 'FerrySegment', datei: 'FerrySegment.java', z: 16, m: 35, rechnung: 'waitMinutes + crossingMinutes = 20 + 15 = 35' }
+          ];
+          a.reihe('L', 'ArrayList<Segment>', []).setze('route', { ref: 'L' })
+            .schritt(6, 'Eine leere Liste. Ihr Typparameter ist <code>Segment</code>: Hinein darf jedes Objekt, das ein <code>Segment</code> ist.');
+          a.objekt('1', 'FlatSegment', [['meters', 2400]]).fach('L', 0, { ref: '1' })
+            .schritt(7, '<code>new FlatSegment(2400)</code> baut einen ebenen Weg ①. Er ist ein <code>Segment</code> und darf in die Liste. Der Sprung in den Konstruktor ist hier weggelassen.');
+          a.objekt('2', 'ClimbSegment', [['meters', 1200], ['ascent', v]]).fach('L', 1, { ref: '2' })
+            .schritt(8, 'Ein Anstieg ② mit 1200 Metern und ' + v + ' Höhenmetern kommt an Platz 1.');
+          a.objekt('3', 'FerrySegment', [['waitMinutes', 20], ['crossingMinutes', 15]]).fach('L', 2, { ref: '3' })
+            .schritt(9, 'Eine Fähre ③: 20 Minuten warten, 15 Minuten fahren. Jetzt stehen drei Objekte aus drei verschiedenen Klassen in einer Liste.');
+          a.setze('total', 0).schritt(10, '<code>total</code> beginnt bei 0.');
+          var summe = 0;
+          teile.forEach(function (t, i) {
+            a.setze('s', { ref: t.id }, 'Segment');
+            if (i === 0) {
+              a.schritt(11, 'Erster Durchgang: <code>s</code> zeigt auf ①. Am Namen steht der statische Typ <code>Segment</code>, auf der Karte der dynamische Typ <code>FlatSegment</code>.');
+              a.schritt(12, '<code>s.minutes()</code>: In <code>Segment</code> hat <code>minutes()</code> keinen Rumpf. Java schaut deshalb auf das Objekt, auf das <code>s</code> zeigt.');
+            } else {
+              a.schritt(11, 'Nächster Durchgang: <code>s</code> zeigt jetzt auf ' + (i === 1 ? '②, einen Anstieg' : '③, eine Fähre') + '. Der statische Typ bleibt <code>Segment</code>.');
+            }
+            a.bereich('minutes()', t.datei, 12).setze('this', { ref: t.id }).methode(t.id, t.klasse, 'minutes()')
+              .schritt(t.z, 'Es läuft <code>minutes()</code> aus <code>' + t.klasse + '</code>' + (i === 0 ? ', weil das Objekt ein <code>' + t.klasse + '</code> ist' : '') + '. <code>' + t.rechnung + '</code>.', { gibt: t.m });
+            summe += t.m;
+            a.verlasse().methode(t.id, null).setze('total', summe)
+              .schritt(12, 'Zurück in <code>main</code>: <code>total</code> wird ' + (summe - t.m) + ' + ' + t.m + ' = ' + summe + '.');
+          });
+          a.loesche('s').schritt(11, 'Kein Abschnitt mehr in der Liste. Die Schleife ist zu Ende.');
+          a.aus(String(summe)).schritt(14, 'Ausgabe ' + summe + ': die ganze Route in Minuten.');
+          return a.schritte;
+        }
+      },
+
+      lauf2: {
+        untereinander: true,
+        eingabe: { art: 'wahl', label: 'Typ der Variable ferry', werte: ['Segment', 'FerrySegment'] },
+        dateien: function (v) {
+          var main = v === 'Segment'
+            ? ['public class Main {', '    public static void main(String[] args) {', '        «typ:Segment» ferry = new «typ:FerrySegment»(«tuerkis:20, 15»);',
+               '        System.out.println(ferry.minutes());', '        if (ferry instanceof FerrySegment) {', '            «typ:FerrySegment» f = (FerrySegment) ferry;',
+               '            System.out.println(f.getWaitMinutes());', '        }', '    }', '}']
+            : ['public class Main {', '    public static void main(String[] args) {', '        «typ:FerrySegment» ferry = new «typ:FerrySegment»(«tuerkis:20, 15»);',
+               '        System.out.println(ferry.minutes());', '        System.out.println(ferry.getWaitMinutes());', '    }', '}'];
+          return [{ name: 'Main.java', code: main }, { name: 'Segment.java', code: SEGMENT }, { name: 'FerrySegment.java', code: FERRY }];
+        },
+        schritte: function (v) {
+          var a = Kurs.ablauf().datei('Main.java'), seg = v === 'Segment';
+          a.objekt('1', 'FerrySegment', [['waitMinutes', 20], ['crossingMinutes', 15]]).setze('ferry', { ref: '1' }, v)
+            .schritt(3, seg
+              ? 'Rechts vom <code>=</code> entsteht eine Fähre ①. Die Variable <code>ferry</code> hat den statischen Typ <code>Segment</code>, das Objekt den dynamischen Typ <code>FerrySegment</code>. Das passt, denn eine Fähre ist ein <code>Segment</code>.'
+              : 'Rechts vom <code>=</code> entsteht eine Fähre ①. Hier sind statischer und dynamischer Typ gleich: beide <code>FerrySegment</code>.');
+          a.schritt(4, '<code>ferry.minutes()</code>: Darfst du das aufrufen? Das entscheidet der statische Typ. ' + (seg
+            ? '<code>Segment</code> hat <code>minutes()</code> (Zeile 2 in <code>Segment.java</code>), also ja.'
+            : '<code>FerrySegment</code> hat <code>minutes()</code>, also ja.'));
+          a.bereich('minutes()', 'FerrySegment.java').setze('this', { ref: '1' }).methode('1', 'FerrySegment', 'minutes()')
+            .schritt(16, 'Welche Fassung läuft, entscheidet der dynamische Typ: die aus <code>FerrySegment</code>. 20 + 15 = 35.', { gibt: 35 });
+          a.verlasse().methode('1', null).aus('35').schritt(4, 'Ausgabe 35.');
+          if (seg) {
+            a.schritt(5, 'Jetzt soll die Wartezeit heraus. <code>ferry.getWaitMinutes()</code> ginge nicht, denn <code>Segment</code> kennt diese Methode nicht. <code>instanceof</code> fragt deshalb, ob das Objekt ein <code>FerrySegment</code> ist: ' + urteil('ferry instanceof FerrySegment', true) + '.', { teil: 'orange' });
+            a.setze('f', { ref: '1' }, 'FerrySegment')
+              .schritt(6, '<code>(FerrySegment) ferry</code> ist ein Cast auf die Unterklasse. <code>f</code> zeigt auf dasselbe Objekt ①, aber mit dem statischen Typ <code>FerrySegment</code>.');
+            a.bereich('getWaitMinutes()', 'FerrySegment.java', 7).setze('this', { ref: '1' }).methode('1', 'FerrySegment', 'getWaitMinutes()')
+              .schritt(11, 'Über <code>f</code> darfst du <code>getWaitMinutes()</code> aufrufen. Die Methode gibt 20 zurück.', { gibt: 20 });
+            a.verlasse().methode('1', null).aus('20').schritt(7, 'Ausgabe 20. Zwei Variablen, ein Objekt: <code>ferry</code> und <code>f</code> unterscheiden sich nur im statischen Typ.');
+          } else {
+            a.schritt(5, '<code>ferry.getWaitMinutes()</code>: Der statische Typ <code>FerrySegment</code> kennt diese Methode. Du brauchst kein <code>instanceof</code> und keinen Cast.');
+            a.bereich('getWaitMinutes()', 'FerrySegment.java').setze('this', { ref: '1' }).methode('1', 'FerrySegment', 'getWaitMinutes()')
+              .schritt(11, 'Es läuft <code>getWaitMinutes()</code> aus <code>FerrySegment</code>. Sie gibt 20 zurück.', { gibt: 20 });
+            a.verlasse().methode('1', null).aus('20').schritt(5, 'Ausgabe 20.');
+          }
+          return a.schritte;
+        }
+      }
+    },
+
+    fehler: [
+      { titel: 'Ein Objekt der abstrakten Klasse erzeugen',
+        code: ['Segment s = new Segment();'], rot: [1],
+        meldung: 'Cannot instantiate the type Segment',
+        text: '<p>„Instantiate“ heißt „ein Objekt erzeugen“. Von einer abstrakten Klasse gibt es keine Objekte, also geht <code>new Segment()</code> nicht. Im Terminal sagt javac es deutlicher: <span class="meldung">Segment is abstract; cannot be instantiated</span>.</p><p>Erzeuge ein Objekt einer Unterklasse. Die Variable darf den Typ <code>Segment</code> behalten: <code>Segment s = new FlatSegment(2400);</code>.</p>' },
+      { titel: 'Die Unterklasse schreibt die abstrakte Methode nicht',
+        code: ['public class BridgeSegment extends Segment {', '    private int meters;', '', '    public BridgeSegment(int meters) {', '        this.meters = meters;', '    }', '}'], rot: [1],
+        meldung: 'The type BridgeSegment must implement the inherited abstract method Segment.minutes()',
+        text: '<p>Eine Brücke soll ein neuer Abschnitt werden. Die Klasse erbt <code>minutes()</code> von <code>Segment</code>, aber ohne Rumpf. „Must implement“ heißt hier: Du musst die Methode schreiben. Solange sie fehlt, unterstreicht VS Code den Klassennamen rot.</p><p>Diese Meldung siehst du in Aufgabe 1 gleich nach dem Anlegen der Klasse. Sie verschwindet, sobald die Methode dasteht: <code>@Override</code>, dann <code>public int minutes() {</code> mit einem Rumpf, der eine Zahl zurückgibt.</p>' },
+      { titel: 'Eine abstrakte Methode mit Rumpf',
+        code: ['public abstract class Segment {', '    public abstract int minutes() {', '        return 0;', '    }', '}'], rot: [2],
+        meldung: 'Abstract methods do not specify a body',
+        text: '<p>„Body“ ist der Rumpf. Eine abstrakte Methode hat keinen, das ist gerade ihr Sinn. Im Terminal: <span class="meldung">abstract methods cannot have a body</span>.</p><p>Entscheide dich. Soll jede Unterklasse selbst rechnen, lass den Rumpf weg und schreib ein Semikolon: <code>public abstract int minutes();</code>. Soll es eine fertige Rechnung geben, lass <code>abstract</code> weg.</p>' },
+      { titel: 'abstract an der Methode, aber nicht an der Klasse',
+        code: ['public class Segment {', '    public abstract int minutes();', '}'], rot: [1],
+        meldung: 'The type Segment must be an abstract class to define abstract methods',
+        text: '<p>Eine abstrakte Methode darf nur in einer abstrakten Klasse stehen. Sonst könnte jemand <code>new Segment()</code> schreiben und dann <code>minutes()</code> aufrufen, eine Methode ohne Rumpf. An Zeile 2 meldet VS Code dasselbe noch einmal: <span class="meldung">The abstract method minutes in type Segment can only be defined by an abstract class</span>.</p><p>Schreib <code>abstract</code> auch in den Klassenkopf: <code>public abstract class Segment {</code>.</p>' },
+      { titel: 'Eine Methode der Unterklasse über den Typ der Oberklasse aufrufen',
+        code: ['Segment ferry = new FerrySegment(20, 15);', 'System.out.println(ferry.getWaitMinutes());'], rot: [2],
+        meldung: 'The method getWaitMinutes() is undefined for the type Segment',
+        text: '<p>Das Objekt ist eine Fähre und hat <code>getWaitMinutes()</code>. Aber die Meldung nennt den Typ <code>Segment</code>: Sie meint den statischen Typ der Variable. In <code>Segment</code> gibt es diese Methode nicht, also darfst du sie über <code>ferry</code> nicht aufrufen.</p><p>Gib der Variable den Typ <code>FerrySegment</code>, wenn du ihre eigenen Methoden brauchst. Nur wenn das nicht geht, frag mit <code>instanceof</code> und caste wie in Lauf 2.</p>' },
+      { titel: 'Der Konstruktor der Unterklasse ruft super(…) nicht auf',
+        code: ['public RefillPause(int hikers, int taps) {', '    this.taps = taps;', '}'], rot: [1],
+        meldung: 'Implicit super constructor Pause() is undefined. Must explicitly invoke another constructor',
+        text: '<p>Das kennst du aus Kapitel 22. Hier fehlt <code>super(…)</code>, also setzt Java selbst <code>super()</code> ohne Werte ein. Die abstrakte Klasse <code>Pause</code> aus Aufgabe 2 hat aber nur einen Konstruktor mit einem <code>int</code>. Dass sie abstrakt ist, ändert daran nichts: Auch ihr Konstruktor muss laufen.</p><p>Schreib als erste Zeile <code>super(hikers);</code>. Dann bekommt der Teil aus <code>Pause</code> die Gruppengröße, und danach setzt der Konstruktor das eigene Attribut.</p>' },
+      { titel: 'super. vergessen: die Methode ruft sich selbst auf',
+        code: ['public class SteepClimbSegment extends ClimbSegment {', '    public SteepClimbSegment(int meters, int ascent) {', '        super(meters, ascent);', '    }', '', '    @Override', '    public int minutes() {', '        return minutes() + 10;', '    }', '}'], rot: [8],
+        meldung: 'Exception in thread "main" java.lang.StackOverflowError', quelle: 'Programm',
+        text: '<p>VS Code meldet hier nichts. Erst beim Laufen bricht das Programm ab, und darunter steht hunderte Male dieselbe Zeile: <span class="meldung">at SteepClimbSegment.minutes(SteepClimbSegment.java:8)</span>.</p><p>Gemeint war die Fassung aus <code>ClimbSegment</code>. Ohne <code>super.</code> ruft <code>minutes()</code> aber sich selbst auf, und die ruft wieder sich selbst auf, ohne Ende. Jeder Aufruf legt einen neuen Bereich im Speicher an, bis kein Platz mehr da ist („stack overflow“: der Stapel läuft über). Schreib <code>return super.minutes() + 10;</code>.</p>' }
+    ],
+
+    fragen: [
+      { art: 'zeile', frage: 'SteepClimbSegment erbt von ClimbSegment, ClimbSegment erbt von Segment. Eine Zeile unterstreicht VS Code rot. Klick auf sie.',
+        code: ['Segment a = new SteepClimbSegment(800, 200);', 'ClimbSegment b = new SteepClimbSegment(800, 200);', 'Segment c = new FerrySegment(10, 25);', 'SteepClimbSegment d = new ClimbSegment(800, 200);'],
+        ok: 4,
+        richtig: 'Richtig. Ein gewöhnlicher Anstieg ist kein steiler Anstieg. Die Variable verlangt ein <code>SteepClimbSegment</code>, das Objekt ist nur ein <code>ClimbSegment</code>. VS Code meldet: „Type mismatch: cannot convert from ClimbSegment to SteepClimbSegment“.',
+        falsch: 'Diese Zeile ist in Ordnung. Frag bei jeder Zeile: Ist das Objekt rechts ein … (Typ links)?',
+        warum: { 1: 'In Ordnung. Ein steiler Anstieg ist ein Anstieg, und ein Anstieg ist ein <code>Segment</code>. Die Hierarchie geht über zwei Stufen.',
+                 2: 'In Ordnung. Ein steiler Anstieg ist ein <code>ClimbSegment</code>, denn <code>SteepClimbSegment</code> erbt direkt von <code>ClimbSegment</code>.',
+                 3: 'In Ordnung. Eine Fähre ist ein <code>Segment</code>. Der statische Typ ist die Oberklasse, der dynamische Typ die Unterklasse.' } },
+      { art: 'wahl', frage: 'ClimbSegment rechnet meters / 80 + ascent / 5. SteepClimbSegment überschreibt minutes() so. Was gibt System.out.println(s.minutes()) aus, wenn Segment s = new SteepClimbSegment(1200, 150); ist?',
+        code: ['public class SteepClimbSegment extends ClimbSegment {', '    public SteepClimbSegment(int meters, int ascent) {', '        super(meters, ascent);', '    }', '', '    @Override', '    public int minutes() {', '        return super.minutes() + 10;', '    }', '}'],
+        optionen: [
+          { t: '45', warum: '45 rechnet die Fassung aus <code>ClimbSegment</code>: 1200 / 80 + 150 / 5 = 15 + 30. Aber das Objekt ist ein <code>SteepClimbSegment</code>, und dessen Fassung läuft. Sie ruft die aus <code>ClimbSegment</code> nur auf und rechnet weiter.' },
+          { t: '55', ok: true, warum: 'Richtig. Der dynamische Typ entscheidet: Es läuft <code>minutes()</code> aus <code>SteepClimbSegment</code>. Darin liefert <code>super.minutes()</code> die Fassung aus <code>ClimbSegment</code>, 15 + 30 = 45, dazu kommen 10.' },
+          { t: '10', warum: '<code>super.minutes()</code> liefert nicht 0, sondern das Ergebnis der Fassung eine Stufe höher: 45 aus <code>ClimbSegment</code>. Erst dazu kommen die 10.' },
+          { t: 'Nichts, VS Code meldet einen Fehler: In Segment hat minutes() keinen Rumpf.', warum: 'Der statische Typ <code>Segment</code> hat <code>minutes()</code>, also darfst du sie aufrufen. Dass sie dort keinen Rumpf hat, macht nichts: Beim Laufen nimmt Java die Fassung des Objekts.' }
+        ] },
+      { art: 'wahl', frage: 'Im Klassenkopf steht public class SteepClimbSegment extends ClimbSegment. Ist ein SteepClimbSegment ein Segment, darf es also in eine List&lt;Segment&gt;?',
+        optionen: [
+          { t: 'Ja. Es ist ein ClimbSegment, und jedes ClimbSegment ist ein Segment.', ok: true, warum: 'Richtig. In einer Vererbungshierarchie ist ein Objekt ein Objekt jeder Klasse über ihm, nicht nur der direkten Oberklasse.' },
+          { t: 'Nein. Hinter extends steht ClimbSegment, nicht Segment.', warum: 'Hinter <code>extends</code> steht nur die direkte Oberklasse. Die Kette geht weiter: <code>ClimbSegment</code> erbt von <code>Segment</code>. Deshalb ist ein steiler Anstieg auch ein <code>Segment</code>.' },
+          { t: 'Nur, wenn SteepClimbSegment minutes() selbst schreibt.', warum: 'Ob ein Objekt ein <code>Segment</code> ist, hängt nur an der Kette der Klassenköpfe, nicht an den Methoden. Auch ohne eigene Fassung hätte es <code>minutes()</code>, geerbt von <code>ClimbSegment</code>.' }
+        ] },
+      { art: 'luecke', frage: 'Welcher Typ gehört in die Lücke, damit alle Zeilen kompilieren?',
+        code: ['List<___> route = new ArrayList<>();', 'route.add(new FlatSegment(2400));', 'route.add(new FerrySegment(20, 15));', 'int total = 0;', 'for (Segment s : route) {', '    total = total + s.minutes();', '}'],
+        ok: ['Segment'], proben: ['FlatSegment', 'Segment', 'Object'],
+        falschBei: { 'FlatSegment': 'In eine <code>List&lt;FlatSegment&gt;</code> passen nur ebene Wege. Zeile 3 fügt aber eine Fähre ein, und eine Fähre ist kein <code>FlatSegment</code>.',
+                     'Object': 'Hinein passt dann zwar alles. Aber die Elemente kommen als <code>Object</code> heraus, und ein <code>Object</code> darf nicht in die Variable <code>s</code> vom Typ <code>Segment</code>: Nicht jedes <code>Object</code> ist ein Abschnitt. Zeile 5 kompiliert nicht.' },
+        richtig: 'Stimmt. <code>Segment</code> ist die gemeinsame Oberklasse: Weg und Fähre passen hinein, und jedes Element hat <code>minutes()</code>.',
+        falsch: 'Das passt noch nicht. Gesucht ist die Klasse, die alle Abschnitte gemeinsam haben.' },
+      { art: 'zuordnen', frage: 'Was bedeutet welches Wort? Ordne zu.',
+        paare: [
+          ['abstrakte Klasse', 'von ihr gibt es keine eigenen Objekte, nur Objekte ihrer Unterklassen', 'Eine abstrakte Klasse trägt <code>abstract</code> im Klassenkopf. <code>new Segment()</code> geht nicht.'],
+          ['abstrakte Methode', 'hat keinen Rumpf, jede Unterklasse muss sie schreiben', 'Eine abstrakte Methode endet mit einem Semikolon statt mit einem Block.'],
+          ['statischer Typ', 'der Typ, mit dem die Variable deklariert ist', 'Der statische Typ steht links vor dem Namen der Variable.'],
+          ['dynamischer Typ', 'die Klasse des Objekts, auf das die Variable gerade zeigt', 'Den dynamischen Typ legt <code>new</code> fest. Er steht als Titel auf der Karte.'],
+          ['dynamisches Binden', 'Java wählt die Methode beim Laufen nach dem Objekt', 'Das hast du in Lauf 1 gesehen: dreimal Zeile 12, drei verschiedene Methoden.']
+        ],
+        richtig: 'Alles richtig zugeordnet.', falsch: 'Noch nicht ganz.' }
+    ],
+
+    aufgaben: [
+      { titel: 'Aufgabe 1: Eine neue Art von Abschnitt', datei: 'neue Datei StairsSegment.java im Ordner k23', befehl: './gradlew test --tests "*k23.StairsSegmentTest"',
+        text: '<p>Auf vielen Wanderungen gibt es Treppen. Leg im Ordner <code>k23</code> die Klasse <code>StairsSegment</code> an. Die Aufgabe verlangt ausdrücklich einen Klassenkopf mit <code>extends</code>: Eine Treppe ist ein Abschnitt, also erbt <code>StairsSegment</code> von <code>Segment</code>.</p><ol><li>Ein <code>private</code> Attribut für die Zahl der Stufen.</li><li>Konstruktor <code>StairsSegment(int steps)</code>: Er speichert die Zahl der Stufen.</li><li>Schreib die abstrakte Methode <code>minutes()</code> aus: Die Gruppe braucht eine Minute je angefangene 40 Stufen.</li></ol><table><tr><th>Stufen</th><th>Minuten</th></tr><tr><td>40</td><td>1</td></tr><tr><td>41</td><td>2 (angefangen zählt)</td></tr><tr><td>120</td><td>3</td></tr><tr><td>130</td><td>4</td></tr></table><p>„Angefangen zählt“ heißt: aufrunden. Dafür kennst du aus der Tabelle in Kapitel 15 die Methode <code>Math.ceil</code>. Sie rundet eine Kommazahl nach oben auf die nächste ganze Zahl: <code>Math.ceil(2.1)</code> ist <code>3.0</code>. Das Ergebnis ist ein <code>double</code>. Mit dem Cast aus Kapitel 14 wird es ein <code>int</code>: <code>(int) Math.ceil(2.1)</code> ist 3.</p><p>Der Test ruft <code>minutes()</code> an einer Variable vom Typ <code>Segment</code> auf, wie die Schleife in Lauf 1. Solange es die Klasse nicht gibt, sind alle Tests von <code>StairsSegmentTest</code> rot.</p>',
+        tipps: ['Rechtsklick im Explorer auf den Ordner <code>k23</code>, dann „New Java File“ und „Class...“. Tippe <code>StairsSegment</code> und drück <kbd>Enter</kbd>. Ergänze im Klassenkopf <code>extends Segment</code>. Bis <code>minutes()</code> dasteht, unterstreicht VS Code den Klassennamen rot: Das ist der zweite Fehler aus der Liste oben.', 'Schreib den Kopf von <code>minutes()</code> wie in <code>Segment</code> ab, mit <code>public</code>, aber ohne <code>abstract</code> und mit <code>@Override</code> darüber. Teil durch <code>40.0</code>, nicht durch <code>40</code>. Sonst schneidet Java die Nachkommastellen ab, bevor <code>Math.ceil</code> sie sieht (Kapitel 14).'],
+        loesung: [{ datei: 'StairsSegment.java', code: ['package de.phl.crashkurs.k23;', '', 'public class StairsSegment extends Segment {', '', '    private int steps;', '', '    public StairsSegment(int steps) {', '        this.steps = steps;', '    }', '',
+          '    @Override', '    public int minutes() {', '        return (int) Math.ceil(steps / 40.0);', '    }', '}'] }],
+        erklaerung: 'Auch <code>(steps + 39) / 40</code> rundet richtig auf und besteht den Test. Mit <code>Math.ceil</code> sieht man aber leichter, was gemeint ist.' },
+      { titel: 'Aufgabe 2: Eine eigene abstrakte Klasse für Pausen', datei: 'neue Dateien Pause.java und RefillPause.java im Ordner k23', befehl: './gradlew test --tests "*k23.PauseTest"',
+        text: '<p>Unterwegs macht die Gruppe Pausen. Wie lange eine Pause dauert, hängt von der Art der Pause und von der Größe der Gruppe ab. Du schreibst dafür zwei neue Klassen, nacheinander.</p><p>Zur Erinnerung: Auch eine abstrakte Klasse darf Attribute und einen Konstruktor haben. Mit <code>new</code> erzeugen kannst du sie trotzdem nicht; ihr Konstruktor läuft, wenn eine Unterklasse ihn mit <code>super(…)</code> aufruft. Eine Methode der abstrakten Klasse darf auch die abstrakte Methode aufrufen; welche Fassung dann läuft, entscheidet das Objekt.</p><p><b>Schritt 1: die abstrakte Klasse <code>Pause</code>.</b> Hier verlangt die Aufgabe ausdrücklich den Klassenkopf <code>public abstract class Pause {</code>.</p><ol><li>Ein <code>private</code> Attribut für die Größe der Gruppe (eine ganze Zahl).</li><li>Konstruktor <code>public Pause(int hikers)</code>: Er setzt dieses Attribut.</li><li>Getter <code>public int getHikers()</code>.</li><li>Die abstrakte Methode <code>public abstract int duration();</code>: Wie viele Minuten dauert die Pause?</li><li>Die Methode <code>public boolean fitsInto(int minutes)</code>: Passt die Pause in die freie Zeit? Sie ruft <code>duration()</code> auf und liefert <code>true</code>, wenn die Dauer höchstens <code>minutes</code> beträgt, sonst <code>false</code>.</li></ol><p><b>Schritt 2: die Unterklasse <code>RefillPause</code>.</b> Sie ist die Pause an einer Wasserstelle. Hier verlangt die Aufgabe ausdrücklich den Klassenkopf <code>public class RefillPause extends Pause {</code>.</p><ol><li>Ein eigenes <code>private</code> Attribut für die Zahl der Wasserhähne.</li><li>Konstruktor <code>public RefillPause(int hikers, int taps)</code>: Er gibt die Gruppengröße mit <code>super(hikers)</code> an <code>Pause</code> weiter und setzt danach sein eigenes Attribut.</li><li>Überschreib <code>duration()</code>: An jedem Hahn füllt eine Person ihre Flasche, alle Hähne gleichzeitig. Das ist eine Runde. Die Zahl der Runden ist die Gruppengröße geteilt durch die Zahl der Hähne, aufgerundet wie in Aufgabe 1. Jede Runde dauert 3 Minuten.</li></ol><p><code>hikers</code> und <code>taps</code> sind immer mindestens 1. <code>RefillPause</code> schreibt nur den Konstruktor und <code>duration()</code>. <code>getHikers()</code> und <code>fitsInto</code> erbt sie.</p><table><tr><th>Aufruf (baut die Pause und ruft gleich <code>duration()</code> auf)</th><th>Ergebnis</th></tr><tr><td><code>new RefillPause(8, 2).duration()</code></td><td>4 Runden, 12 Minuten</td></tr><tr><td><code>new RefillPause(7, 2).duration()</code></td><td>3,5 Runden, aufgerundet 4, also 12 Minuten</td></tr><tr><td><code>new RefillPause(5, 1).duration()</code></td><td>5 Runden, 15 Minuten</td></tr><tr><td><code>new RefillPause(7, 2).fitsInto(12)</code></td><td><code>true</code></td></tr><tr><td><code>new RefillPause(7, 2).fitsInto(11)</code></td><td><code>false</code></td></tr></table><p>Der Test zu Schritt 1 wird grün, sobald <code>Pause</code> stimmt. Alle anderen Tests brauchen ein <code>RefillPause</code>-Objekt. Sie werden erst nach Schritt 2 grün, auch der Test zu <code>fitsInto</code>.</p>',
+        tipps: ['<code>duration()</code> hat in <code>Pause</code> keinen Rumpf. Darf <code>fitsInto</code> sie trotzdem aufrufen? Ja. Es gibt nie ein Objekt, das nur eine <code>Pause</code> ist. Wer <code>fitsInto</code> aufruft, hat ein Objekt einer Unterklasse, und dessen <code>duration()</code> läuft. „Höchstens“ heißt <code>&lt;=</code>.', 'In <code>RefillPause</code> sind beide Zahlen ganze Zahlen. <code>getHikers() / taps</code> wäre deshalb eine Ganzzahldivision. Mach eine der beiden Zahlen mit <code>(double)</code> zur Kommazahl, runde mit <code>Math.ceil</code> und mach daraus mit <code>(int)</code> wieder eine ganze Zahl. Erst dann mal 3. Die Gruppengröße ist <code>private</code> in <code>Pause</code>, also holst du sie mit <code>getHikers()</code>. Gleich nach dem Klassenkopf meldet VS Code außerdem <span class="meldung">Implicit super constructor Pause() is undefined for default constructor. Must define an explicit constructor</span>: Es gibt noch keinen Konstruktor, der <code>super(hikers)</code> aufruft. Die Meldung verschwindet, sobald dein Konstruktor dasteht.'],
+        loesung: [
+          { datei: 'Pause.java', code: ['package de.phl.crashkurs.k23;', '', 'public abstract class Pause {', '', '    private int hikers;', '', '    public Pause(int hikers) {', '        this.hikers = hikers;', '    }', '',
+            '    public int getHikers() {', '        return hikers;', '    }', '', '    public abstract int duration();', '',
+            '    public boolean fitsInto(int minutes) {', '        return duration() <= minutes;', '    }', '}'] },
+          { datei: 'RefillPause.java', code: ['package de.phl.crashkurs.k23;', '', 'public class RefillPause extends Pause {', '', '    private int taps;', '',
+            '    public RefillPause(int hikers, int taps) {', '        super(hikers);', '        this.taps = taps;', '    }', '',
+            '    @Override', '    public int duration() {', '        int rounds = (int) Math.ceil((double) getHikers() / taps);', '        return rounds * 3;', '    }', '}'] }
+        ] },
+      { titel: 'Aufgabe 3: Die ganze Route', datei: 'Route.java, Methoden totalMinutes und slowest', befehl: './gradlew test --tests "*k23.RouteTest"',
+        text: '<p>Jetzt wertest du eine ganze Route aus. Beide Methoden in <code>Route.java</code> bekommen eine Liste vom Typ <code>List&lt;Segment&gt;</code>. Darin können Abschnitte aller Arten gemischt stehen. Beide geben ihr Ergebnis zurück.</p><ol><li><code>totalMinutes</code>: die Summe der Minuten aller Abschnitte. Eine leere Liste ergibt 0.</li><li><code>slowest</code>: der Abschnitt mit der längsten Gehzeit, verpackt in ein <code>Optional</code> (Kapitel 21). Haben mehrere Abschnitte dieselbe längste Gehzeit, gilt der erste davon in der Liste. Ist die Liste leer, gibt es keinen langsamsten Abschnitt: Dann ist das Ergebnis <code>Optional.empty()</code>.</li></ol><table><tr><th>Liste</th><th><code>totalMinutes</code></th><th><code>slowest</code></th></tr><tr><td>Weg 2400 m, Anstieg 1200 m mit 150 Höhenmetern, Fähre 20 + 15</td><td>30 + 45 + 35 = 110</td><td>der Anstieg</td></tr><tr><td>Fähre 30 + 15, Anstieg 1200 m mit 150 Höhenmetern</td><td>90</td><td>die Fähre (45, gleich lang, aber zuerst)</td></tr><tr><td>leer</td><td>0</td><td><code>Optional.empty()</code></td></tr></table><p>Du rufst bei jedem Abschnitt nur <code>minutes()</code> auf. Welche Fassung dabei läuft, entscheidet das Objekt. Deine Methoden funktionieren deshalb auch mit Treppen aus Aufgabe 1, ohne dass du etwas änderst. Die Zeilen mit <code>return 0;</code> und <code>return Optional.empty();</code> sind nur Platzhalter, damit die Datei kompiliert. Ersetz sie durch deinen Code. <code>Optional.empty()</code> brauchst du weiter, aber nur für die leere Liste.</p>',
+        tipps: ['Für die Summe brauchst du eine for-each-Schleife mit <code>Segment s</code> wie in Lauf 1. Für den langsamsten Abschnitt merkst du dir nicht die größte Zahl, sondern den Abschnitt selbst, in einer Variable vom Typ <code>Segment</code>.', 'Prüf in <code>slowest</code> zuerst, ob die Liste leer ist (<code>isEmpty()</code>). Sonst fang mit dem ersten Abschnitt an (<code>get(0)</code>) und ersetz ihn nur, wenn ein späterer echt länger dauert (<code>&gt;</code>). Verpacken mit <code>Optional.of(…)</code>.'],
+        loesung: ['public static int totalMinutes(List<Segment> segments) {', '    int total = 0;', '    for (Segment s : segments) {', '        total = total + s.minutes();', '    }', '    return total;', '}', '',
+          'public static Optional<Segment> slowest(List<Segment> segments) {', '    if (segments.isEmpty()) {', '        return Optional.empty();', '    }', '    Segment slowest = segments.get(0);',
+          '    for (Segment s : segments) {', '        if (s.minutes() > slowest.minutes()) {', '            slowest = s;', '        }', '    }', '    return Optional.of(slowest);', '}'] }
+    ]
+  });
+})();
+</script>
+</body>
+</html>

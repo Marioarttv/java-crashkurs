@@ -1,0 +1,420 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kapitel 20: Objekte in Objekten – Java-Crashkurs</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:ital,wght@0,400;0,700;1,400&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="kurs.css">
+</head>
+<body>
+<main class="kurs">
+
+  <p class="vorwissen">Das solltest du schon kennen: Klassen, Objekte, Konstruktoren, <code>this</code> und <code>null</code> aus Kapitel 4, Enums aus Kapitel 8, <code>ArrayList</code> und for-each aus Kapitel 10, Typparameter wie <code>List&lt;String&gt;</code> aus Kapitel 16, das Set aus Kapitel 18 und Sichtbarkeit, Kapselung und <code>IllegalStateException</code> aus Kapitel 19.</p>
+
+  <p>Im Gemeinschaftsgarten deines Viertels gibt es mehrere Beete. In jedem Beet wachsen Pflanzen: im Kräuterbeet Basilikum und Minze, im Gemüsebeet Tomaten. Jedes Beet hat höchstens eine Patin oder einen Paten, die es gießen und pflegen. Eine Patin darf mehrere Beete betreuen.</p>
+  <p>Im Programm wird daraus: Ein Objekt <code>Garden</code> hat eine Liste von Beeten. Jedes Objekt <code>Bed</code> hat eine Liste von Pflanzen und kennt seine Patin, ein Objekt <code>Gardener</code>. Die Pflanzen sind Werte aus dem Enum <code>Plant</code>, wie die Bechergrößen in Kapitel 8.</p>
+  <p>Bisher hatten deine Attribute meist Zahlen oder Texte. Jetzt stecken Objekte in Objekten. Das heißt auch <strong>Komposition</strong>: Ein Objekt hat andere Objekte als Attribute, zum Beispiel eine Liste von Objekten.</p>
+
+  <h2>Ein Attribut, das ein Objekt ist</h2>
+  <p>So sehen die drei Attribute eines Beets aus:</p>
+  <div class="code" data-code='public class Bed {
+    private String name;
+    private «typ:List<Plant>» «pink:plants» = «tuerkis:new ArrayList<>()»;
+    private «typ:Gardener» «pink:gardener»;
+}' data-legende="typ=Typ des Attributs; pink=Name des Attributs; tuerkis=Startwert"></div>
+  <p>Zeile 3 hat drei Teile:</p>
+  <div class="aufbau">
+    <div class="teil" data-farbe="typ"><span class="stueck">List&lt;Plant&gt;</span><span class="heisst"><b>Der Typ</b>Eine Liste, in die nur Werte vom Typ <code>Plant</code> dürfen (Kapitel 16).</span></div>
+    <div class="teil" data-farbe="pink"><span class="stueck">plants</span><span class="heisst"><b>Der Name</b>So heißt das Attribut.</span></div>
+    <div class="teil" data-farbe="tuerkis"><span class="stueck">new ArrayList&lt;&gt;()</span><span class="heisst"><b>Der Startwert</b>Eine neue, leere Liste. Jedes Beet bekommt seine eigene.</span></div>
+  </div>
+  <p class="vorlesen">Jedes Beet hat <span class="t-typ">eine Liste von Pflanzen</span> mit dem Namen <span class="t-pink"><code>plants</code></span>, und sie beginnt als <span class="t-tuerkis">neue, leere Liste</span>.</p>
+  <p>In Zeile 4 ist der Typ die eigene Klasse <code>Gardener</code>. Auch das geht: Ein Attribut darf jeden Typ haben. Im Attribut steht dann nur die Marke, die auf das andere Objekt zeigt. Das Objekt selbst hat eine eigene Karte.</p>
+
+  <h2>Eine Aufgabe weitergeben: Delegieren</h2>
+  <p>Der Garten soll alle Pflanzen zählen. Die Pflanzen stehen aber nicht im Garten, sondern in den Listen der Beete. Der Garten greift deshalb nicht selbst in die Beete hinein. Er fragt jedes Beet: „Wie viele Pflanzen hast du?“ Das heißt <strong>Delegieren</strong>: Ein Objekt gibt eine Aufgabe an eines seiner Attribute weiter.</p>
+  <p>Im Lauf unten baut <code>main</code> einen Garten mit zwei Beeten. Der Code steht in drei Dateien. Schau auf die Karten unter „Objekte“: Welche Karte zeigt auf welche? Achte am Ende darauf, wie oft Java in <code>Bed.java</code> springt.</p>
+  <p>Ein Wort, das ab jetzt oft vorkommt: Der <strong>Rumpf</strong> einer Methode oder eines Konstruktors ist alles zwischen <code>{</code> und <code>}</code> hinter dem Kopf.</p>
+  <p>Die Pflanzen stehen in diesem Lauf der Übersicht halber direkt als Wert in den Fächern, zum Beispiel <code>Plant.BASIL</code>. Was ein Enum-Wert wirklich ist, zeigt der letzte Lauf.</p>
+
+  <div id="lauf1"></div>
+
+  <p>Am Ende steht ein Netz aus Karten da: Der Garten ① zeigt auf seine Liste ②, die Liste zeigt auf die Beete ③ und ⑤, jedes Beet auf seine eigene Liste. <code>countPlants</code> hat die Arbeit weitergegeben: Für jedes Beet lief einmal <code>count()</code>. Dieselbe Zeile 17 in <code>Bed.java</code> lief zweimal, einmal für ③ und einmal für ⑤.</p>
+  <p><code>Garden</code> hat keinen eigenen Konstruktor. Dann ergänzt Java selbst einen leeren Konstruktor ohne Parameter, den <strong>Standardkonstruktor</strong>. Deshalb geht <code>new Garden()</code>.</p>
+
+  <h2>Mehrere Konstruktoren in einer Klasse</h2>
+  <p>Eine Klasse darf mehrere Konstruktoren haben. Sie müssen sich in der Anzahl, im Typ oder in der Reihenfolge der Typen ihrer Parameter unterscheiden. Ein anderer Name des Parameters genügt nicht. Ein Beispiel ist eine Bank im Garten. Meistens hat sie zwei Plätze. Manche Bänke sind länger.</p>
+  <div class="code" data-code='public class Bench {
+    private String place;
+    private int seats;
+
+    public Bench(String place) {
+        this.place = place;
+        seats = 2;
+    }
+
+    public Bench(String place, int seats) {
+        this.place = place;
+        this.seats = seats;
+    }
+}' data-legende="nein"></div>
+  <p><code>new Bench("Teich")</code> hat einen Wert in den Klammern. Java nimmt den Konstruktor mit einem Parameter, die Bank hat 2 Plätze. <code>new Bench("Tor", 4)</code> hat zwei Werte. Java nimmt den Konstruktor mit zwei Parametern, die Bank hat 4 Plätze. Java wählt also nach Anzahl und Typ der Werte in den Klammern.</p>
+  <p>Den Standardkonstruktor ergänzt Java nur, wenn eine Klasse gar keinen Konstruktor hat. Schreibst du selbst einen, gibt es keinen mehr. <code>new Bench()</code> geht dann nicht. Was VS Code dazu meldet, steht unten bei den Fehlern.</p>
+
+  <h2>Ein Objekt als Text: toString</h2>
+  <p>Was passiert, wenn du ein Objekt einer eigenen Klasse mit <code>System.out.println</code> ausgibst? Java braucht dafür Text. Es ruft deshalb eine Methode des Objekts auf: <code>toString</code>. <code>toString</code> ist die Methode, die Java aufruft, wenn ein Objekt als Text gebraucht wird, etwa in <code>println</code>.</p>
+  <p>Schreibst du kein eigenes <code>toString</code>, kommt etwas wie <code>Bench@15db9742</code> heraus: der Name der Klasse, ein <code>@</code> und eine Zahl, die bei jedem Lauf anders sein kann. Mit einer eigenen Fassung bestimmst du den Text selbst. Eine Patin (<code>Gardener</code>) hat einen Namen <code>name</code> und eine Liste ihrer Beete <code>beds</code>. Ihr <code>toString</code> sieht so aus:</p>
+  <div class="code" data-code='@Override
+public «typ:String» «pink:toString»() {
+    return name + ", Beete: " + beds.size();
+}' data-legende="typ=Rückgabetyp; pink=Name der Methode"></div>
+  <p>Über <code>toString</code> steht <code>@Override</code>. Lass es erst einmal so stehen, Kapitel 22 erklärt es.</p>
+  <p>Der Kopf ist immer genau <code>public String toString()</code>, ohne Parameter. Die Methode gibt den Text mit <code>return</code> zurück. Sie gibt ihn nicht selbst aus. Für Mia mit zwei Beeten liefert sie „Mia, Beete: 2“. Diesen Text siehst du an zwei Stellen, ohne dass du <code>toString</code> hinschreibst:</p>
+  <ul>
+    <li><code>System.out.println(mia);</code> gibt „Mia, Beete: 2“ aus.</li>
+    <li><code>"Patin: " + mia</code> ergibt „Patin: Mia, Beete: 2“. Beim Verbinden mit <code>+</code> ruft Java <code>toString</code> ebenfalls selbst auf.</li>
+  </ul>
+  <p>Auch eine Liste hat ein <code>toString</code>. Es setzt eckige Klammern und dazwischen das <code>toString</code> jedes Elements, getrennt durch Komma und Leerzeichen. Ein Enum-Wert liefert als Text seinen Namen. Eine Liste mit Basilikum und Minze wird also zu <code>[BASIL, MINT]</code>.</p>
+
+  <h2>Zwei Objekte kennen sich: beidseitige Beziehung</h2>
+  <p>Ein Beet kennt seine Patin. Die Patin kennt ihre Beete. Das ist eine <strong>beidseitige Beziehung</strong>: Zwei Objekte kennen sich gegenseitig; wer die eine Seite ändert, ändert auch die andere.</p>
+  <p>Im Lauf unten bekommt das Kräuterbeet die Patin Mia mit <code>setGardener</code>. In dieser Fassung von <code>Bed</code> trägt <code>setGardener</code> das Beet auch bei Mia ein. Probier beide Fassungen aus: mit und ohne Zeile 15 in <code>Bed.java</code>. Achte auf die letzte Zeile der Ausgabe.</p>
+
+  <div id="lauf2"></div>
+
+  <p>Ohne Zeile 15 widersprechen sich die beiden Objekte. Das Beet nennt Mia als Patin. Mia aber zählt kein einziges Beet. Kein Fehler, keine Exception: Das Programm läuft und rechnet mit falschen Daten weiter. Deshalb änderst du eine beidseitige Beziehung immer auf beiden Seiten, an einer Stelle im Code.</p>
+  <p>In Zeile 15 gibt das Beet sich selbst weiter: <code>this</code> ist das Objekt, für das die Methode gerade läuft, hier das Beet ③. Mia bekommt also eine Marke auf genau dieses Beet.</p>
+  <p>Mia führt ihre Beete in einer Liste. Rufst du <code>addBed</code> zweimal mit demselben Beet auf, steht es zweimal in der Liste. Ein Set (Kapitel 18) würde kein Beet doppelt aufnehmen. Eigene Objekte gelten in einem Set nur dann als gleich, wenn es dasselbe Objekt ist. Wie du das änderst, zeigt Kapitel 22.</p>
+  <p>Im Übungsprojekt sitzt die Arbeit an einer anderen Stelle. Dort ändert <code>setGardener</code> nur die Seite des Beets, und <code>addBed</code> nur die Seite der Patin. Beide Seiten zusammen setzt der Garten, in Aufgabe 3. Wer die eine Seite ändert, ändert auch die andere: Das gilt dort genauso.</p>
+
+  <h2>Enum-Werte mit eigenen Zahlen</h2>
+  <p>Aus Kapitel 8 kennst du Enums mit einer festen Liste von Werten. Jetzt soll jede Pflanze zusätzlich wissen, wie viele Tage sie bis zur Ernte braucht. Das ist ein <strong>Enum mit Attributen</strong>: Jeder Enum-Wert trägt eigene Werte; ein privater Konstruktor setzt sie, <code>values()</code> liefert alle Werte.</p>
+  <div class="code" data-code='public enum Plant {
+    TOMATO(«tuerkis:80»),
+    BASIL(«tuerkis:30»),
+    MINT(«tuerkis:60»);
+
+    private int days;
+
+    «violett:private» Plant(int days) {
+        this.days = days;
+    }
+
+    public int getDays() {
+        return days;
+    }
+}' data-legende="tuerkis=Wert für den Konstruktor; violett=Schlüsselwort"></div>
+  <p>Vier Dinge sind neu:</p>
+  <ul>
+    <li>Hinter jedem Wert steht eine Zahl in Klammern. Sie geht an den Konstruktor, so wie die Werte in <code>new Bench("Tor", 4)</code>.</li>
+    <li>Nach dem letzten Wert steht ein Semikolon statt nichts. Danach geht es weiter wie in einer Klasse: Attribut, Konstruktor, Methoden.</li>
+    <li>Der Konstruktor ist <code>private</code>. Nur Java selbst ruft ihn auf, je Wert einmal. Ein <code>new Plant(…)</code> gibt es nicht.</li>
+    <li><code>getDays()</code> ist ein gewöhnlicher Getter. Jeder Wert liefert seine eigene Zahl.</li>
+  </ul>
+  <p>Eigentlich ist auch jeder Enum-Wert ein Objekt, das der Klasse gehört. Im Lauf 1 stand er der Übersicht halber direkt im Fach. Im Lauf unten siehst du ihn als Karte. Wähl eine Pflanze und klick dich durch.</p>
+
+  <div id="lauf3"></div>
+
+  <p>Die drei Objekte entstehen genau einmal, beim ersten Zugriff auf <code>Plant</code>. Danach zeigen <code>Plant.TOMATO</code> und jedes <code>p</code> in der Schleife auf diese Karten. <code>values()</code> liefert die Werte in der Reihenfolge, in der sie in der Datei stehen.</p>
+
+  <div class="merke">
+    <h3>Sieben Regeln zum Merken</h3>
+    <ol>
+      <li>Ein Attribut darf ein Objekt sein oder eine Liste von Objekten. Im Attribut steht nur die Marke, das Objekt hat eine eigene Karte.</li>
+      <li>Eine Liste als Attribut legst du an, am besten gleich in der Zeile des Attributs (bei der Deklaration): <code>= new ArrayList&lt;&gt;();</code>. Auch der Konstruktor kann sie anlegen. Fehlt beides, ist sie <code>null</code>, und das erste <code>add</code> endet mit einer <code>NullPointerException</code>.</li>
+      <li>Delegieren: Frag das Objekt, das die Antwort kennt, zum Beispiel <code>bed.count()</code>. Greif nicht in seine Attribute, sie sollten ohnehin <code>private</code> sein (Kapitel 19).</li>
+      <li>Eine beidseitige Beziehung änderst du immer auf beiden Seiten, an einer Stelle im Code. Sonst widersprechen sich die Objekte, ohne dass Java es meldet.</li>
+      <li><code>toString</code> hat genau den Kopf <code>public String toString()</code> mit <code>@Override</code> darüber und gibt den Text mit <code>return</code> zurück. <code>println</code> und <code>+</code> rufen es selbst auf.</li>
+      <li>Eine Klasse darf mehrere Konstruktoren haben, wenn sie sich in Anzahl, Typ oder Reihenfolge der Typen ihrer Parameter unterscheiden. Java wählt nach Anzahl und Typ der Werte in den Klammern. Den Standardkonstruktor ohne Parameter ergänzt Java nur, wenn du gar keinen Konstruktor schreibst.</li>
+      <li>Ein Enum mit Attributen: Werte mit ihren Angaben in Klammern, ein Semikolon nach dem letzten Wert, dann Attribut, <code>private</code> Konstruktor und Getter. <code>values()</code> liefert alle Werte, <code>new</code> gibt es nicht.</li>
+    </ol>
+  </div>
+
+  <h2>Fünf häufige Fehler verstehen und beheben</h2>
+  <p>Die Beispiele benutzen die Bank <code>Bench</code> von oben und ein Enum <code>Tool</code> für die Leihgeräte des Gartens (Spaten, Rechen, Schlauch, jedes mit seinem Gewicht in Kilo).</p>
+  <div id="fehler"></div>
+
+  <h2>Kurz geprüft: Wer kennt wen, und wer fragt wen?</h2>
+  <p>Sechs kurze Aufgaben zum Mitdenken. Zeichne dir bei den Fragen zu Objekten ruhig die Karten und Pfeile auf ein Blatt.</p>
+  <div id="fragen"></div>
+
+  <h2>Jetzt schreibst du selbst: drei Aufgaben im Projekt</h2>
+  <p>Die Aufgaben liegen im Ordner <code>src/main/java/de/phl/crashkurs/k20</code>. Dort findest du <code>Plant.java</code>, <code>Bed.java</code>, <code>Gardener.java</code> und <code>Garden.java</code>. Lies sie zuerst wie einen Steckbrief (Kapitel 5): Welche Attribute hat jede Klasse, welche Methoden sind schon fertig?</p>
+  <p>Zwei Methoden haben keine Sichtbarkeit davor: <code>setGardener</code> in <code>Bed</code> und <code>addBed</code> in <code>Gardener</code>. Ohne Angabe heißt: nur im selben Paket (Kapitel 19). Nur Klassen im Ordner <code>k20</code> dürfen sie aufrufen. Jede ändert nur ihre eigene Seite der Patenschaft. Beide Seiten zusammen setzt <code>Garden</code>.</p>
+  <ol class="schritte">
+    <li>Lies, in welcher Klasse du schreibst und welche Attribute sie hat.</li>
+    <li>Brauchst du etwas aus einem anderen Objekt, frag es über seine Methoden (Delegieren).</li>
+    <li>Schreib deinen Code an die Stellen mit <code>TODO</code>. Methodenköpfe bleiben, wie sie sind.</li>
+    <li>Starte den Test. Ist er rot, lies die Meldung. Sie sagt dir auf Deutsch, welcher Fall noch nicht stimmt.</li>
+  </ol>
+  <p>So startest du einen Test: Öffne die Testdatei und klick links neben dem Klassennamen auf den grünen Pfeil. Oder tippe den Befehl aus der Aufgabe ins Terminal (unter Windows <code>.\gradlew.bat</code> statt <code>./gradlew</code>). Am Anfang sind alle Tests rot.</p>
+  <div id="aufgaben"></div>
+
+</main>
+
+<script src="kurs.js"></script>
+<script>
+(function () {
+  var urteil = Kurs.urteil, NULL = Kurs.NULL;
+
+  /* Für lauf-java.py: Lauf 1 braucht Plant.java, das der Lauf nicht zeigt. */
+  var PLANT_EINFACH = 'public enum Plant {\n    TOMATO, BASIL, MINT\n}\n';
+
+  /* ---------- Lauf 1: Delegieren ---------- */
+  var MAIN1 = ['public class Main {', '    public static void main(String[] args) {', '        Garden garden = new Garden();',
+    '        Bed herbs = new Bed("Kräuter");', '        herbs.plant(Plant.BASIL);', '        herbs.plant(Plant.MINT);',
+    '        Bed veg = new Bed("Gemüse");', '        veg.plant(Plant.TOMATO);', '        garden.addBed(herbs);', '        garden.addBed(veg);',
+    '        System.out.println(garden.«pink:countPlants»());', '    }', '}'];
+  var GARDEN1 = ['import java.util.ArrayList;', 'import java.util.List;', '', 'public class Garden {',
+    '    private «typ:List<Bed>» «pink:beds» = new ArrayList<>();', '', '    public void addBed(Bed bed) {', '        beds.add(bed);', '    }', '',
+    '    public int «pink:countPlants»() {', '        int total = 0;', '        for (Bed bed : beds) {', '            total = total + bed.«pink:count»();', '        }',
+    '        return total;', '    }', '}'];
+  var BED1 = ['import java.util.ArrayList;', 'import java.util.List;', '', 'public class Bed {', '    private String name;',
+    '    private «typ:List<Plant>» «pink:plants» = new ArrayList<>();', '', '    public Bed(String name) {', '        this.name = name;', '    }', '',
+    '    public void plant(Plant p) {', '        plants.add(p);', '    }', '', '    public int «pink:count»() {', '        return plants.size();', '    }', '}'];
+
+  /* ---------- Lauf 2: beidseitige Beziehung ---------- */
+  var MAIN2 = ['public class Main {', '    public static void main(String[] args) {', '        Gardener mia = new Gardener("Mia");',
+    '        Bed herbs = new Bed("Kräuter");', '        System.out.println(herbs.getGardener());', '        herbs.«pink:setGardener»(mia);',
+    '        System.out.println(herbs.getGardener());', '    }', '}'];
+  function bed2(mit) {
+    var z = ['public class Bed {', '    private String name;', '    private «typ:Gardener» «pink:gardener»;', '', '    public Bed(String name) {', '        this.name = name;', '    }', '',
+      '    public Gardener getGardener() {', '        return gardener;', '    }', '', '    public void «pink:setGardener»(Gardener g) {', '        gardener = g;'];
+    if (mit) z.push('        g.«pink:addBed»(this);');
+    return z.concat(['    }', '}']);
+  }
+  var GARDENER2 = ['import java.util.ArrayList;', 'import java.util.List;', '', 'public class Gardener {', '    private String name;',
+    '    private «typ:List<Bed>» «pink:beds» = new ArrayList<>();', '', '    public Gardener(String name) {', '        this.name = name;', '    }', '',
+    '    public void «pink:addBed»(Bed bed) {', '        beds.add(bed);', '    }', '', '    @Override', '    public String «pink:toString»() {',
+    '        return name + ", Beete: " + beds.size();', '    }', '}'];
+
+  /* ---------- Lauf 3: Enum mit Attributen ---------- */
+  var PLANT3 = ['public enum Plant {', '    TOMATO(«tuerkis:80»),', '    BASIL(«tuerkis:30»),', '    MINT(«tuerkis:60»);', '', '    private int days;', '',
+    '    «violett:private» Plant(int days) {', '        this.days = days;', '    }', '', '    public int getDays() {', '        return days;', '    }', '}'];
+  var TAGE = { TOMATO: 80, BASIL: 30, MINT: 60 }, NUMMER = { TOMATO: '1', BASIL: '2', MINT: '3' }, WERTE = ['TOMATO', 'BASIL', 'MINT'];
+
+  Kurs.start({
+    nr: 20,
+    legende: { typ: 'Typ', pink: 'Name', violett: 'Schlüsselwort', tuerkis: 'Wert, der hineingeht' },
+
+    laeufe: {
+      lauf1: {
+        untereinander: true,
+        legende: { typ: 'Typ des Attributs', pink: 'Name' },
+        dateien: [{ name: 'Main.java', code: MAIN1 }, { name: 'Garden.java', code: GARDEN1 }, { name: 'Bed.java', code: BED1 }],
+        java: { dazu: { 'Plant.java': PLANT_EINFACH } },
+        schritte: function () {
+          var a = Kurs.ablauf().datei('Main.java');
+          a.objekt('1', 'Garden', [['beds', NULL]])
+            .schritt(3, '<code>new Garden()</code> baut das Objekt ①. Nach <code>new</code> haben alle Attribute ihren Standardwert: <code>beds</code> ist noch <code>null</code>.');
+          a.bereich('Garden()', 'Garden.java').setze('this', { ref: '1' }).reihe('2', 'ArrayList<Bed>', []).attr('1', 'beds', { ref: '2' })
+            .schritt(5, '<code>Garden</code> hat keinen eigenen Konstruktor. Java ergänzt einen leeren. Dabei bekommt <code>beds</code> den Startwert aus Zeile 5: eine neue, leere Liste ②.');
+          a.verlasse().setze('garden', { ref: '1' })
+            .schritt(3, 'Zurück in <code>main</code>: <code>garden</code> zeigt auf ①. Im Attribut <code>beds</code> von ① steht nur eine Marke auf die Liste ②.');
+          a.objekt('3', 'Bed', [['name', NULL], ['plants', NULL]])
+            .schritt(4, '<code>new Bed("Kräuter")</code> baut das Beet ③. Auch hier sind zuerst beide Attribute <code>null</code>.');
+          a.bereich('Bed(…)', 'Bed.java').setze('this', { ref: '3' }).setze('name', '"Kräuter"')
+            .schritt(8, 'Java springt in den Konstruktor von <code>Bed</code>. Der Parameter <code>name</code> bekommt „Kräuter“. Zeile 4 in <code>Main.java</code> wartet.');
+          a.reihe('4', 'ArrayList<Plant>', []).attr('3', 'plants', { ref: '4' })
+            .schritt(6, 'Bevor der Rumpf läuft, bekommt <code>plants</code> den Startwert aus Zeile 6: eine neue, leere Liste ④. Sie gehört nur diesem Beet.');
+          a.attr('3', 'name', '"Kräuter"').schritt(9, 'Jetzt läuft der Rumpf: Das Beet ③ merkt sich seinen Namen.');
+          a.verlasse().setze('herbs', { ref: '3' }).schritt(4, 'Zurück in <code>main</code>: <code>herbs</code> zeigt auf das Beet ③.');
+          a.bereich('plant(…)', 'Bed.java', 5).setze('this', { ref: '3' }).setze('p', 'Plant.BASIL').fach('4', 0, 'Plant.BASIL')
+            .schritt(13, '<code>herbs.plant(Plant.BASIL)</code>: <code>plant</code> läuft für das Beet ③. <code>plants.add(p)</code> legt BASIL in die Liste ④, die zu diesem Beet gehört.');
+          a.verlasse().fach('4', 1, 'Plant.MINT')
+            .schritt(6, 'Dasselbe mit MINT, hier in einem Schritt. Die Liste ④ hat jetzt zwei Fächer.');
+          a.objekt('5', 'Bed', [['name', '"Gemüse"'], ['plants', { ref: '6' }]]).reihe('6', 'ArrayList<Plant>', []).setze('veg', { ref: '5' })
+            .schritt(7, 'Ein zweites Beet ⑤ entsteht, wie eben (hier in einem Schritt). Es hat seine eigene leere Liste ⑥.');
+          a.fach('6', 0, 'Plant.TOMATO').schritt(8, 'In die Liste ⑥ kommt TOMATO.');
+          a.fach('2', 0, { ref: '3' })
+            .schritt(9, '<code>garden.addBed(herbs)</code>: In die Liste ② des Gartens kommt eine Marke auf das Beet ③. Das Beet selbst wird nicht kopiert.');
+          a.fach('2', 1, { ref: '5' }).schritt(10, 'Und eine Marke auf das Beet ⑤. Jetzt stecken Objekte in Objekten: Garten, Liste, Beete, Listen.');
+          a.schritt(11, '<code>garden.countPlants()</code>: Der Garten soll alle Pflanzen zählen.');
+          a.bereich('countPlants()', 'Garden.java').setze('this', { ref: '1' })
+            .schritt(11, 'Java springt in <code>countPlants</code>, für den Garten ①. Zeile 11 in <code>Main.java</code> wartet.');
+          a.setze('total', 0).schritt(12, '<code>total</code> beginnt bei 0.');
+          a.setze('bed', { ref: '3' }).schritt(13, 'Die for-each-Schleife läuft über die Liste ②. <code>bed</code> zeigt zuerst auf das Beet ③.');
+          a.schritt(14, 'Der Garten zählt nicht selbst. Er fragt das Beet: <code>bed.count()</code>. Das ist Delegieren.');
+          a.bereich('count()', 'Bed.java', 14).setze('this', { ref: '3' })
+            .schritt(17, '<code>count()</code> läuft für das Beet ③. <code>plants</code> ist hier die Liste ④ mit 2 Pflanzen.', { gibt: 2 });
+          a.verlasse().setze('total', 2).schritt(14, 'Zurück in <code>countPlants</code>: 0 + 2 = 2.');
+          a.setze('bed', { ref: '5' }).schritt(13, 'Nächster Durchgang: <code>bed</code> zeigt auf das Beet ⑤.');
+          a.bereich('count()', 'Bed.java', 14).setze('this', { ref: '5' })
+            .schritt(17, 'Wieder <code>count()</code>, diesmal für ⑤. Dieselbe Zeile, ein anderes Objekt: <code>plants</code> ist jetzt die Liste ⑥ mit 1 Pflanze.', { gibt: 1 });
+          a.verlasse().setze('total', 3).schritt(14, 'Zurück: 2 + 1 = 3.');
+          a.loesche('bed').schritt(13, 'Die Liste ② hat kein weiteres Beet. Die Schleife endet.', { skip: [14] });
+          a.schritt(16, '<code>countPlants</code> gibt 3 zurück.', { gibt: 3 });
+          a.verlasse().aus('3').schritt(11, 'Zurück in <code>main</code>: Ausgabe 3.');
+          return a.schritte;
+        }
+      },
+
+      lauf2: {
+        untereinander: true,
+        eingabe: { art: 'wahl', label: 'Bed.setGardener', werte: [{ text: 'mit Zeile 15', wert: 'mit' }, { text: 'ohne Zeile 15', wert: 'ohne' }] },
+        legende: { typ: 'Typ des Attributs', pink: 'Name' },
+        dateien: function (v) {
+          return [{ name: 'Main.java', code: MAIN2 }, { name: 'Bed.java', code: bed2(v === 'mit') }, { name: 'Gardener.java', code: GARDENER2 }];
+        },
+        schritte: function (v) {
+          var a = Kurs.ablauf().datei('Main.java'), mit = v === 'mit', n = mit ? 1 : 0;
+          a.objekt('1', 'Gardener', [['name', '"Mia"'], ['beds', { ref: '2' }]]).reihe('2', 'ArrayList<Bed>', []).setze('mia', { ref: '1' })
+            .schritt(3, 'Die Patin Mia ① entsteht, mit ihrer eigenen leeren Liste ②. Der Sprung in den Konstruktor ist hier weggelassen.');
+          a.objekt('3', 'Bed', [['name', '"Kräuter"'], ['gardener', NULL]]).setze('herbs', { ref: '3' })
+            .schritt(4, 'Das Beet ③ entsteht. <code>gardener</code> hat den Standardwert <code>null</code>: Das Beet hat noch niemanden.');
+          a.aus('null').schritt(5, '<code>herbs.getGardener()</code> liefert <code>null</code>, und <code>println</code> schreibt „null“. So sieht „noch niemand“ aus.');
+          a.schritt(6, '<code>herbs.setGardener(mia)</code>: Das Beet bekommt seine Patin.');
+          a.bereich('setGardener(…)', 'Bed.java').setze('this', { ref: '3' }).setze('g', { ref: '1' })
+            .schritt(13, '<code>setGardener</code> läuft für das Beet ③. Der Parameter <code>g</code> zeigt auf dieselbe Karte ① wie <code>mia</code>.');
+          a.attr('3', 'gardener', { ref: '1' }).schritt(14, 'Die eine Seite: Das Beet merkt sich seine Patin. ③ zeigt jetzt auf ①.');
+          if (mit) {
+            a.schritt(15, 'Die andere Seite: <code>g.addBed(this)</code>. <code>this</code> ist das Beet ③ selbst. Das Beet gibt sich selbst an Mia weiter.');
+            a.bereich('addBed(…)', 'Gardener.java').setze('this', { ref: '1' }).setze('bed', { ref: '3' }).fach('2', 0, { ref: '3' })
+              .schritt(13, '<code>addBed</code> läuft für Mia ①. Sie legt eine Marke auf das Beet ③ in ihre Liste ②.');
+            a.verlasse().verlasse().schritt(6, 'Zurück in <code>main</code>. Beide Seiten stimmen: ③ zeigt auf ①, und ② enthält ③.');
+          } else {
+            a.verlasse().schritt(6, 'Zurück in <code>main</code>. Nur eine Seite hat sich geändert: Mias Liste ② ist leer geblieben.');
+          }
+          a.schritt(7, '<code>herbs.getGardener()</code> liefert ①. <code>println</code> braucht Text und ruft deshalb <code>toString()</code> von ① auf.');
+          a.bereich('toString()', 'Gardener.java').setze('this', { ref: '1' })
+            .schritt(18, '<code>toString</code> läuft für Mia ①. <code>beds.size()</code> ist ' + n + '.', { gibt: '"Mia, Beete: ' + n + '"' });
+          a.verlasse().aus('Mia, Beete: ' + n);
+          if (mit) a.schritt(7, 'Ausgabe „Mia, Beete: 1“. Das Beet kennt Mia, und Mia kennt ihr Beet.');
+          else a.schritt(7, 'Ausgabe „Mia, Beete: 0“. Das Beet nennt Mia als Patin, aber Mia zählt kein Beet. Die beiden Seiten widersprechen sich.');
+          return a.schritte;
+        }
+      },
+
+      lauf3: {
+        nebeneinander: true,
+        eingabe: { art: 'wahl', label: 'Pflanze', werte: WERTE },
+        legende: { tuerkis: 'Wert für den Konstruktor', violett: 'Schlüsselwort' },
+        dateien: function (v) {
+          return [{ name: 'Main.java', code: ['public class Main {', '    public static void main(String[] args) {',
+            '        System.out.println(Plant.' + v + '.getDays());', '        for (Plant p : Plant.«pink:values»()) {',
+            '            System.out.println(p + ": " + p.getDays() + " Tage");', '        }', '    }', '}'] }, { name: 'Plant.java', code: PLANT3 }];
+        },
+        schritte: function (v) {
+          var a = Kurs.ablauf().datei('Main.java');
+          a.schritt(3, 'Java braucht <code>Plant.' + v + '</code>. Beim ersten Zugriff auf ein Enum baut Java alle seine Werte, je einen, in der Reihenfolge der Datei.');
+          WERTE.forEach(function (w, i) {
+            var id = NUMMER[w], t = TAGE[w];
+            a.datei('Main.java').objekt(id, 'Plant', [['days', 0]]).bereich('Plant(…)', 'Plant.java', 3).setze('this', { ref: id }).setze('days', t);
+            if (i === 0) {
+              a.schritt(2, '<code>TOMATO(80)</code>: Java baut das Objekt ① und ruft den privaten Konstruktor auf. Die 80 aus den Klammern wird der Parameter <code>days</code>.');
+              a.attr(id, 'days', t).schritt(9, '<code>this.days</code> ist das Attribut von ①, <code>days</code> rechts der Parameter. ① merkt sich 80.');
+              a.verlasse().statisch('Plant', w, { ref: id })
+                .schritt(2, 'Fertig: <code>Plant.TOMATO</code> zeigt auf ①. Die Marke gehört der Klasse <code>Plant</code>, nicht einem Objekt.', { datei: 'Plant.java' });
+            } else {
+              a.attr(id, 'days', t).verlasse().statisch('Plant', w, { ref: id })
+                .schritt(i + 2, '<code>' + w + '(' + t + ')</code>: Dasselbe für ' + (i === 1 ? '②' : '③') + ', hier in einem Schritt. Es merkt sich ' + t + ', und <code>Plant.' + w + '</code> zeigt darauf.', { datei: 'Plant.java' });
+            }
+          });
+          a.datei('Main.java').schritt(3, 'Alle drei Werte sind gebaut. Jetzt holt Java <code>Plant.' + v + '</code>, die Marke auf ' + ['①', '②', '③'][WERTE.indexOf(v)] + '.');
+          a.bereich('getDays()', 'Plant.java').setze('this', { ref: NUMMER[v] })
+            .schritt(13, '<code>getDays()</code> läuft für ' + v + ' und gibt ' + TAGE[v] + ' zurück.', { gibt: TAGE[v] });
+          a.verlasse().aus(String(TAGE[v])).schritt(3, 'Ausgabe ' + TAGE[v] + '.');
+          WERTE.forEach(function (w, i) {
+            a.setze('p', { ref: NUMMER[w] }).schritt(4, i === 0
+              ? '<code>Plant.values()</code> liefert alle Werte in der Reihenfolge der Datei. <code>p</code> zeigt zuerst auf ①.'
+              : 'Nächster Wert: <code>p</code> zeigt auf ' + ['①', '②', '③'][i] + '.');
+            a.aus(w + ': ' + TAGE[w] + ' Tage').schritt(5, i === 0
+              ? '<code>p + ": "</code> braucht Text. Ein Enum-Wert liefert als Text seinen Namen: TOMATO. <code>p.getDays()</code> liefert 80.'
+              : 'Ausgabe „' + w + ': ' + TAGE[w] + ' Tage“.');
+          });
+          a.loesche('p').schritt(4, 'Es gibt keinen weiteren Wert. Die Schleife endet.', { skip: [5] });
+          return a.schritte;
+        }
+      }
+    },
+
+    fehler: [
+      { titel: 'Ein Konstruktor ohne Parameter, den es nicht gibt',
+        code: ['Bench bench = new Bench();'], rot: [1],
+        meldung: 'The constructor Bench() is undefined',
+        text: '<p><code>Bench</code> hat zwei Konstruktoren: einen mit <code>String</code> und einen mit <code>String</code> und <code>int</code>. Einen ohne Parameter gibt es nicht. Den Standardkonstruktor ergänzt Java nur, wenn eine Klasse gar keinen Konstruktor hat. Gib die Werte mit, die einer der Konstruktoren verlangt, zum Beispiel <code>new Bench("Teich")</code>.</p>' },
+      { titel: 'Die Liste als Attribut wurde nie angelegt',
+        code: ['public class ToolShed {', '    private List<Tool> tools;', '', '    public void store(Tool t) {', '        tools.add(t);', '    }', '}'], rot: [5],
+        quelle: 'Programm', meldung: 'Exception in thread "main" java.lang.NullPointerException: Cannot invoke "java.util.List.add(Object)" because "this.tools" is null',
+        text: '<p>VS Code unterstreicht hier nichts rot. Erst beim Laufen bricht das Programm ab. In Zeile 2 steht nur der Typ und der Name. Eine Liste entsteht nie, also bleibt <code>tools</code> <code>null</code>. „because "this.tools" is null“ sagt genau das. Und auf <code>null</code> kann Java kein <code>add</code> aufrufen.</p><p>Leg die Liste gleich bei der Deklaration an: <code>private List&lt;Tool&gt; tools = new ArrayList&lt;&gt;();</code>. Dafür brauchst du oben in der Datei auch <code>import java.util.ArrayList;</code>.</p>' },
+      { titel: 'toString gibt den Text aus, statt ihn zurückzugeben',
+        code: ['@Override', 'public String toString() {', '    System.out.println(place + ", Plätze: " + seats);', '}'], rot: [2],
+        meldung: 'This method must return a result of type String',
+        text: '<p>Der Kopf verspricht einen Rückgabewert vom Typ <code>String</code>. Im Rumpf steht aber kein <code>return</code>. <code>toString</code> soll den Text nicht selbst ausgeben, sondern zurückgeben. Ausgeben macht später <code>println</code>, wenn es <code>toString</code> aufruft. Richtig ist <code>return place + ", Plätze: " + seats;</code>. Im Terminal heißt die Meldung <span class="meldung">missing return statement</span>.</p>' },
+      { titel: 'toString ohne public',
+        code: ['@Override', 'String toString() {', '    return place + ", Plätze: " + seats;', '}'], rot: [2],
+        meldung: 'Cannot reduce the visibility of the inherited method from Object',
+        text: '<p>Das Wort <code>public</code> fehlt. <code>toString</code> kommt aus einer Klasse namens <code>Object</code>, die Kapitel 22 erklärt. Dort ist die Methode <code>public</code>, und deine Fassung darf nicht weniger sichtbar sein. Schreib den Kopf genau so: <code>public String toString()</code>.</p>' },
+      { titel: 'Ein Enum-Wert mit new bauen',
+        code: ['Tool t = new Tool(3);'], rot: [1],
+        meldung: 'Cannot instantiate the type Tool',
+        text: '<p>„instantiate“ heißt „ein Objekt bauen“. Von einem Enum baut nur Java selbst Objekte, einmal je Wert, mit dem privaten Konstruktor. Ein Leihgerät mit 3 Kilo gibt es nur, wenn es in <code>Tool.java</code> als Wert steht. Nimm einen vorhandenen Wert, zum Beispiel <code>Tool t = Tool.SPADE;</code>.</p>' }
+    ],
+
+    fragen: [
+      { art: 'wahl', frage: 'Die Klasse Bench hat kein eigenes toString. Was gibt dieser Code aus?',
+        code: ['Bench bench = new Bench("Teich");', 'System.out.println(bench);'],
+        optionen: [
+          { t: 'Teich', warum: 'Woher soll Java wissen, dass es den Ort ausgeben soll? Ohne eigenes <code>toString</code> kennt Java nur den Namen der Klasse und eine Zahl.' },
+          { t: 'etwas wie Bench@15db9742', ok: true, warum: 'Richtig. Ohne eigenes <code>toString</code> kommt der Name der Klasse, ein <code>@</code> und eine Zahl heraus. Willst du „Teich“ sehen, schreib ein eigenes <code>toString</code>.' },
+          { t: 'Nichts. VS Code meldet einen Fehler.', warum: 'Jedes Objekt hat ein <code>toString</code>, auch ohne dass du eins schreibst. Der Code läuft. Der Text ist nur nicht hilfreich: Klassenname, <code>@</code> und eine Zahl.' }
+        ] },
+      { art: 'wahl', frage: 'In Garden.countPlants soll die Schleife die Pflanzen jedes Beets dazuzählen. Welche Zeile ist richtig?', mono: true,
+        optionen: [
+          { t: 'total = total + bed.count();', ok: true, warum: 'Richtig. Der Garten fragt das Beet, und das Beet zählt seine eigenen Pflanzen. Das ist Delegieren.' },
+          { t: 'total = total + bed.plants.size();', warum: '<code>plants</code> ist <code>private</code> in <code>Bed</code>. Code in <code>Garden</code> darf es nicht benutzen. VS Code meldet: „The field Bed.plants is not visible“. Frag das Beet über seine Methode <code>count()</code>.' },
+          { t: 'total = total + count();', warum: 'Ohne <code>bed.</code> davor sucht Java <code>count()</code> in <code>Garden</code>, und dort gibt es die Methode nicht. VS Code meldet: „The method count() is undefined for the type Garden“. Du musst sagen, wen du fragst: <code>bed.count()</code>.' }
+        ] },
+      { art: 'wahl', frage: 'Bed.setGardener ist die Fassung „mit Zeile 15“ aus Lauf 2. Mia gibt das Kräuterbeet an Ole ab. Was gibt die letzte Zeile aus?',
+        code: ['Gardener mia = new Gardener("Mia");', 'Gardener ole = new Gardener("Ole");', 'Bed herbs = new Bed("Kräuter");', 'herbs.setGardener(mia);', 'herbs.setGardener(ole);', 'System.out.println(mia);'],
+        optionen: [
+          { t: 'Mia, Beete: 0', warum: 'Das wäre richtig, wenn jemand das Beet aus Mias Liste entfernt hätte. <code>setGardener</code> trägt das Beet nur bei der neuen Patin ein. Aus Mias Liste nimmt es niemand heraus.' },
+          { t: 'Mia, Beete: 1', ok: true, warum: 'Richtig. Zeile 5 ändert das Beet und Oles Liste. Mias Liste bleibt, wie sie war. Jetzt halten sich Mia und Ole beide für zuständig. Deshalb lehnt der Garten im Projekt eine zweite Patenschaft für dasselbe Beet ab.' },
+          { t: 'Ole, Beete: 1', warum: '<code>println(mia)</code> ruft <code>toString</code> von Mia auf, nicht von Ole. Der Text beginnt also mit „Mia“. Die Frage ist, wie viele Beete in Mias Liste stehen.' }
+        ] },
+      { art: 'zeile', frage: 'Welcher Konstruktor läuft bei new Bench("Tor", 4)? Klick auf seine erste Zeile.',
+        code: ['public class Bench {', '    private String place;', '    private int seats;', '', '    public Bench(String place) {', '        this.place = place;', '        seats = 2;', '    }', '',
+          '    public Bench(String place, int seats) {', '        this.place = place;', '        this.seats = seats;', '    }', '}'],
+        ok: 10,
+        richtig: 'Richtig. In den Klammern stehen zwei Werte, ein Text und eine Zahl. Java nimmt den Konstruktor mit genau diesen Parametern. Die Bank hat 4 Plätze.',
+        falsch: 'Zähl die Werte in <code>new Bench("Tor", 4)</code>: ein Text und eine Zahl. Java sucht den Konstruktor, dessen Parameter dazu passen.',
+        warum: { 5: 'Dieser Konstruktor hat nur einen Parameter. Er läuft bei <code>new Bench("Tor")</code>. Hier stehen aber zwei Werte in den Klammern.' } },
+      { art: 'luecke', frage: 'Die Schleife soll jedes Leihgerät aus dem Enum Tool einmal ausgeben. Was fehlt in der Lücke?',
+        code: ['for (Tool t : Tool.___()) {', '    System.out.println(t);', '}'], ok: ['values'], proben: ['values', 'getValues', 'all'],
+        richtig: 'Stimmt. <code>Tool.values()</code> liefert alle Werte des Enums, in der Reihenfolge der Datei.',
+        falsch: 'Das passt noch nicht. Gesucht ist die Methode, die jedes Enum von selbst hat und die alle Werte liefert.' },
+      { art: 'zuordnen', frage: 'Was bedeutet welcher Begriff? Ordne zu.',
+        paare: [
+          ['Komposition', 'ein Objekt hat andere Objekte als Attribute', 'Komposition heißt: Objekte stecken in Objekten, zum Beispiel die Liste der Beete im Garten.'],
+          ['Delegieren', 'ein Objekt gibt eine Aufgabe an eines seiner Attribute weiter', 'Der Garten zählt nicht selbst, er fragt jedes Beet: Das ist Delegieren.'],
+          ['beidseitige Beziehung', 'zwei Objekte kennen sich gegenseitig', 'Beet und Patin kennen sich gegenseitig. Wer eine Seite ändert, ändert auch die andere.'],
+          ['toString', 'liefert das Objekt als Text, etwa für println'],
+          ['values()', 'liefert alle Werte eines Enums']
+        ],
+        richtig: 'Alles richtig zugeordnet.', falsch: 'Noch nicht ganz.' }
+    ],
+
+    aufgaben: [
+      { titel: 'Aufgabe 1: Pflanzen mit Wachstumszeit', datei: 'Plant.java', befehl: './gradlew test --tests "*k20.PlantTest"',
+        text: '<p>In <code>Plant.java</code> stehen sieben Pflanzen. Hinter jedem Wert steht schon in Klammern, wie viele Tage die Pflanze von der Aussaat bis zur Ernte braucht, zum Beispiel <code>TOMATO(80)</code>. Der Kopf des Konstruktors <code>private Plant(int days)</code> ist auch schon da, sonst ließe sich die Datei nicht übersetzen.</p><ol><li>Schreib an der markierten Stelle das Attribut <code>days</code>: eine ganze Zahl, <code>private</code>.</li><li>Speichere im Rumpf des Konstruktors den Parameter <code>days</code> im Attribut <code>days</code>.</li><li>Ersetz in <code>getDays()</code> die Zeile <code>return 0;</code>. Gib stattdessen das Attribut zurück.</li></ol><p>Die Werte und die Methodenköpfe bleiben unverändert. Versuch es zuerst, ohne oben nachzuschauen.</p>',
+        tipps: ['Parameter und Attribut heißen beide <code>days</code>. Im Konstruktor meint <code>days</code> allein den Parameter. Das Attribut erreichst du mit <code>this.days</code> (Kapitel 4). <code>days = days;</code> ändert nichts.', 'Das Attribut steht wie in einer Klasse: <code>private int days;</code>. Es gehört unter die Werte, also unter die Zeile mit dem Semikolon.'],
+        loesung: [{ datei: 'Plant.java', start: 18, code: ['    private int days;', '', '    private Plant(int days) {', '        this.days = days;', '    }', '', '    public int getDays() {', '        return days;', '    }'] }] },
+      { titel: 'Aufgabe 2: Ein Beet beschreiben', datei: 'Bed.java, zwei Konstruktoren, plant und toString', befehl: './gradlew test --tests "*k20.BedTest"',
+        text: '<p>Ein Beet hat von Anfang an drei Attribute: <code>name</code>, die Liste <code>plants</code> (schon mit <code>new ArrayList&lt;&gt;()</code> angelegt) und <code>gardener</code> (am Anfang <code>null</code>). Schreib vier Rümpfe:</p><ol><li><code>Bed(String name)</code>: ein leeres Beet. Speichere den Namen.</li><li><code>Bed(String name, Plant first)</code>: ein Beet, in dem schon die erste Pflanze steht. Speichere den Namen und setz <code>first</code> in die Liste.</li><li><code>plant(Plant p)</code>: setz <code>p</code> hinten in die Liste.</li><li><code>toString()</code>: Ersetz <code>return "";</code>. Gib den Namen zurück, ein Leerzeichen und dahinter die Liste der Pflanzen, so wie Java eine Liste als Text schreibt.</li></ol><table><tr><th>Code</th><th><code>toString()</code> liefert</th></tr><tr><td><code>new Bed("Kräuter")</code></td><td><code>"Kräuter []"</code></td></tr><tr><td><code>new Bed("Kräuter")</code>, dann <code>plant(Plant.BASIL)</code> und <code>plant(Plant.MINT)</code></td><td><code>"Kräuter [BASIL, MINT]"</code></td></tr><tr><td><code>new Bed("Gemüse", Plant.TOMATO)</code></td><td><code>"Gemüse [TOMATO]"</code></td></tr></table><p>Der zweite Konstruktor füllt nur die Liste vor. Auch er muss den Namen speichern.</p>',
+        tipps: ['Im zweiten Konstruktor stehen zwei Zeilen: zuerst <code>this.name = name;</code> wie im ersten, dann <code>plants.add(first);</code>. Die Liste gibt es schon, du musst sie nicht neu anlegen.', 'Die Liste kann sich selbst als Text schreiben, mit Klammern und Kommas. Verbinde in <code>toString</code> den Namen, ein Leerzeichen und die Liste mit <code>+</code>: <code>name + " " + plants</code>.'],
+        loesung: ['public Bed(String name) {', '    this.name = name;', '}', '', 'public Bed(String name, Plant first) {', '    this.name = name;', '    plants.add(first);', '}', '', '// … die fertigen Methoden bleiben, wie sie sind …', '',
+          'public void plant(Plant p) {', '    plants.add(p);', '}', '', '@Override', 'public String toString() {', '    return name + " " + plants;', '}'] },
+      { titel: 'Aufgabe 3: Patenschaft auf beiden Seiten', datei: 'Garden.java, Methode adopt, und Gardener.java, Methode harvestDays', befehl: './gradlew test --tests "*k20.GardenTest"',
+        text: '<p><strong>Teil 1: <code>adopt(Bed bed, Gardener g)</code> in <code>Garden</code>.</strong> Der Garten vermittelt die Patenschaft. Schreib die Methode in dieser Reihenfolge:</p><ol><li>Prüf zuerst den Zustand (Kapitel 19): Hat das Beet schon jemanden, wirf eine <code>IllegalStateException</code> mit dem Text <code>"Das Beet hat schon eine Patenschaft"</code>. Dann ändert sich nichts.</li><li>Sonst setz beide Seiten: Das Beet bekommt <code>g</code> als Patin, und <code>g</code> bekommt das Beet in ihre Liste. Benutz dafür die fertigen Methoden <code>setGardener</code> und <code>addBed</code>.</li></ol><p><strong>Teil 2: <code>harvestDays()</code> in <code>Gardener</code>.</strong> Der Garten rechnet die Arbeit einer Patin in Pflanzentagen: Jede Pflanze wird jeden Tag bis zur Ernte gepflegt. Ein Beet mit BASIL (30 Tage) und MINT (60 Tage) macht also 90 Pflanzentage. Das rechnet schon die fertige Methode <code>harvestDays()</code> in <code>Bed</code> aus. Ersetz in <code>Gardener</code> die Zeile <code>return -1;</code>. Gib die Summe über alle Beete der Patin zurück. Ohne Beete ist das Ergebnis 0.</p><table><tr><th>Beete der Patin</th><th><code>harvestDays()</code></th></tr><tr><td>keine</td><td>0</td></tr><tr><td>Kräuter (BASIL, MINT)</td><td>90</td></tr><tr><td>Kräuter (BASIL 30, MINT 60), Gemüse (TOMATO 80, CARROT 75, RADISH 25), Brache (leer)</td><td>90 + 180 + 0 = 270</td></tr></table><p>Teil 2 braucht <code>getDays()</code> aus Aufgabe 1 und die Konstruktoren und <code>plant</code> aus Aufgabe 2. Solange die fehlen, sagt dir der Test das.</p>',
+        tipps: ['„Hat das Beet schon jemanden?“ heißt in Java <code>bed.getGardener() != null</code>. Steht die Prüfung ganz oben in der Methode, ist noch nichts geändert, wenn die Exception fliegt.', 'Für die Summe: <code>int total = 0;</code>, dann eine for-each-Schleife über <code>beds</code>. In der Schleife fragst du jedes Beet: <code>total = total + bed.harvestDays();</code>. Am Ende <code>return total;</code>.'],
+        loesung: [{ datei: 'Garden.java', code: ['public void adopt(Bed bed, Gardener g) {', '    if (bed.getGardener() != null) {', '        throw new IllegalStateException("Das Beet hat schon eine Patenschaft");', '    }', '    bed.setGardener(g);', '    g.addBed(bed);', '}'] },
+          { datei: 'Gardener.java', code: ['public int harvestDays() {', '    int total = 0;', '    for (Bed bed : beds) {', '        total = total + bed.harvestDays();', '    }', '    return total;', '}'] }] }
+    ]
+  });
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,310 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kapitel 17: Warteschlange und Stapel – Java-Crashkurs</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:ital,wght@0,400;0,700;1,400&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="kurs.css">
+</head>
+<body>
+<main class="kurs">
+
+  <p class="vorwissen">Das solltest du schon kennen: <code>while</code> aus Kapitel 9, <code>import</code> und for-each aus Kapitel 10, <code>startsWith</code> aus Kapitel 15 und aus Kapitel 16 Listen mit <code>List&lt;String&gt;</code> und <code>ArrayList</code>, den Typparameter in spitzen Klammern und die <code>NoSuchElementException</code>.</p>
+
+  <p>Im Copyshop steht ein großer Kopierer. Wer etwas drucken will, schickt die Datei vom Laptop an den Kopierer. Oft kommen mehrere Dateien fast gleichzeitig an. Dann wartet jede, bis sie dran ist. Gerecht ist: Wer zuerst kam, wird zuerst gedruckt. Wer später kommt, stellt sich hinten an.</p>
+  <p>So eine Reihe heißt <strong>Warteschlange</strong> (englisch Queue): eine Reihe, in der zuerst drankommt, wer zuerst kam (FIFO: first in, first out). Eine Warteschlange hat zwei Enden. Hinten stellen sich die Neuen an. Vorn kommt der Nächste dran.</p>
+
+  <h2>Eine Warteschlange in Java: Queue und ArrayDeque</h2>
+  <p>So legst du in Java eine leere Warteschlange für Dateinamen an. Die Zeile hat drei Teile:</p>
+
+  <div class="aufbau">
+    <div class="teil" data-farbe="typ"><span class="stueck">Queue&lt;String&gt;</span><span class="heisst"><b>Der Typ der Variable</b>Was die Variable kann: Sie ist eine Warteschlange. In die spitzen Klammern kommt, was hineindarf, hier Texte.</span></div>
+    <div class="teil" data-farbe="pink"><span class="stueck">jobs</span><span class="heisst"><b>Der Name</b>So heißt die Variable. Gemeint sind die Druckaufträge.</span></div>
+    <div class="teil" data-farbe="typ"><span class="stueck">ArrayDeque&lt;&gt;</span><span class="heisst"><b>Die Klasse, die das Objekt baut</b>Ein <code>ArrayDeque</code>-Objekt ist die eigentliche Schlange im Speicher.</span></div>
+  </div>
+  <div class="code" data-code='«typ:Queue<String>» «pink:jobs» = new «typ:ArrayDeque<>»();'></div>
+  <p class="vorlesen">Leg eine Variable <span class="t-pink"><code>jobs</code></span> an, die eine <span class="t-typ">Warteschlange für Texte</span> ist, und bau dafür ein neues <span class="t-typ"><code>ArrayDeque</code>-Objekt</span>.</p>
+  <p>Das Muster kennst du aus Kapitel 16: <code>List&lt;String&gt; chores = new ArrayList&lt;&gt;();</code>. Links steht, was die Variable kann. Rechts steht die Klasse, die das Objekt wirklich baut. <code>Queue</code> und <code>ArrayDeque</code> holst du beide mit <code>import</code> aus <code>java.util</code>.</p>
+  <p>Für eine Warteschlange brauchst du vor allem die ersten drei Methoden:</p>
+  <div class="tabelle-rahmen"><table class="tabelle">
+    <tr><th>Methode</th><th>Was sie tut</th></tr>
+    <tr><td><code>jobs.offer(x)</code></td><td>stellt <code>x</code> hinten an</td></tr>
+    <tr><td><code>jobs.poll()</code></td><td>nimmt das vordere Element weg und gibt es zurück</td></tr>
+    <tr><td><code>jobs.peek()</code></td><td>schaut nur nach, was vorn steht, und gibt es zurück; es bleibt in der Schlange</td></tr>
+    <tr><td><code>jobs.isEmpty()</code></td><td>fragt, ob die Schlange leer ist (gibt es auch beim Stapel)</td></tr>
+    <tr><td><code>jobs.size()</code></td><td>wie viele Elemente drin sind (gibt es auch beim Stapel)</td></tr>
+  </table></div>
+  <p>Im Lauf kommen drei Druckaufträge an. Unter „Objekte“ siehst du die Schlange als Reihe: vorn ist links, hinten ist rechts. Achte auf Zeile 10 und 11: Beide geben „hausarbeit.pdf“ aus. Was ist der Unterschied?</p>
+
+  <div id="lauf1"></div>
+
+  <p><code>peek</code> hat nur geschaut, <code>poll</code> hat weggenommen. Die letzte Zeile gibt mit <code>println</code> die ganze Schlange aus, von vorn nach hinten, in eckigen Klammern.</p>
+
+  <h2>Ein Stapel: zuletzt drauf, zuerst wieder runter</h2>
+  <p>Der Kopierer hat einen Knopf „Rückgängig“. Er nimmt die letzte Änderung an den Einstellungen zurück. Dafür merkt sich der Kopierer bei jeder Änderung die Einstellung, die vorher galt. Er legt sie oben auf einen Stapel, wie ein Blatt auf einen Stapel Papier. „Rückgängig“ nimmt das oberste Blatt wieder herunter.</p>
+  <p>Ein <strong>Stapel</strong> ist eine Reihe, bei der zuerst wieder herunterkommt, was zuletzt draufkam (LIFO: last in, first out). Er ist das Gegenteil einer Warteschlange: Dort kommt das Älteste zuerst heraus, beim Stapel das Neueste.</p>
+  <p>Für einen Stapel nimmst du in Java eine <strong>Deque</strong> (gesprochen „Deck“). Eine Deque ist eine Reihe, an der man vorn und hinten anfügen und wegnehmen kann; <code>ArrayDeque</code> ist die übliche Klasse dafür. Den Namen kennst du schon: Auch die Warteschlange aus Lauf 1 war ein <code>ArrayDeque</code>-Objekt.</p>
+  <div class="code" data-code='«typ:Deque<String>» «pink:previous» = new «typ:ArrayDeque<>»();'></div>
+  <p>Als Stapel benutzt du nur das vordere Ende der Deque. Oben auf dem Stapel heißt in Java also: vorn in der Reihe.</p>
+  <p>In älteren Unterlagen findest du für Stapel die Klasse <code>Stack</code> (sie baut auf der Klasse <code>Vector</code> auf). Beide gelten als veraltet. Nimm <code>ArrayDeque</code>.</p>
+  <div class="tabelle-rahmen"><table class="tabelle">
+    <tr><th>Methode</th><th>Was sie tut</th></tr>
+    <tr><td><code>previous.push(x)</code></td><td>legt <code>x</code> oben auf den Stapel (vorn an die Reihe)</td></tr>
+    <tr><td><code>previous.pop()</code></td><td>nimmt das oberste Element weg und gibt es zurück</td></tr>
+    <tr><td><code>previous.peek()</code></td><td>schaut nur nach, was oben liegt</td></tr>
+  </table></div>
+  <p>Im Lauf wurde am Kopierer dreimal umgestellt. Jedes Mal kam die Einstellung, die vorher galt, oben auf den Stapel <code>previous</code> (die vorigen Einstellungen). Gerade gilt „A3 farbig, beidseitig“. Stell im Kasten ein, wie oft du „Rückgängig“ drückst, und klick dich durch.</p>
+
+  <div id="lauf2"></div>
+
+  <p>„A4 schwarz-weiß“ kam als Erstes auf den Stapel und kommt als Letztes wieder herunter. Bei drei Mal „Rückgängig“ ist der Stapel danach leer, und <code>println</code> gibt <code>[]</code> aus.</p>
+
+  <h2>Wenn die Schlange leer ist</h2>
+  <p>Was passiert, wenn du etwas aus einer leeren Schlange holen willst? Java hat dafür zwei Fassungen. Im Lauf wartet nur ein Auftrag, und das Programm holt zweimal. Probier beide Fassungen aus.</p>
+
+  <div id="lauf3"></div>
+
+  <p><code>poll</code> liefert bei leerer Schlange <code>null</code>, also „kein Wert“, und das Programm läuft weiter. <code>remove</code> bricht mit der <code>NoSuchElementException</code> aus Kapitel 16 ab: Es gibt kein Element mehr. Für jeden Handgriff gibt es so ein Paar:</p>
+  <div class="tabelle-rahmen"><table class="tabelle">
+    <tr><th>Handgriff</th><th>bricht ab</th><th>liefert einen besonderen Wert</th></tr>
+    <tr><td>vorn wegnehmen</td><td><code>remove()</code> bei leerer Schlange</td><td><code>poll()</code> liefert bei leerer Schlange <code>null</code></td></tr>
+    <tr><td>vorn nachschauen</td><td><code>element()</code> bei leerer Schlange</td><td><code>peek()</code> liefert bei leerer Schlange <code>null</code></td></tr>
+    <tr><td>hinten anstellen</td><td><code>add(x)</code>, wenn kein Platz mehr ist</td><td><code>offer(x)</code> liefert <code>false</code>, wenn kein Platz mehr ist</td></tr>
+  </table></div>
+  <p>Ein <code>ArrayDeque</code> hat immer Platz. Bei ihm machen <code>add</code> und <code>offer</code> deshalb dasselbe. Beim Stapel verhält sich <code>pop</code> wie <code>remove</code>: Auf einem leeren Stapel bricht es mit einer <code>NoSuchElementException</code> ab. Willst du keinen Abbruch, fragst du vorher mit <code>isEmpty()</code>, ob überhaupt etwas drin ist.</p>
+
+  <h2>Die verkettete Liste: LinkedList</h2>
+  <p>Statt <code>ArrayDeque</code> kannst du auch die Klasse <code>LinkedList</code> nehmen:</p>
+  <div class="code" data-code='«typ:Queue<String>» «pink:jobs» = new «typ:LinkedList<>»();'></div>
+  <p>Lauf 1 liefe damit genauso. <code>ArrayDeque</code> und <code>LinkedList</code> erfüllen beide den Vertrag <code>Queue</code>. Wie so ein Vertrag aussieht, erklärt Kapitel 24.</p>
+  <p>Eine <code>LinkedList</code> ist eine <strong>verkettete Liste</strong>: Jedes Element kennt sein nächstes (und bei <code>LinkedList</code> auch sein vorheriges) Element, statt in nummerierten Fächern zu liegen. Eine <code>ArrayList</code> legt ihre Elemente dagegen in Fächer mit Nummern:</p>
+
+  <div id="k17-bild"></div>
+
+  <p>Das hat Folgen dafür, was schnell geht:</p>
+  <ul>
+    <li>Eine <code>ArrayList</code> findet mit <code>get(i)</code> sofort Fach <code>i</code>. Vorn einfügen oder löschen ist dagegen langsam. Alle Elemente dahinter müssen ein Fach weiterrücken. In Kapitel 16 hast du gesehen, wie die Nummern nach dem Löschen nachrücken.</li>
+    <li>Eine <code>LinkedList</code> fügt vorn und hinten schnell an und nimmt dort schnell weg. Nur die Nachbarn bekommen neue Pfeile. Für <code>get(i)</code> muss sie sich dagegen von einem Ende her durch die Kette hangeln.</li>
+  </ul>
+  <p>Für eine Warteschlange oder einen Stapel nimmst du trotzdem <code>ArrayDeque</code>: Es ist an den Enden mindestens genauso schnell und braucht keine Pfeile, also weniger Speicher. Für eine Reihe, in der du über die Nummer zugreifst, nimmst du <code>ArrayList</code>.</p>
+
+  <div class="merke">
+    <h3>Sechs Regeln zum Merken</h3>
+    <ol>
+      <li>Warteschlange (FIFO): Wer zuerst kam, kommt zuerst dran. <code>offer</code> stellt hinten an, <code>poll</code> nimmt vorn weg, <code>peek</code> schaut nur.</li>
+      <li>Stapel (LIFO): Was zuletzt draufkam, kommt zuerst wieder herunter. <code>push</code> legt oben drauf, <code>pop</code> nimmt oben weg, <code>peek</code> schaut nur.</li>
+      <li>Für beides nimmst du am besten ein <code>ArrayDeque</code>. Die Variable hat den Typ <code>Queue&lt;…&gt;</code> für eine Warteschlange und <code>Deque&lt;…&gt;</code> für einen Stapel. Die alte Klasse <code>Stack</code> gilt als veraltet.</li>
+      <li>Bei leerer Schlange oder leerem Stapel liefern <code>poll</code> und <code>peek</code> den Wert <code>null</code>. <code>remove</code>, <code>element</code> und <code>pop</code> brechen mit einer <code>NoSuchElementException</code> ab. Frag vorher mit <code>isEmpty()</code>.</li>
+      <li><code>peek</code> ändert nichts. Wer ein Element wirklich herausnehmen will, braucht <code>poll</code>, <code>remove</code> oder <code>pop</code>.</li>
+      <li><code>LinkedList</code> ist eine verkettete Liste: schnell an den Enden, langsam bei <code>get(i)</code> mitten in der Liste. <code>ArrayList</code> ist schnell bei <code>get(i)</code>, langsam vorn.</li>
+    </ol>
+  </div>
+
+  <h2>Fünf häufige Fehler verstehen und beheben</h2>
+  <p>Drei dieser Fehler meldet VS Code sofort. Bei den anderen zwei läuft das Programm los und macht dann etwas anderes, als du willst.</p>
+  <div id="fehler"></div>
+
+  <h2>Kurz geprüft: Wer kommt zuerst heraus?</h2>
+  <p>Sechs kurze Aufgaben zum Mitdenken. Zeichne dir bei den ersten beiden die Reihe auf: Wo ist vorn, wo kommt das Nächste hin?</p>
+  <div id="fragen"></div>
+
+  <h2>Jetzt schreibst du selbst: drei Aufgaben im Projekt</h2>
+  <p>Die Aufgaben liegen im Ordner <code>src/main/java/de/phl/crashkurs/k17</code>. Dort findest du <code>PrintQueue.java</code> (die Warteschlange am Kopierer) und <code>UndoHistory.java</code> (den Verlauf für „Rückgängig“). Geh bei jeder Aufgabe in diesen vier Schritten vor:</p>
+  <ol class="schritte">
+    <li>Lies, welche Sammlung die Klasse benutzt: eine Warteschlange oder einen Stapel?</li>
+    <li>Zeichne die Reihe auf Papier. Spiel das Beispiel aus der Aufgabe Schritt für Schritt durch: Was kommt wohin, was kommt heraus?</li>
+    <li>Schreib deinen Code an die Stellen mit <code>TODO</code>. Die Methodenköpfe bleiben, wie sie sind.</li>
+    <li>Starte den Test. Ist er rot, lies die Meldung. Sie sagt dir auf Deutsch, welcher Fall noch nicht stimmt.</li>
+  </ol>
+  <p>So startest du einen Test: Öffne die Testdatei und klick links neben dem Klassennamen auf den grünen Pfeil. Oder tippe den Befehl aus der Aufgabe ins Terminal (unter Windows <code>.\gradlew.bat</code> statt <code>./gradlew</code>). Am Anfang sind alle Tests dieses Kapitels rot.</p>
+  <div id="aufgaben"></div>
+
+</main>
+
+<script src="kurs.js"></script>
+<script>
+(function () {
+  var urteil = Kurs.urteil;
+
+  function ohne(t) { return t.replace(/"/g, ''); }
+
+  /* ---------- Code der Läufe ---------- */
+  var KOPF_Q = ['import java.util.ArrayDeque;', 'import java.util.Queue;', '', 'public class Main {', '    public static void main(String[] args) {',
+    '        «typ:Queue<String>» «pink:jobs» = new «typ:ArrayDeque<>»();'];
+  var KOPF_D = ['import java.util.ArrayDeque;', 'import java.util.Deque;', '', 'public class Main {', '    public static void main(String[] args) {',
+    '        «typ:Deque<String>» «pink:previous» = new «typ:ArrayDeque<>»();'];
+  var ENDE = ['    }', '}'];
+
+  Kurs.start({
+    nr: 17,
+    ketten: {
+      'k17-bild': {
+        beschreibung: 'ArrayList mit nummerierten Fächern, LinkedList als Kette',
+        reihen: [
+          { titel: 'ArrayList: nummerierte Fächer', faecher: ['"hausarbeit.pdf"', '"flyer.pdf"', '"plakat.pdf"'] },
+          { titel: 'LinkedList: eine Kette', glieder: ['"hausarbeit.pdf"', '"flyer.pdf"', '"plakat.pdf"'], doppelt: true }
+        ]
+      }
+    },
+    legende: { typ: 'Typ', pink: 'Name', tuerkis: 'Wert, der hineingeht', violett: 'Schlüsselwort', orange: 'Bedingung', blau: 'Block' },
+
+    laeufe: {
+      lauf1: {
+        code: KOPF_Q.concat(['        jobs.offer(«tuerkis:"hausarbeit.pdf"»);', '        jobs.offer(«tuerkis:"flyer.pdf"»);', '        jobs.offer(«tuerkis:"plakat.pdf"»);',
+          '        System.out.println(jobs.peek());', '        System.out.println(jobs.poll());', '        System.out.println(jobs.poll());', '        System.out.println(jobs);'], ENDE),
+        schritte: function () {
+          var a = Kurs.ablauf();
+          a.schlange('Q', 'ArrayDeque<String>', []).setze('jobs', { ref: 'Q' })
+            .schritt(6, 'Eine leere Warteschlange entsteht. <code>jobs</code> zeigt auf sie.');
+          a.hintenRein('Q', '"hausarbeit.pdf"').schritt(7, '<code>offer</code> stellt „hausarbeit.pdf“ an. Die Schlange war leer, also steht der Auftrag vorn und hinten zugleich.');
+          a.hintenRein('Q', '"flyer.pdf"').schritt(8, '„flyer.pdf“ stellt sich hinten an.');
+          a.hintenRein('Q', '"plakat.pdf"').schritt(9, '„plakat.pdf“ stellt sich ebenfalls hinten an. Jetzt warten drei Aufträge.');
+          a.aus('hausarbeit.pdf').schritt(10, '<code>peek</code> schaut nach, wer vorn steht: „hausarbeit.pdf“. Die Schlange bleibt, wie sie ist.');
+          a.vornRaus('Q').aus('hausarbeit.pdf').schritt(11, '<code>poll</code> nimmt „hausarbeit.pdf“ vorn weg und gibt es zurück. Der Auftrag ist gedruckt und nicht mehr in der Schlange.');
+          a.vornRaus('Q').aus('flyer.pdf').schritt(12, 'Das nächste <code>poll</code> nimmt „flyer.pdf“. Es kam als Zweites und ist als Zweites dran.');
+          a.aus(a.alsText('Q')).schritt(13, '<code>println(jobs)</code> zeigt, was noch wartet: nur „plakat.pdf“.');
+          return a.schritte;
+        }
+      },
+
+      lauf2: {
+        eingabe: { art: 'zahl', label: 'Wie oft Rückgängig', start: 1, proben: [1, 2, 3], min: 1, max: 3 },
+        code: function (v) {
+          return KOPF_D.concat(['        previous.push(«tuerkis:"A4 schwarz-weiß"»);', '        previous.push(«tuerkis:"A3 schwarz-weiß"»);', '        previous.push(«tuerkis:"A3 farbig"»);',
+            '        System.out.println("oben: " + previous.peek());', '        for (int i = 0; i < ' + v + '; i++) {', '            System.out.println("zurück zu: " + previous.pop());', '        }',
+            '        System.out.println(previous);'], ENDE);
+        },
+        schritte: function (v) {
+          var a = Kurs.ablauf(), oben = ['"A3 farbig"', '"A3 schwarz-weiß"', '"A4 schwarz-weiß"'];
+          a.schlange('S', 'ArrayDeque<String>', []).setze('previous', { ref: 'S' })
+            .schritt(6, 'Ein leerer Stapel für die vorigen Einstellungen.');
+          a.vornRein('S', '"A4 schwarz-weiß"').schritt(7, '<code>push</code> legt „A4 schwarz-weiß“ auf den Stapel. Das war die Einstellung vor der ersten Änderung.');
+          a.vornRein('S', '"A3 schwarz-weiß"').schritt(8, '„A3 schwarz-weiß“ kommt oben drauf. Oben heißt: vorn, also links in der Reihe.');
+          a.vornRein('S', '"A3 farbig"').schritt(9, '„A3 farbig“ kommt oben drauf. Es galt zuletzt, bevor „A3 farbig, beidseitig“ eingestellt wurde.');
+          a.aus('oben: A3 farbig').schritt(10, '<code>peek</code> schaut, was oben liegt: „A3 farbig“. Der Stapel bleibt, wie er ist.');
+          a.setze('i', 0).schritt(11, 'Die Schleife beginnt mit <code>i</code> gleich 0.');
+          for (var i = 0; i < v; i++) {
+            if (i > 0) a.setze('i', i);
+            a.schritt(11, urteil(i + ' < ' + v, true) + '. ' + (i === 0 ? 'Einmal' : 'Noch einmal') + ' „Rückgängig“.', { teil: 'orange' });
+            a.vornRaus('S').aus('zurück zu: ' + ohne(oben[i])).schritt(12, '<code>pop</code> nimmt die oberste Einstellung weg und gibt sie zurück: „' + ohne(oben[i]) + '“. Sie gilt jetzt wieder.' +
+              (i === 0 ? ' Was zuletzt draufkam, kommt zuerst wieder herunter.' : ''));
+          }
+          a.setze('i', v).schritt(11, urteil(v + ' < ' + v, false) + '. Die Schleife endet.', { teil: 'orange', skip: [12] });
+          a.loesche('i').aus(a.alsText('S')).schritt(14, v < 3 ? '<code>println(previous)</code> zeigt, was noch auf dem Stapel liegt, von oben nach unten.' : 'Alle drei vorigen Einstellungen sind heruntergenommen. Der Stapel ist leer: <code>[]</code>.');
+          return a.schritte;
+        }
+      },
+
+      lauf3: {
+        eingabe: { art: 'wahl', label: 'Zweites Holen mit', werte: [{ text: 'poll()', wert: 'poll' }, { text: 'remove()', wert: 'remove' }] },
+        code: function (v) {
+          return KOPF_Q.concat(['        jobs.offer(«tuerkis:"flyer.pdf"»);', '        System.out.println(jobs.poll());', '        System.out.println(jobs.' + v + '());',
+            '        System.out.println("fertig");'], ENDE);
+        },
+        schritte: function (v) {
+          var a = Kurs.ablauf();
+          a.schlange('Q', 'ArrayDeque<String>', []).setze('jobs', { ref: 'Q' }).schritt(6, 'Eine leere Warteschlange.');
+          a.hintenRein('Q', '"flyer.pdf"').schritt(7, 'Ein einziger Auftrag wartet: „flyer.pdf“.');
+          a.vornRaus('Q').aus('flyer.pdf').schritt(8, '<code>poll</code> nimmt „flyer.pdf“ weg. Jetzt ist die Schlange leer.');
+          if (v === 'poll') {
+            a.aus('null').schritt(9, 'Noch einmal <code>poll</code>, aber die Schlange ist leer. <code>poll</code> liefert <code>null</code>, also „kein Wert“, und <code>println</code> schreibt „null“.');
+            a.aus('fertig').schritt(10, 'Das Programm läuft weiter bis zum Ende.');
+          } else {
+            a.ausRot('Exception in thread "main" java.util.NoSuchElementException\n\tat java.base/java.util.ArrayDeque.removeFirst(ArrayDeque.java:361)\n\tat java.base/java.util.ArrayDeque.remove(ArrayDeque.java:522)\n\tat Main.main(Main.java:9)')
+              .schritt(9, '<code>remove</code> auf der leeren Schlange: Java bricht mit einer <code>NoSuchElementException</code> ab. Die unterste Zeile der Meldung nennt Zeile 9. Zeile 10 läuft nie.', { abbruch: true });
+          }
+          return a.schritte;
+        }
+      }
+    },
+
+    fehler: [
+      { titel: 'Eine Queue mit new bauen wollen',
+        code: ['Queue<String> jobs = new Queue<>();'], rot: [1],
+        meldung: 'Cannot instantiate the type Queue',
+        text: '<p>„Cannot instantiate“ heißt: Von <code>Queue</code> kann Java kein Objekt bauen. <code>Queue</code> beschreibt nur, was eine Warteschlange können muss. Ein Objekt baut eine Klasse wie <code>ArrayDeque</code> oder <code>LinkedList</code>. Schreib rechts <code>new ArrayDeque&lt;&gt;()</code>. Mit <code>List</code> und <code>ArrayList</code> aus Kapitel 16 ist es genauso.</p>' },
+      { titel: 'Das import fehlt',
+        code: ['Deque<String> previous = new ArrayDeque<>();'], rot: [1],
+        meldung: 'Deque cannot be resolved to a type',
+        text: '<p>Java kennt den Namen <code>Deque</code> nicht. Für <code>ArrayDeque</code> kommt dieselbe Meldung ein zweites Mal. Beide Namen liegen in <code>java.util</code> und brauchen ganz oben in der Datei ein <code>import</code>, wie die Liste in Kapitel 10: <code>import java.util.ArrayDeque;</code> und <code>import java.util.Deque;</code>.</p>' },
+      { titel: 'push auf einer Variable vom Typ Queue',
+        code: ['Queue<String> jobs = new ArrayDeque<>();', 'jobs.push("flyer.pdf");'], rot: [2],
+        meldung: 'The method push(String) is undefined for the type Queue<String>',
+        text: '<p>Das Objekt ist zwar ein <code>ArrayDeque</code>, und das kann <code>push</code>. Welche Methoden du aufrufen darfst, entscheidet aber der Typ der Variable, hier <code>Queue</code>. Eine Warteschlange stellt hinten an und kennt kein <code>push</code>. Nimm <code>offer</code>. Brauchst du einen Stapel, gib der Variable den Typ <code>Deque&lt;String&gt;</code>.</p>' },
+      { titel: 'Beim Stapel add statt push',
+        code: ['Deque<String> pile = new ArrayDeque<>();', 'pile.add("Seite 1");', 'pile.add("Seite 2");', 'pile.add("Seite 3");', 'System.out.println(pile.pop());'],
+        meldung: 'Seite 1', quelle: 'Ausgabe',
+        text: '<p>Hier unterstreicht VS Code nichts rot. Gemeint war ein Stapel aus Seiten: Zuletzt kam „Seite 3“ drauf, also sollte <code>pop</code> „Seite 3“ liefern. Es kommt aber „Seite 1“ heraus. <code>add</code> stellt hinten an wie bei einer Warteschlange, <code>pop</code> nimmt vorn weg. So wird aus dem Stapel eine Warteschlange. Für einen Stapel nimm immer das Paar <code>push</code> und <code>pop</code>: Beide arbeiten vorn.</p>' },
+      { titel: 'pop auf einem leeren Stapel',
+        code: ['Deque<String> tray = new ArrayDeque<>();', 'tray.push("Seite 1");', 'System.out.println(tray.pop());', 'System.out.println(tray.pop());'], rot: [4],
+        meldung: 'Exception in thread "main" java.util.NoSuchElementException', quelle: 'Programm',
+        text: '<p>Das Ablagefach <code>tray</code> hat nur ein Blatt. Das erste <code>pop</code> nimmt es weg, das zweite findet nichts mehr. Weiter unten nennt der Stacktrace <code>ArrayDeque.pop</code> und ganz unten die Zeile in deinem Code. <code>pop</code> verhält sich wie <code>remove</code>: Auf einem leeren Stapel bricht es ab. Frag vorher mit <code>isEmpty()</code>, ob noch etwas auf dem Stapel liegt.</p>' }
+    ],
+
+    fragen: [
+      { art: 'wahl', frage: 'Was gibt dieses Programm aus?',
+        code: ['Queue<String> jobs = new ArrayDeque<>();', 'jobs.offer("flyer");', 'jobs.offer("plakat");', 'jobs.poll();', 'jobs.offer("karte");', 'System.out.println(jobs.peek());'],
+        optionen: [
+          { t: 'plakat', ok: true, warum: 'Richtig. <code>poll</code> in Zeile 4 nimmt „flyer“ vorn weg. „karte“ stellt sich hinten an. Vorn steht jetzt „plakat“, und <code>peek</code> zeigt es.' },
+          { t: 'karte', warum: '„karte“ kam zuletzt und steht deshalb hinten. <code>peek</code> schaut vorn. Dort steht „plakat“, denn „flyer“ hat <code>poll</code> in Zeile 4 schon weggenommen.' },
+          { t: 'flyer', warum: '„flyer“ stand vorn, aber <code>poll</code> in Zeile 4 hat es weggenommen. Anders als <code>peek</code> lässt <code>poll</code> das Element nicht in der Schlange. Vorn steht danach „plakat“.' }
+        ] },
+      { art: 'wahl', frage: 'Was gibt dieser Stapel aus?',
+        code: ['Deque<String> previous = new ArrayDeque<>();', 'previous.push("A4");', 'previous.push("A3");', 'previous.pop();', 'previous.push("A5");', 'System.out.println(previous.pop());', 'System.out.println(previous.pop());'],
+        optionen: [
+          { t: 'A5, dann A4', ok: true, warum: 'Richtig. Zeile 4 nimmt „A3“ wieder herunter. Dann kommt „A5“ auf „A4“. Das Oberste kommt zuerst: erst „A5“, dann „A4“.' },
+          { t: 'A4, dann A5', warum: 'So käme es bei einer Warteschlange heraus. Beim Stapel kommt zuerst herunter, was zuletzt draufkam. Das ist „A5“.' },
+          { t: 'A5, dann A3', warum: '„A3“ ist nicht mehr auf dem Stapel. <code>pop</code> in Zeile 4 hat es schon heruntergenommen. Unter „A5“ liegt „A4“.' }
+        ] },
+      { art: 'wahl', frage: 'Der Kopierer legt fertige Blätter ins Ausgabefach. Jedes neue Blatt fällt oben drauf. Wer etwas herausnimmt, nimmt das oberste Blatt. Was bildet das Ausgabefach in Java nach?',
+        optionen: [
+          { t: 'ein Stapel: Deque mit push und pop', ok: true, warum: 'Richtig. Das zuletzt gedruckte Blatt liegt oben und kommt zuerst heraus. Das ist LIFO, ein Stapel.' },
+          { t: 'eine Warteschlange: Queue mit offer und poll', warum: 'Bei einer Warteschlange käme das älteste Blatt zuerst heraus, also das unterste. Im Ausgabefach nimmst du aber das oberste, das zuletzt kam.' },
+          { t: 'beides gleich gut, denn beide nehmen vorn weg', warum: 'Beide nehmen vorn weg, aber sie fügen an verschiedenen Enden an. <code>offer</code> stellt hinten an, <code>push</code> legt vorn drauf. Nur beim Stapel kommt das neueste Blatt zuerst heraus.' }
+        ] },
+      { art: 'wahl', frage: 'Am Telefon des Copyshops warten Anrufe in einer Schleife. Verbunden wird immer der Anruf, der schon am längsten wartet. Was bildet die Warteschleife in Java nach?',
+        optionen: [
+          { t: 'eine Warteschlange: Queue mit offer und poll', ok: true, warum: 'Richtig. Wer am längsten wartet, kam zuerst. Er kommt zuerst dran: FIFO, eine Warteschlange.' },
+          { t: 'ein Stapel: Deque mit push und pop', warum: 'Beim Stapel käme der neueste Anruf zuerst dran. Wer schon lange wartet, käme erst ganz zum Schluss.' },
+          { t: 'beides gleich gut, denn beide geben die Anrufe in der Reihenfolge zurück, in der sie kamen', warum: 'Das tut nur die Warteschlange. Ein Stapel gibt sie in umgekehrter Reihenfolge zurück: den zuletzt gekommenen zuerst.' }
+        ] },
+      { art: 'wahl', frage: 'In einer Reihe aus 10 000 Dateinamen liest ein Programm sehr oft Element Nummer i, mit immer anderen Nummern. Welche Klasse ist dafür schneller?',
+        optionen: [
+          { t: 'ArrayList', ok: true, warum: 'Richtig. Eine <code>ArrayList</code> hat nummerierte Fächer und findet mit <code>get(i)</code> sofort Fach <code>i</code>.' },
+          { t: 'LinkedList', warum: 'Eine verkettete Liste hat keine Nummern. Für <code>get(i)</code> muss sie sich von einem Ende her Element für Element durch die Kette hangeln. Schnell ist sie nur an den Enden.' },
+          { t: 'beide gleich schnell, denn beide sind Listen', warum: 'Beide sind Listen, aber sie liegen verschieden im Speicher. Nur die <code>ArrayList</code> hat nummerierte Fächer, in denen sie Element <code>i</code> sofort findet.' }
+        ] },
+      { art: 'zuordnen', frage: 'Was tut welche Methode einer Warteschlange? Ordne zu.',
+        paare: [
+          ['offer(x)', 'stellt x hinten an'],
+          ['poll()', 'nimmt vorn weg; leer: null', '<code>poll</code> nimmt weg und bricht nie ab.'],
+          ['remove()', 'nimmt vorn weg; leer: Abbruch', '<code>remove</code> nimmt weg, bricht bei leerer Schlange aber ab.'],
+          ['peek()', 'schaut vorn nach; leer: null', '<code>peek</code> schaut nur und bricht nie ab.'],
+          ['element()', 'schaut vorn nach; leer: Abbruch', '<code>element</code> schaut nur, bricht bei leerer Schlange aber ab.']
+        ],
+        richtig: 'Alles richtig zugeordnet.', falsch: 'Noch nicht ganz. Frag dich bei jeder Methode zwei Dinge: Nimmt sie weg oder schaut sie nur? Bricht sie bei leerer Schlange ab?' }
+    ],
+
+    aufgaben: [
+      { titel: 'Aufgabe 1: Aufträge annehmen und drucken', datei: 'PrintQueue.java, Methoden submit und printNext', befehl: './gradlew test --tests "*k17.PrintQueueTest"',
+        text: '<p>Die Klasse <code>PrintQueue</code> ist die Warteschlange am Kopierer. Das Attribut <code>jobs</code> ist schon da: <code>private Queue&lt;String&gt; jobs = new ArrayDeque&lt;&gt;();</code>. Jeder Auftrag ist ein Dateiname.</p><ol><li><code>submit(String file)</code> stellt den Auftrag hinten an die Schlange.</li><li><code>printNext()</code> druckt den Auftrag, der vorn steht: Die Methode nimmt ihn aus der Schlange und gibt seinen Dateinamen zurück. Wartet kein Auftrag, gibt sie den Text <code>"Keine Aufträge"</code> zurück, nicht <code>null</code>.</li></ol><table><tr><th>Aufrufe</th><th>Rückgabe</th></tr><tr><td><code>submit("flyer.pdf")</code>, <code>submit("plakat.pdf")</code>, dann <code>printNext()</code></td><td><code>"flyer.pdf"</code></td></tr><tr><td>noch einmal <code>printNext()</code></td><td><code>"plakat.pdf"</code></td></tr><tr><td>noch einmal <code>printNext()</code></td><td><code>"Keine Aufträge"</code></td></tr></table><p>Die Methode <code>waiting()</code> ist fertig. Sie gibt zurück, wie viele Aufträge warten. Die Methodenköpfe bleiben unverändert.</p>',
+        tipps: ['In <code>submit</code> reicht eine Zeile. Schau in die Tabelle der drei Methoden oben: Welche stellt hinten an?', 'In <code>printNext</code> fragst du zuerst mit <code>if (jobs.isEmpty())</code>, ob die Schlange leer ist, und gibst dann den Text zurück. Sonst gibst du zurück, was <code>jobs.poll()</code> liefert. <code>peek</code> reicht nicht: Es nimmt nichts weg.'],
+        loesung: ['public void submit(String file) {', '    jobs.offer(file);', '}', '', 'public String printNext() {', '    if (jobs.isEmpty()) {', '        return "Keine Aufträge";', '    }', '    return jobs.poll();', '}'],
+        erklaerung: '<p>Es geht auch ohne <code>isEmpty</code>: Speicher das Ergebnis von <code>poll()</code> in einer Variable und prüf mit <code>if (file == null)</code>, ob die Schlange leer war.</p>' },
+      { titel: 'Aufgabe 2: Rückgängig', datei: 'UndoHistory.java, Methoden change und undo', befehl: './gradlew test --tests "*k17.UndoHistoryTest"',
+        text: '<p>Die Klasse <code>UndoHistory</code> merkt sich die Einstellungen am Kopierer. Sie hat zwei Attribute, die schon da sind:</p><ul><li><code>current</code> ist die Einstellung, die gerade gilt. Am Anfang ist das die Grundeinstellung <code>"A4 schwarz-weiß"</code>.</li><li><code>previous</code> ist ein Stapel (<code>Deque&lt;String&gt;</code>) mit den vorigen Einstellungen. Oben liegt die, die zuletzt abgelöst wurde.</li></ul><ol><li><code>change(String setting)</code> legt die bisherige Einstellung <code>current</code> oben auf den Stapel. Danach gilt <code>setting</code>.</li><li><code>undo()</code> nimmt die oberste Einstellung vom Stapel. Sie gilt wieder und wird zurückgegeben. Ist der Stapel leer, gilt schon die Grundeinstellung: Dann ändert sich nichts, und <code>undo</code> gibt die aktuelle Einstellung zurück. Es darf nicht abbrechen.</li></ol><p>So entwickeln sich die beiden Attribute (der Stapel von oben nach unten):</p><table><tr><th>Aufruf</th><th>current danach</th><th>previous danach</th></tr><tr><td>neu</td><td>A4 schwarz-weiß</td><td>leer</td></tr><tr><td><code>change("A3 schwarz-weiß")</code></td><td>A3 schwarz-weiß</td><td>A4 schwarz-weiß</td></tr><tr><td><code>change("A3 farbig")</code></td><td>A3 farbig</td><td>A3 schwarz-weiß, A4 schwarz-weiß</td></tr><tr><td><code>undo()</code> liefert A3 schwarz-weiß</td><td>A3 schwarz-weiß</td><td>A4 schwarz-weiß</td></tr><tr><td><code>undo()</code> liefert A4 schwarz-weiß</td><td>A4 schwarz-weiß</td><td>leer</td></tr><tr><td><code>undo()</code> liefert A4 schwarz-weiß</td><td>A4 schwarz-weiß</td><td>leer</td></tr></table><p>Die Methode <code>getCurrent()</code> ist fertig. Die Methodenköpfe bleiben unverändert.</p>',
+        tipps: ['In <code>change</code> stehen zwei Zeilen, und die Reihenfolge zählt: Erst kommt die alte Einstellung mit <code>previous.push(current);</code> auf den Stapel, dann bekommt <code>current</code> den neuen Wert.', 'In <code>undo</code> fragst du mit <code>if (!previous.isEmpty())</code>, ob etwas auf dem Stapel liegt. Nur dann holst du mit <code>pop()</code> die oberste Einstellung und speicherst sie in <code>current</code>. Am Ende gibst du <code>current</code> zurück, in beiden Fällen.'],
+        loesung: ['public void change(String setting) {', '    previous.push(current);', '    current = setting;', '}', '', 'public String undo() {', '    if (!previous.isEmpty()) {', '        current = previous.pop();', '    }', '    return current;', '}'] },
+      { titel: 'Aufgabe 3: Alles drucken, Entwürfe überspringen', datei: 'PrintQueue.java, Methode printAll', befehl: './gradlew test --tests "*k17.PrintAllTest"',
+        text: '<p>Diese Aufgabe baut auf Aufgabe 1 auf: Der Test füllt die Schlange mit <code>submit</code>. Löse Aufgabe 1 also zuerst.</p><p>Am Abend druckt der Kopierer alles, was noch wartet. <code>printAll()</code> nimmt die Aufträge von vorn nach hinten aus der Schlange, bis sie leer ist. Danach wartet nichts mehr. Die gedruckten Dateinamen sammelt die Methode in einer neuen Liste (<code>ArrayList</code>, Kapitel 10 und 16) und gibt sie zurück.</p><p>Entwürfe druckt der Kopierer nicht: Beginnt ein Dateiname mit <code>"entwurf"</code>, verlässt der Auftrag trotzdem die Schlange, kommt aber nicht in die Liste.</p><table><tr><th>Schlange vorher (vorn zuerst)</th><th>Rückgabe</th></tr><tr><td>entwurf-flyer.pdf, flyer.pdf, plakat.pdf, entwurf2.pdf</td><td>[flyer.pdf, plakat.pdf]</td></tr><tr><td>flyer-entwurf.pdf, plakat.pdf</td><td>[flyer-entwurf.pdf, plakat.pdf]</td></tr><tr><td>leer</td><td>[]</td></tr></table><p>Am Anfang unterstreicht VS Code die Zeile <code>import java.util.ArrayList;</code> gelb: <span class="meldung warnung">The import java.util.ArrayList is never used</span>. Das ist nur eine Warnung. Sie verschwindet, sobald du <code>new ArrayList&lt;&gt;()</code> schreibst. Die Zeile mit dem Methodenkopf bleibt unverändert.</p>',
+        tipps: ['Eine for-Schleife mit <code>i &lt; jobs.size()</code> hört zu früh auf, denn die Schlange wird bei jedem <code>poll()</code> kürzer. Nimm <code>while (!jobs.isEmpty())</code> wie in Kapitel 9.', 'Hol in jedem Durchgang genau einmal mit <code>poll()</code> einen Auftrag in eine Variable, auch einen Entwurf. Dann prüfst du mit <code>if (!file.startsWith("entwurf"))</code>, ob er in die Liste kommt.'],
+        loesung: ['public List<String> printAll() {', '    List<String> printed = new ArrayList<>();', '    while (!jobs.isEmpty()) {', '        String file = jobs.poll();', '        if (!file.startsWith("entwurf")) {', '            printed.add(file);', '        }', '    }', '    return printed;', '}'] }
+    ]
+  });
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,346 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kapitel 18: Set und Map – Java-Crashkurs</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:ital,wght@0,400;0,700;1,400&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="kurs.css">
+</head>
+<body>
+<main class="kurs">
+
+  <p class="vorwissen">Das solltest du schon kennen: <code>if</code> aus Kapitel 7, for-each aus Kapitel 10, <code>Integer</code> aus Kapitel 14 und aus Kapitel 16 Listen mit <code>List&lt;String&gt;</code>, den Typparameter in spitzen Klammern und das Wort Sammlung (ein Objekt, das viele Werte aufnimmt).</p>
+
+  <p>Der Sportverein plant sein Sommerfest. Die Mitglieder stimmen ab, was es geben soll: Grillen, Kino unter freiem Himmel, ein Quiz oder Karaoke. Am Eingang zur Abstimmung liegt eine Liste. Wer abstimmen will, trägt dort seinen Namen ein, aber nur einmal. Daneben hängt eine Tafel: Zu jeder Idee steht dort, wie viele Stimmen sie hat.</p>
+  <p>Für beides ist eine Liste aus Kapitel 16 nicht das Beste. Eine Liste nimmt Namen auch doppelt auf. Und um die Stimmen einer Idee zu finden, müsstest du sie ganz durchsuchen. Java hat dafür zwei andere Sammlungen: die Menge und die Map.</p>
+
+  <h2>Jeder Name nur einmal: die Menge</h2>
+  <p>Eine <strong>Menge</strong> (englisch Set) ist eine Sammlung ohne Doppelte und ohne Nummern; <code>add</code> meldet mit <code>false</code>, wenn der Wert schon drin war. Ohne Nummern heißt: Es gibt kein Fach 0 und kein Fach 1, also auch kein <code>get(i)</code>. Du fragst nur, ob etwas drin ist.</p>
+
+  <div class="aufbau">
+    <div class="teil" data-farbe="typ"><span class="stueck">Set&lt;String&gt;</span><span class="heisst"><b>Der Typ der Variable</b>Was die Variable kann: Sie ist eine Menge. In die spitzen Klammern kommt, was hineindarf, hier Texte.</span></div>
+    <div class="teil" data-farbe="pink"><span class="stueck">voters</span><span class="heisst"><b>Der Name</b>So heißt die Variable. Gemeint sind alle, die sich zur Abstimmung angemeldet haben.</span></div>
+    <div class="teil" data-farbe="typ"><span class="stueck">HashSet&lt;&gt;</span><span class="heisst"><b>Die Klasse, die das Objekt baut</b>Ein <code>HashSet</code> ist die übliche Klasse für eine Menge.</span></div>
+  </div>
+  <div class="code" data-code='«typ:Set<String>» «pink:voters» = new «typ:HashSet<>»();'></div>
+  <p class="vorlesen">Leg eine Variable <span class="t-pink"><code>voters</code></span> an, die eine <span class="t-typ">Menge von Texten</span> ist, und bau dafür ein neues <span class="t-typ"><code>HashSet</code>-Objekt</span>.</p>
+  <p>Die Klassen dieses Kapitels, <code>Set</code>, <code>HashSet</code>, <code>TreeSet</code>, <code>Map</code> und <code>HashMap</code>, holst du wie die Listen mit <code>import</code> aus <code>java.util</code>.</p>
+  <div class="tabelle-rahmen"><table class="tabelle">
+    <tr><th>Methode</th><th>Was sie tut</th></tr>
+    <tr><td><code>voters.add(x)</code></td><td>nimmt <code>x</code> auf und gibt <code>true</code> zurück; war <code>x</code> schon drin, ändert sich nichts, und es kommt <code>false</code></td></tr>
+    <tr><td><code>voters.contains(x)</code></td><td>fragt, ob <code>x</code> drin ist</td></tr>
+    <tr><td><code>voters.remove(x)</code></td><td>nimmt <code>x</code> heraus</td></tr>
+    <tr><td><code>voters.size()</code></td><td>wie viele Elemente drin sind</td></tr>
+  </table></div>
+  <p>Im Lauf melden sich fünf Personen an, Mia zweimal. Wähl im Kasten eine der beiden Reihenfolgen. Achte auf Zeile 10 und auf die letzte Ausgabe.</p>
+
+  <div id="lauf1"></div>
+
+  <p>Das zweite <code>add("Mia")</code> hat nichts geändert und <code>false</code> gemeldet. Und die Ausgabe? Sie ist bei beiden Reihenfolgen gleich, aber weder die Reihenfolge des Einfügens noch das Alphabet. Ein <code>HashSet</code> legt seine Elemente so ab, dass es sie schnell wiederfindet. Die Reihenfolge, die dabei herauskommt, ist bei jedem Lauf gleich. Verlassen darfst du dich auf sie trotzdem nicht: Kommen weitere Elemente dazu oder läuft eine andere Java-Version, kann sie sich ändern.</p>
+  <p>Bisher stehen in der Menge Texte. Eigene Objekte gelten in einem Set nur dann als gleich, wenn es dasselbe Objekt ist. Wie du das änderst, zeigt Kapitel 22.</p>
+
+  <h2>Zu jeder Idee ihre Stimmen: die Map</h2>
+  <p>Die Tafel mit den Stimmen hat zwei Spalten: links die Idee, rechts die Zahl. Eine <strong>Map</strong> ist eine Sammlung von Paaren aus Schlüssel und Wert. Der <strong>Schlüssel</strong> ist das, wonach du in einer Map suchst; jeder Schlüssel kommt nur einmal vor. Hier ist die Idee der Schlüssel und die Zahl der Stimmen der Wert. „Kino“ steht also nur einmal an der Tafel, aber zwei Ideen dürfen dieselbe Zahl haben.</p>
+
+  <div class="aufbau">
+    <div class="teil" data-farbe="typ"><span class="stueck">Map&lt;String, Integer&gt;</span><span class="heisst"><b>Der Typ der Variable</b>Eine Map. In den spitzen Klammern stehen zwei Typen: zuerst der Typ der Schlüssel, dann der Typ der Werte.</span></div>
+    <div class="teil" data-farbe="pink"><span class="stueck">tally</span><span class="heisst"><b>Der Name</b>So heißt die Variable, die Strichliste.</span></div>
+    <div class="teil" data-farbe="typ"><span class="stueck">HashMap&lt;&gt;</span><span class="heisst"><b>Die Klasse, die das Objekt baut</b>Die übliche Klasse für eine Map.</span></div>
+  </div>
+  <div class="code" data-code='«typ:Map<String, Integer>» «pink:tally» = new «typ:HashMap<>»();'></div>
+  <p>Für die Werte steht <code>Integer</code>, nicht <code>int</code>. In spitze Klammern dürfen nur Klassen, deshalb nimmst du die Wrapper-Klasse aus Kapitel 14.</p>
+  <div class="tabelle-rahmen"><table class="tabelle">
+    <tr><th>Methode</th><th>Was sie tut</th></tr>
+    <tr><td><code>tally.put(k, v)</code></td><td>trägt beim Schlüssel <code>k</code> den Wert <code>v</code> ein; stand dort schon ein Wert, wird er überschrieben</td></tr>
+    <tr><td><code>tally.get(k)</code></td><td>gibt den Wert beim Schlüssel <code>k</code> zurück; gibt es den Schlüssel nicht, kommt <code>null</code></td></tr>
+    <tr><td><code>tally.containsKey(k)</code></td><td>fragt, ob <code>k</code> als Schlüssel drin ist</td></tr>
+    <tr><td><code>tally.keySet()</code></td><td>gibt alle Schlüssel als Menge zurück</td></tr>
+    <tr><td><code>tally.size()</code></td><td>wie viele Paare drin sind</td></tr>
+  </table></div>
+  <p>Im Lauf werden Stimmzettel ausgezählt. Für jeden Zettel fragt das Programm: Steht die Idee schon an der Tafel? Wenn ja, kommt eine Stimme dazu. Wenn nein, bekommt die Idee ihre erste Stimme.</p>
+
+  <div id="lauf2"></div>
+
+  <p>Am Ende gibt <code>println</code> die Map in geschweiften Klammern aus, jedes Paar als <code>Schlüssel=Wert</code>. Auch hier wählt Java die Reihenfolge selbst.</p>
+
+  <h2>Alle Schlüssel ablaufen: keySet</h2>
+  <p>Willst du alle Paare einer Map durchgehen, holst du mit <code>keySet()</code> die Menge der Schlüssel. Über sie läuft eine for-each-Schleife wie in Kapitel 10. Zu jedem Schlüssel holst du dann mit <code>get</code> den Wert. Probier im Lauf auch aus, was <code>put</code> mit einem Schlüssel macht, den es schon gibt.</p>
+
+  <div id="lauf3"></div>
+
+  <p>Mit „Kino“ hat <code>put</code> die 5 überschrieben: In einer Map steht jeder Schlüssel nur einmal. Mit „Karaoke“ ist ein neues Paar dazugekommen.</p>
+
+  <h2>Sortiert und verknüpft: TreeSet, Schnitt, Vereinigung, Differenz</h2>
+  <p>Manchmal brauchst du eine Menge in einer festen Reihenfolge, zum Beispiel für einen Aushang. Eine <strong>sortierte Menge</strong> ist eine Menge, die ihre Elemente der Größe nach (Text: nach dem Alphabet) hält; in Java <code>TreeSet</code>. Sie hat dieselben Methoden wie ein <code>HashSet</code>. Achtung beim Alphabet: Java sortiert Großbuchstaben vor Kleinbuchstaben, und Umlaute wie Ä kommen erst nach allen Buchstaben ohne Punkte. Fang deshalb alle Texte gleich an, zum Beispiel groß.</p>
+  <p>Für das Fest helfen Mitglieder am Grill und am Kuchenstand. Zwei Mengen lassen sich auf drei Arten verknüpfen. <strong>Schnitt, Vereinigung, Differenz</strong> heißt: was in beiden Mengen steht, was in mindestens einer steht, was nur in der ersten steht.</p>
+  <div class="tabelle-rahmen"><table class="tabelle">
+    <tr><th>Verknüpfung</th><th>Methode</th><th>Frage am Fest</th></tr>
+    <tr><td>Schnitt</td><td><code>a.retainAll(b)</code></td><td>Wer hilft an beiden Ständen?</td></tr>
+    <tr><td>Vereinigung</td><td><code>a.addAll(b)</code></td><td>Wer hilft überhaupt?</td></tr>
+    <tr><td>Differenz</td><td><code>a.removeAll(b)</code></td><td>Wer hilft nur am Grill?</td></tr>
+  </table></div>
+  <p>Alle drei Methoden ändern die Menge <code>a</code>, an der du sie aufrufst. Damit <code>grill</code> erhalten bleibt, rechnest du auf einer Kopie. Bisher waren die runden Klammern hinter <code>new</code> leer. Steht dort eine andere Sammlung, kommen ihre Elemente gleich mit hinein: <code>new TreeSet&lt;&gt;(grill)</code> baut eine neue Menge mit denselben Namen wie <code>grill</code>. Weil die Kopie ein <code>TreeSet</code> ist, sortiert sie die Namen dabei. Wähl im Kasten eine Verknüpfung.</p>
+
+  <div id="lauf4"></div>
+
+  <p>Die Kopie <code>result</code> kommt sortiert heraus. <code>grill</code> und <code>cake</code> sind unverändert.</p>
+
+  <h2>Liste, Menge oder Map?</h2>
+  <p>Bevor du eine Sammlung anlegst, frag dich:</p>
+  <ul>
+    <li>Zählt die Reihenfolge, und darf etwas doppelt vorkommen? Dann nimm eine Liste (<code>ArrayList</code>).</li>
+    <li>Soll jedes Element nur einmal vorkommen, und fragst du vor allem „ist es drin?“? Dann nimm eine Menge (<code>HashSet</code>, sortiert <code>TreeSet</code>).</li>
+    <li>Suchst du zu einem Schlüssel einen Wert? Dann nimm eine Map (<code>HashMap</code>).</li>
+  </ul>
+
+  <div class="merke">
+    <h3>Sechs Regeln zum Merken</h3>
+    <ol>
+      <li>Eine Menge hat keine Doppelten und keine Nummern. <code>add</code> meldet mit <code>false</code>, wenn der Wert schon drin war.</li>
+      <li>Bei einem <code>HashSet</code> und einer <code>HashMap</code> wählt Java die Reihenfolge selbst: nicht die Reihenfolge des Einfügens, und keine, auf die du dich verlassen darfst. Sortiert hält sie ein <code>TreeSet</code>.</li>
+      <li>Eine Map speichert Paare aus Schlüssel und Wert. Jeder Schlüssel kommt nur einmal vor. <code>put</code> mit einem vorhandenen Schlüssel überschreibt den alten Wert.</li>
+      <li><code>get</code> liefert <code>null</code>, wenn es den Schlüssel nicht gibt. Frag vorher mit <code>containsKey</code>.</li>
+      <li>Über eine Map läuft keine for-each-Schleife direkt. Lauf über <code>keySet()</code> und hol die Werte mit <code>get</code>.</li>
+      <li><code>retainAll</code>, <code>addAll</code> und <code>removeAll</code> ändern die Menge, an der du sie aufrufst. Rechne auf einer Kopie, wenn du das Original noch brauchst.</li>
+    </ol>
+  </div>
+
+  <h2>Vier häufige Fehler verstehen und beheben</h2>
+  <p>Die ersten beiden unterstreicht VS Code rot. Die anderen beiden zeigen sich erst, wenn das Programm läuft.</p>
+  <div id="fehler"></div>
+
+  <h2>Kurz geprüft: Was steht drin?</h2>
+  <p>Sechs kurze Aufgaben zum Mitdenken. Schreib dir bei den ersten drei auf, was nach jeder Zeile in der Menge oder Map steht.</p>
+  <div id="fragen"></div>
+
+  <h2>Jetzt schreibst du selbst: drei Aufgaben im Projekt</h2>
+  <p>Die Aufgaben liegen im Ordner <code>src/main/java/de/phl/crashkurs/k18</code> in der Datei <code>Poll.java</code>. Die Klasse <code>Poll</code> ist die Abstimmung. Sie hat zwei Attribute, die schon da sind:</p>
+  <div class="code" data-code='private «typ:Set<String>» «pink:voters» = new «typ:HashSet<>»();
+private «typ:Map<String, Integer>» «pink:votesPerIdea» = new «typ:HashMap<>»();'></div>
+  <p><code>voters</code> enthält die Namen aller, die sich angemeldet haben. <code>votesPerIdea</code> enthält zu jeder Idee die Zahl ihrer Stimmen. Geh bei jeder Aufgabe in diesen vier Schritten vor:</p>
+  <ol class="schritte">
+    <li>Lies, mit welchem Attribut du arbeitest: mit der Menge oder mit der Map?</li>
+    <li>Such in den Tabellen oben die Methode, die das kann, was du brauchst.</li>
+    <li>Schreib deinen Code an die Stellen mit <code>TODO</code>. Die Methodenköpfe bleiben, wie sie sind.</li>
+    <li>Starte den Test. Ist er rot, lies die Meldung. Sie sagt dir auf Deutsch, welcher Fall noch nicht stimmt.</li>
+  </ol>
+  <p>So startest du einen Test: Öffne die Testdatei und klick links neben dem Klassennamen auf den grünen Pfeil. Oder tippe den Befehl aus der Aufgabe ins Terminal (unter Windows <code>.\gradlew.bat</code> statt <code>./gradlew</code>). Am Anfang sind alle Tests dieses Kapitels rot.</p>
+  <div id="aufgaben"></div>
+
+</main>
+
+<script src="kurs.js"></script>
+<script>
+(function () {
+  var urteil = Kurs.urteil;
+  function q(x) { return '"' + x + '"'; }
+  var ENDE = ['    }', '}'];
+
+  /* Lauf 1: zwei Reihenfolgen, Mia kommt in Zeile 10 zum zweiten Mal */
+  var FOLGE = { a: ['Mia', 'Jonas', 'Lea', 'Mia', 'Ben'], b: ['Jonas', 'Mia', 'Ben', 'Mia', 'Lea'] };
+  /* Lauf 2: Stimmzettel */
+  var ZETTEL = { a: ['Kino', 'Quiz', 'Kino'], b: ['Kino', 'Quiz', 'Grillen', 'Kino', 'Karaoke'] };
+  /* Lauf 4: Helfer in der Reihenfolge des Einfügens; GRILL_JAVA ist die Reihenfolge, in der Java grill durchläuft (für die Kopie) */
+  var GRILL = ['Mia', 'Ben', 'Lea'], GRILL_JAVA = ['Mia', 'Lea', 'Ben'], CAKE = ['Ben', 'Tom', 'Lea'];
+
+  Kurs.start({
+    nr: 18,
+    legende: { typ: 'Typ', pink: 'Name', tuerkis: 'Wert, der hineingeht', violett: 'Schlüsselwort', orange: 'Bedingung', blau: 'Block' },
+
+    laeufe: {
+      lauf1: {
+        eingabe: { art: 'wahl', label: 'Reihenfolge der Anmeldungen', werte: [{ text: 'Mia, Jonas, Lea, Mia, Ben', wert: 'a' }, { text: 'Jonas, Mia, Ben, Mia, Lea', wert: 'b' }] },
+        code: function (v) {
+          var f = FOLGE[v];
+          return ['import java.util.HashSet;', 'import java.util.Set;', '', 'public class Main {', '    public static void main(String[] args) {',
+            '        «typ:Set<String>» «pink:voters» = new «typ:HashSet<>»();', '        voters.add(«tuerkis:' + q(f[0]) + '»);', '        voters.add(«tuerkis:' + q(f[1]) + '»);',
+            '        voters.add(«tuerkis:' + q(f[2]) + '»);', '        «typ:boolean» added = voters.add(«tuerkis:"Mia"»);', '        voters.add(«tuerkis:' + q(f[4]) + '»);',
+            '        System.out.println(added);', '        System.out.println(voters);'].concat(ENDE);
+        },
+        schritte: function (v) {
+          var f = FOLGE[v], a = Kurs.ablauf();
+          a.menge('S', 'HashSet<String>').setze('voters', { ref: 'S' }).schritt(6, 'Eine leere Menge entsteht. <code>voters</code> zeigt auf sie.');
+          a.hinzu('S', q(f[0])).schritt(7, '„' + f[0] + '“ kommt in die Menge. <code>add</code> gibt <code>true</code> zurück, aber diese Zeile benutzt die Antwort nicht.');
+          a.hinzu('S', q(f[1])).schritt(8, '„' + f[1] + '“ kommt hinein. Wo es in der Menge steht, bestimmt Java selbst.');
+          a.hinzu('S', q(f[2])).schritt(9, '„' + f[2] + '“ kommt hinein.');
+          a.setze('added', false).schritt(10, '„Mia“ ist schon drin. <code>add</code> ändert nichts und gibt <code>false</code> zurück. Diesmal hebt das Programm die Antwort in <code>added</code> auf.');
+          a.hinzu('S', q(f[4])).schritt(11, '„' + f[4] + '“ kommt hinein. Jetzt sind es vier Namen, Mia nur einmal.');
+          a.aus('false').schritt(12, 'Ausgabe von <code>added</code>: false.');
+          a.aus(a.alsText('S')).schritt(13, 'Java gibt die Menge aus. Das ist nicht die Reihenfolge des Einfügens, und keine, auf die du dich verlassen darfst.');
+          return a.schritte;
+        }
+      },
+
+      lauf2: {
+        eingabe: { art: 'wahl', label: 'Stimmzettel', werte: [{ text: 'Kino, Quiz, Kino', wert: 'a' }, { text: 'Kino, Quiz, Grillen, Kino, Karaoke', wert: 'b' }] },
+        code: function (v) {
+          return ['import java.util.HashMap;', 'import java.util.Map;', '', 'public class Main {', '    public static void main(String[] args) {',
+            '        String[] ballots = {' + ZETTEL[v].map(q).join(', ') + '};', '        «typ:Map<String, Integer>» «pink:tally» = new «typ:HashMap<>»();',
+            '        for (String idea : ballots) {', '            if (tally.containsKey(idea)) {', '                tally.put(«tuerkis:idea, tally.get(idea) + 1»);',
+            '            } else {', '                tally.put(«tuerkis:idea, 1»);', '            }', '        }', '        System.out.println(tally);'].concat(ENDE);
+        },
+        schritte: function (v) {
+          var z = ZETTEL[v], n = {}, a = Kurs.ablauf();
+          a.setze('ballots', { array: z.map(q) }).schritt(6, 'Die Stimmzettel stehen in einem Array.');
+          a.map('M', 'HashMap<String, Integer>').setze('tally', { ref: 'M' }).schritt(7, 'Eine leere Map: Noch steht keine Idee an der Tafel.');
+          z.forEach(function (idea) {
+            a.setze('idea', q(idea)).schritt(8, 'Der nächste Zettel: <code>idea</code> ist jetzt „' + idea + '“.');
+            var da = !!n[idea];
+            a.schritt(9, 'Steht „' + idea + '“ schon als Schlüssel in der Map? ' + urteil('tally.containsKey(idea)', da) + '.', { teil: 'orange' });
+            n[idea] = (n[idea] || 0) + 1;
+            a.put('M', q(idea), n[idea]);
+            if (da) a.schritt(10, '<code>tally.get(idea)</code> liefert ' + (n[idea] - 1) + '. Plus 1 ergibt ' + n[idea] + '. <code>put</code> überschreibt den alten Wert.', { skip: [12] });
+            else a.schritt(12, '„' + idea + '“ ist neu. <code>put</code> trägt das Paar mit der ersten Stimme ein.', { skip: [10] });
+          });
+          a.loesche('idea').aus(a.alsText('M')).schritt(15, 'Alle Zettel sind gezählt. Java gibt die Map aus, die Reihenfolge wählt Java selbst.');
+          return a.schritte;
+        }
+      },
+
+      lauf3: {
+        eingabe: { art: 'wahl', label: 'Zeile 10', werte: [{ text: 'put("Kino", 6)', wert: 'Kino' }, { text: 'put("Karaoke", 6)', wert: 'Karaoke' }] },
+        code: function (v) {
+          return ['import java.util.HashMap;', 'import java.util.Map;', '', 'public class Main {', '    public static void main(String[] args) {',
+            '        «typ:Map<String, Integer>» «pink:tally» = new «typ:HashMap<>»();', '        tally.put(«tuerkis:"Grillen", 3»);', '        tally.put(«tuerkis:"Kino", 5»);',
+            '        tally.put(«tuerkis:"Quiz", 2»);', '        tally.put(«tuerkis:"' + v + '", 6»);',
+            '        for (String idea : tally.keySet()) {', '            System.out.println(idea + ": " + tally.get(idea));', '        }', '        System.out.println(tally);'].concat(ENDE);
+        },
+        schritte: function (v) {
+          var a = Kurs.ablauf(), w = { Grillen: 3, Kino: 5, Quiz: 2 };
+          a.map('M', 'HashMap<String, Integer>').setze('tally', { ref: 'M' }).schritt(6, 'Eine leere Map.');
+          a.put('M', '"Grillen"', 3).schritt(7, 'Das Paar „Grillen“ mit 3 Stimmen.');
+          a.put('M', '"Kino"', 5).schritt(8, 'Das Paar „Kino“ mit 5 Stimmen.');
+          a.put('M', '"Quiz"', 2).schritt(9, 'Das Paar „Quiz“ mit 2 Stimmen.');
+          w[v] = 6;
+          a.put('M', q(v), 6).schritt(10, v === 'Kino' ? '„Kino“ ist schon ein Schlüssel. <code>put</code> legt kein zweites Paar an, sondern überschreibt die 5 mit der 6.' : '„Karaoke“ ist neu. <code>put</code> legt ein viertes Paar an.');
+          /* Reihenfolge, in der Java die Schlüssel durchläuft (geprüft mit lauf-java.py) */
+          var keys = v === 'Kino' ? ['Quiz', 'Grillen', 'Kino'] : ['Quiz', 'Karaoke', 'Grillen', 'Kino'];
+          keys.forEach(function (name, i) {
+            a.setze('idea', q(name)).schritt(11, (i === 0 ? '<code>keySet()</code> liefert die Menge der Schlüssel. Die Schleife läuft sie in der Reihenfolge ab, die Java wählt. ' : '') + '<code>idea</code> ist jetzt „' + name + '“.');
+            a.aus(name + ': ' + w[name]).schritt(12, '<code>tally.get(idea)</code> holt den Wert zum Schlüssel: ' + w[name] + '.');
+          });
+          a.loesche('idea').schritt(11, 'Alle Schlüssel sind abgelaufen. Die Schleife endet.', { skip: [12] });
+          a.aus(a.alsText('M')).schritt(14, 'Zum Vergleich die ganze Map. Die Reihenfolge ist dieselbe wie in der Schleife.');
+          return a.schritte;
+        }
+      },
+
+      lauf4: {
+        eingabe: { art: 'wahl', label: 'Verknüpfung', werte: [{ text: 'Schnitt: retainAll', wert: 'retainAll' }, { text: 'Vereinigung: addAll', wert: 'addAll' }, { text: 'Differenz: removeAll', wert: 'removeAll' }] },
+        code: function (v) {
+          return ['import java.util.HashSet;', 'import java.util.Set;', 'import java.util.TreeSet;', '', 'public class Main {', '    public static void main(String[] args) {',
+            '        «typ:Set<String>» «pink:grill» = new «typ:HashSet<>»();', '        grill.add("Mia");', '        grill.add("Ben");', '        grill.add("Lea");',
+            '        «typ:Set<String>» «pink:cake» = new «typ:HashSet<>»();', '        cake.add("Ben");', '        cake.add("Tom");', '        cake.add("Lea");',
+            '        «typ:Set<String>» «pink:result» = new «typ:TreeSet<>»(«tuerkis:grill»);', '        result.' + v + '(«tuerkis:cake»);',
+            '        System.out.println(result);', '        System.out.println(grill);', '        System.out.println(cake);'].concat(ENDE);
+        },
+        schritte: function (v) {
+          var a = Kurs.ablauf();
+          a.menge('G', 'HashSet<String>').setze('grill', { ref: 'G' }).schritt(7, 'Eine Menge für alle, die am Grill helfen.');
+          GRILL.forEach(function (x, i) { a.hinzu('G', q(x)).schritt(8 + i, '„' + x + '“ hilft am Grill.'); });
+          a.menge('C', 'HashSet<String>').setze('cake', { ref: 'C' }).schritt(11, 'Eine Menge für den Kuchenstand.');
+          CAKE.forEach(function (x, i) { a.hinzu('C', q(x)).schritt(12 + i, '„' + x + '“ hilft am Kuchenstand.'); });
+          a.menge('R', 'TreeSet<String>', { ordnung: 'sortiert' }).setze('result', { ref: 'R' });
+          GRILL_JAVA.forEach(function (x) { a.hinzu('R', q(x)); });
+          a.schritt(15, '<code>new TreeSet&lt;&gt;(grill)</code> baut eine neue, sortierte Menge mit denselben Namen wie <code>grill</code>: Ben, Lea, Mia. Ab jetzt ändert sich nur noch diese Kopie.');
+          if (v === 'retainAll') {
+            a.entferne('R', '"Mia"').schritt(16, '<code>retainAll</code> behält nur, was auch in <code>cake</code> steht. „Mia“ hilft nicht am Kuchenstand und fliegt heraus. Das ist der Schnitt.');
+          } else if (v === 'addAll') {
+            a.hinzu('R', '"Tom"').schritt(16, '<code>addAll</code> nimmt alles aus <code>cake</code> dazu. Nur „Tom“ ist neu, „Ben“ und „Lea“ sind schon drin. Das ist die Vereinigung.');
+          } else {
+            a.entferne('R', '"Ben"').entferne('R', '"Lea"').schritt(16, '<code>removeAll</code> nimmt alles heraus, was auch in <code>cake</code> steht: „Ben“ und „Lea“. Das ist die Differenz.');
+          }
+          a.aus(a.alsText('R')).schritt(17, 'Die Kopie, sortiert nach dem Alphabet.');
+          a.aus(a.alsText('G')).schritt(18, '<code>grill</code> ist unverändert, in der Reihenfolge, die Java für ein <code>HashSet</code> wählt.');
+          a.aus(a.alsText('C')).schritt(19, '<code>cake</code> ist ebenfalls unverändert.');
+          return a.schritte;
+        }
+      }
+    },
+
+    fehler: [
+      { titel: 'In einer Menge nach einer Nummer fragen',
+        code: ['Set<String> voters = new HashSet<>();', 'voters.add("Mia");', 'System.out.println(voters.get(0));'], rot: [3],
+        meldung: 'The method get(int) is undefined for the type Set<String>',
+        text: '<p>Eine Menge hat keine Nummern, deshalb gibt es kein <code>get(0)</code>. Willst du wissen, ob „Mia“ drin ist, frag mit <code>voters.contains("Mia")</code>. Brauchst du wirklich Nummern und eine feste Reihenfolge, nimm eine Liste.</p>' },
+      { titel: 'for-each direkt über eine Map',
+        code: ['Map<String, Integer> shirts = new HashMap<>();', 'shirts.put("Mia", 7);', 'for (String name : shirts) {', '    System.out.println(name);', '}'], rot: [3],
+        meldung: 'Can only iterate over an array or an instance of java.lang.Iterable',
+        text: '<p>„Iterate“ heißt hier: mit for-each ablaufen. Das geht über ein Array, eine Liste, eine Menge oder eine Warteschlange, aber nicht über eine Map. Eine Map enthält Paare, und Java wüsste nicht, ob du die Schlüssel oder die Werte meinst. Lauf über die Menge ihrer Schlüssel: <code>for (String name : shirts.keySet())</code>. Den Wert holst du in der Schleife mit <code>shirts.get(name)</code>.</p>' },
+      { titel: 'get bei einem Schlüssel, den es nicht gibt',
+        code: ['Map<String, Integer> shirts = new HashMap<>();', 'shirts.put("Mia", 7);', 'int next = shirts.get("Tom") + 1;'], rot: [3],
+        meldung: 'Exception in thread "main" java.lang.NullPointerException: Cannot invoke "java.lang.Integer.intValue()" because the return value of "java.util.Map.get(Object)" is null', quelle: 'Programm',
+        text: '<p>„Tom“ hat noch keine Trikotnummer. <code>get</code> liefert deshalb <code>null</code>, also „kein Wert“. Mit <code>null</code> kann Java nicht rechnen: Es will die Zahl aus dem <code>Integer</code> holen („intValue“), aber da ist keine. Frag vorher mit <code>containsKey</code>, ob der Schlüssel in der Map steht, und rechne nur dann mit dem Wert.</p>' },
+      { titel: 'retainAll auf dem Original',
+        code: ['Set<String> grill = new HashSet<>();', 'grill.add("Mia");', 'grill.add("Ben");', 'grill.add("Lea");', 'Set<String> cake = new HashSet<>();', 'cake.add("Ben");', 'cake.add("Tom");', 'grill.retainAll(cake);', 'System.out.println(grill);'],
+        meldung: '[Ben]', quelle: 'Ausgabe',
+        text: '<p>Hier unterstreicht VS Code nichts rot. Gesucht war, wer an beiden Ständen hilft, und das ist „Ben“. Aber <code>retainAll</code> hat dabei <code>grill</code> selbst verändert. Wer am Grill hilft, weiß das Programm jetzt nicht mehr: Mia und Lea sind weg. Rechne auf einer Kopie, wie in Lauf 4.</p>' }
+    ],
+
+    fragen: [
+      { art: 'wahl', frage: 'Was gibt dieses Programm aus?',
+        code: ['Set<String> sports = new HashSet<>();', 'boolean a = sports.add("Tennis");', 'boolean b = sports.add("Tennis");', 'System.out.println(a + " " + b + " " + sports.size());'],
+        optionen: [
+          { t: 'true false 1', ok: true, warum: 'Richtig. Das erste <code>add</code> nimmt „Tennis“ auf und meldet <code>true</code>. Das zweite findet „Tennis“ schon vor, ändert nichts und meldet <code>false</code>. In der Menge steht ein Element.' },
+          { t: 'true true 2', warum: 'Das wäre bei einer Liste so. Eine Menge nimmt nichts doppelt auf. Das zweite <code>add</code> ändert nichts und meldet <code>false</code>.' },
+          { t: 'true true 1', warum: 'Die Größe stimmt, aber <code>add</code> meldet beim zweiten Mal <code>false</code>: Der Wert war schon drin.' }
+        ] },
+      { art: 'wahl', frage: 'Was gibt dieses Programm aus?',
+        code: ['Map<String, Integer> tally = new HashMap<>();', 'tally.put("Kino", 2);', 'tally.put("Kino", 5);', 'System.out.println(tally.get("Kino") + " " + tally.size());'],
+        optionen: [
+          { t: '5 1', ok: true, warum: 'Richtig. Jeder Schlüssel kommt nur einmal vor. Das zweite <code>put</code> überschreibt die 2 mit der 5. Die Map hat ein Paar.' },
+          { t: '7 1', warum: '<code>put</code> zählt nicht zusammen, es überschreibt. Zusammenzählen musst du selbst, wie in Lauf 2.' },
+          { t: '5 2', warum: 'Der Wert stimmt, aber es gibt kein zweites Paar. Ein Schlüssel kommt in einer Map nur einmal vor.' }
+        ] },
+      { art: 'wahl', frage: 'Was gibt dieses Programm aus?',
+        code: ['Map<String, Integer> shirts = new HashMap<>();', 'shirts.put("Mia", 7);', 'System.out.println(shirts.get("Tom"));'],
+        optionen: [
+          { t: 'null', ok: true, warum: 'Richtig. „Tom“ ist kein Schlüssel. <code>get</code> liefert dann <code>null</code>, und <code>println</code> schreibt „null“.' },
+          { t: '0', warum: 'Für einen fehlenden Schlüssel liefert <code>get</code> keine 0, sondern <code>null</code>, also „kein Wert“. Wer 0 will, muss das selbst schreiben.' },
+          { t: 'Das Programm bricht mit einer Exception ab.', warum: 'Hier rechnet niemand mit dem Ergebnis. <code>get</code> liefert <code>null</code>, und <code>println</code> schreibt „null“. Erst <code>shirts.get("Tom") + 1</code> würde abbrechen.' }
+        ] },
+      { art: 'zuordnen', frage: 'Welche Sammlung passt? Ordne zu.',
+        paare: [
+          ['Anmeldungen zum Vereinslauf in der Reihenfolge des Eingangs, Namen dürfen doppelt vorkommen', 'Liste', 'Die Reihenfolge zählt, und Doppelte sind erlaubt. Das kann nur die Liste.'],
+          ['alle Sportarten des Vereins, jede genau einmal', 'Menge', 'Jede Sportart nur einmal, ohne Nummer: eine Menge.'],
+          ['zu jedem Mitglied seine Trikotnummer', 'Map', 'Du suchst zu einem Namen (Schlüssel) eine Zahl (Wert): eine Map.']
+        ],
+        richtig: 'Alles richtig zugeordnet.', falsch: 'Noch nicht ganz. Frag dich: Zählt die Reihenfolge? Darf etwas doppelt sein? Suchst du zu einem Schlüssel einen Wert?' },
+      { art: 'wahl', frage: 'result ist eine Kopie von grill. Welche Zeile lässt in result genau die Mitglieder übrig, die an beiden Ständen helfen?',
+        optionen: [
+          { t: 'result.retainAll(cake);', ok: true, warum: 'Richtig. <code>retainAll</code> behält nur, was auch in <code>cake</code> steht. Das ist der Schnitt.' },
+          { t: 'result.addAll(cake);', warum: '<code>addAll</code> nimmt alle aus <code>cake</code> dazu. Danach steht in <code>result</code>, wer an mindestens einem Stand hilft: die Vereinigung.' },
+          { t: 'result.removeAll(cake);', warum: '<code>removeAll</code> nimmt alle heraus, die auch am Kuchenstand helfen. Übrig bleibt, wer nur am Grill hilft: die Differenz.' }
+        ], mono: true },
+      { art: 'wahl', frage: 'Was gibt dieses Programm aus?',
+        code: ['Set<String> sports = new TreeSet<>();', 'sports.add("Tennis");', 'sports.add("Handball");', 'sports.add("Rudern");', 'sports.add("Handball");', 'System.out.println(sports);'],
+        optionen: [
+          { t: '[Handball, Rudern, Tennis]', ok: true, warum: 'Richtig. Ein <code>TreeSet</code> hält seine Elemente nach dem Alphabet, und „Handball“ steht nur einmal drin.' },
+          { t: '[Tennis, Handball, Rudern]', warum: 'Das ist die Reihenfolge des Einfügens. Ein <code>TreeSet</code> sortiert aber nach dem Alphabet.' },
+          { t: '[Handball, Handball, Rudern, Tennis]', warum: 'Sortiert stimmt, aber eine Menge hat keine Doppelten. Das zweite <code>add("Handball")</code> ändert nichts.' }
+        ] }
+    ],
+
+    aufgaben: [
+      { titel: 'Aufgabe 1: Jede Person nur einmal', datei: 'Poll.java, Methode register', befehl: './gradlew test --tests "*k18.PollRegisterTest"',
+        text: '<p>Wer abstimmen will, meldet sich zuerst mit seinem Namen an. <code>register(String name)</code> trägt den Namen in die Menge <code>voters</code> ein. Die Methode gibt <code>true</code> zurück, wenn die Person neu ist, und <code>false</code>, wenn sie schon angemeldet war.</p><table><tr><th>Aufruf</th><th>Rückgabe</th><th>Anzahl danach</th></tr><tr><td><code>register("Mia")</code></td><td><code>true</code></td><td>1</td></tr><tr><td><code>register("Jonas")</code></td><td><code>true</code></td><td>2</td></tr><tr><td><code>register("Mia")</code></td><td><code>false</code></td><td>2</td></tr></table><p>Die Anzahl liefert die fertige Methode <code>voterCount()</code>.</p><p>Die Zeile mit dem Methodenkopf bleibt unverändert.</p>',
+        tipps: ['<code>add</code> trägt ein und antwortet zugleich: <code>true</code> für neu, <code>false</code> für schon drin. Das ist genau die Antwort, die <code>register</code> geben soll.', 'Du brauchst kein <code>if</code>. Eine Zeile mit <code>return</code> reicht.'],
+        loesung: ['public boolean register(String name) {', '    return voters.add(name);', '}'] },
+      { titel: 'Aufgabe 2: Stimmen zählen', datei: 'Poll.java, Methoden vote und votesFor', befehl: './gradlew test --tests "*k18.PollVoteTest"',
+        text: '<p>Nach der Anmeldung gibt jede Person ihre Stimme für eine Idee ab. Die Map <code>votesPerIdea</code> hält zu jeder Idee die Zahl ihrer Stimmen.</p><ol><li><code>vote(String idea)</code> zählt eine Stimme für <code>idea</code>. Steht die Idee schon in der Map, kommt eine Stimme dazu. Sonst bekommt sie ihre erste Stimme.</li><li><code>votesFor(String idea)</code> gibt zurück, wie viele Stimmen die Idee hat. Für eine Idee, für die noch niemand gestimmt hat, gibt die Methode 0 zurück.</li></ol><table><tr><th>Aufrufe</th><th>Rückgabe</th></tr><tr><td><code>vote("Kino")</code>, <code>vote("Kino")</code>, <code>vote("Grillen")</code>, dann <code>votesFor("Kino")</code></td><td>2</td></tr><tr><td><code>votesFor("Grillen")</code></td><td>1</td></tr><tr><td><code>votesFor("Quiz")</code></td><td>0</td></tr></table><p>Die Zeilen mit den Methodenköpfen bleiben unverändert.</p>',
+        tipps: ['<code>vote</code> baut auf dem Zählen aus Lauf 2 auf, nur ohne Schleife: Die Methode bekommt eine einzige Idee.', 'In <code>votesFor</code> darfst du <code>get</code> nur aufrufen, wenn die Idee ein Schlüssel ist. Sonst kommt <code>null</code>, und die Methode bricht ab. Frag deshalb zuerst mit <code>containsKey</code> und gib sonst 0 zurück.'],
+        loesung: ['public void vote(String idea) {', '    if (votesPerIdea.containsKey(idea)) {', '        votesPerIdea.put(idea, votesPerIdea.get(idea) + 1);', '    } else {', '        votesPerIdea.put(idea, 1);', '    }', '}', '',
+          'public int votesFor(String idea) {', '    if (votesPerIdea.containsKey(idea)) {', '        return votesPerIdea.get(idea);', '    }', '    return 0;', '}'] },
+      { titel: 'Aufgabe 3: Ergebnis sortiert', datei: 'Poll.java, Methode ideasWithAtLeast', befehl: './gradlew test --tests "*k18.PollResultTest"',
+        text: '<p>Diese Aufgabe baut auf Aufgabe 2 auf: Der Test gibt die Stimmen mit <code>vote</code> ab. Löse Aufgabe 2 also zuerst.</p><p>Für den Aushang braucht der Verein alle Ideen, die mindestens eine bestimmte Zahl von Stimmen haben, alphabetisch sortiert. <code>ideasWithAtLeast(int votes)</code> gibt sie als sortierte Menge zurück. Die Grenze zählt mit: Bei <code>ideasWithAtLeast(2)</code> ist eine Idee mit genau 2 Stimmen dabei. Erreicht keine Idee die Grenze, ist die Menge leer. Die Stimmen selbst bleiben unverändert.</p><p>Ein Beispiel: Grillen hat 4 Stimmen, Kino 2, Quiz 1 und Flohmarkt 3.</p><table><tr><th>Aufruf</th><th>Rückgabe</th></tr><tr><td><code>ideasWithAtLeast(2)</code></td><td>[Flohmarkt, Grillen, Kino]</td></tr><tr><td><code>ideasWithAtLeast(5)</code></td><td>[]</td></tr></table><p>Am Anfang unterstreicht VS Code die Zeile <code>import java.util.TreeSet;</code> gelb: <span class="meldung warnung">The import java.util.TreeSet is never used</span>. Das ist nur eine Warnung. Sie verschwindet, sobald du ein <code>TreeSet</code> anlegst. Die Zeile mit dem Methodenkopf bleibt unverändert.</p>',
+        tipps: ['Leg zuerst eine leere sortierte Menge an: <code>Set&lt;String&gt; result = new TreeSet&lt;&gt;();</code>. Ein <code>HashSet</code> würde die Ideen nicht sortieren. Am Ende gibst du <code>result</code> zurück.', 'Lauf wie in Lauf 3 mit for-each über <code>votesPerIdea.keySet()</code> und hol zu jeder Idee mit <code>get</code> ihre Stimmen. „Mindestens <code>votes</code>“ heißt <code>&gt;=</code>.'],
+        loesung: ['public Set<String> ideasWithAtLeast(int votes) {', '    Set<String> result = new TreeSet<>();', '    for (String idea : votesPerIdea.keySet()) {', '        if (votesPerIdea.get(idea) >= votes) {', '            result.add(idea);', '        }', '    }', '    return result;', '}'] }
+    ]
+  });
+})();
+</script>
+</body>
+</html>

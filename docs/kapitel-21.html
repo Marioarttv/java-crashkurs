@@ -1,0 +1,299 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kapitel 21: Unveränderlich und Optional – Java-Crashkurs</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:ital,wght@0,400;0,700;1,400&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="kurs.css">
+</head>
+<body>
+<main class="kurs">
+
+  <p class="vorwissen">Das solltest du schon kennen: Referenzen, <code>Integer</code> und das Teilen mit Kommastellen aus Kapitel 14, <code>null</code> prüfen und die <code>NullPointerException</code> aus Kapitel 15, die <code>NoSuchElementException</code> aus Kapitel 16, Kapselung und <code>IllegalArgumentException</code> aus Kapitel 19 und Listen als Attribut aus Kapitel 20.</p>
+
+  <p>Du buchst eine Zugfahrt von Stuttgart nach Berlin, mit Halt in Fulda und Erfurt. Ist die Fahrt gebucht, darf sich an dieser Verbindung nichts mehr ändern. Niemand soll später heimlich einen Halt dazuschreiben.</p>
+  <p>Einen Sitzplatz kannst du reservieren, musst aber nicht. Die Buchung hat also einen Platz oder keinen.</p>
+  <p>Für beides lernst du in diesem Kapitel ein Werkzeug: Objekte, die sich nach dem Konstruktor nie mehr ändern, und eine Hülle für „vielleicht ein Wert, vielleicht keiner“.</p>
+
+  <h2>Zwei Marken, eine Liste</h2>
+  <p>Aus Kapitel 14 weißt du: Eine Variable vom Typ einer Klasse speichert nur eine Referenz, die Marke, die auf das Objekt zeigt. Das gilt auch für Listen. Gibst du einer Methode oder einem Konstruktor eine Liste, bekommt er die Marke, nicht die Liste selbst.</p>
+  <p>Im Lauf unten speichert eine kleine Klasse <code>Trip</code> die Halte einer Fahrt. Danach ändert <code>main</code> seine eigene Liste. Probier beide Fassungen von Zeile 8 in <code>Trip.java</code> aus und achte auf die Karten unter „Objekte“: Wie viele Listen gibt es am Ende?</p>
+
+  <div id="lauf1"></div>
+
+  <p>Ohne Kopie zeigen <code>main</code> und die Fahrt auf dieselbe Liste. Ändert <code>main</code> sie, ändert sich die Fahrt mit, ohne dass <code>Trip</code> etwas davon merkt. Mit <code>new ArrayList&lt;&gt;(stops)</code> bekommt die Fahrt eine <strong>Kopie</strong>: eine eigene neue Liste mit denselben Werten statt einer zweiten Marke auf dieselbe Liste.</p>
+  <p>In manchen Unterlagen heißt das „tiefe Kopie“. Genau genommen ist es eine flache Kopie: <code>new ArrayList&lt;&gt;(stops)</code> kopiert nur die Liste, nicht die Texte darin. Beide Listen zeigen auf dieselben Texte. Bei Texten reicht das, warum, steht weiter unten.</p>
+
+  <h2>final: genau einmal zuweisen</h2>
+  <p>Das Wort <code>final</code> kennst du aus Kapitel 5 schon vom Überlesen. Jetzt benutzt du es. <code>final</code> heißt: nach der ersten Zuweisung nicht mehr änderbar; ein Attribut bekommt seinen Wert bei der Deklaration oder im Konstruktor.</p>
+  <div class="code" data-code='private «violett:final» String start;' data-legende="violett=Schlüsselwort"></div>
+  <p>Schreibt danach eine Methode <code>start = "Ulm";</code>, unterstreicht VS Code die Zeile rot. Vergisst der Konstruktor, <code>start</code> zu setzen, unterstreicht VS Code den Konstruktor.</p>
+  <p>Was passiert bei einer Liste mit <code>final</code>? Klick dich durch.</p>
+
+  <div id="lauf2"></div>
+
+  <p><code>final</code> hält die Marke fest, nicht das Objekt dahinter. <code>stops</code> zeigt immer auf dieselbe Liste ①. Eine neue Liste darfst du <code>stops</code> nicht zuweisen. Aber in die Liste ① darfst du weiter einfügen. <code>final</code> allein schützt eine Liste also nicht. Dafür brauchst du die Kopie aus Lauf 1.</p>
+
+  <h2>Eine Klasse, die sich nie ändert</h2>
+  <p>Eine <strong>unveränderliche Klasse</strong> ist eine Klasse, deren Objekte sich nach dem Konstruktor nie mehr ändern: alle Attribute <code>private final</code>, keine Setter. Hat sie eine Liste als Attribut, kommt noch etwas dazu. Die Liste muss als Kopie hinein und als Kopie hinaus:</p>
+  <ul>
+    <li><strong>Hinein:</strong> Der Konstruktor speichert eine Kopie, wie in Lauf 1. Sonst kann der Aufrufer die Liste später über seine eigene Marke ändern.</li>
+    <li><strong>Hinaus:</strong> Der Getter gibt eine Kopie zurück. Sonst bekommt der Aufrufer eine Marke auf die Liste im Objekt und kann sie mit <code>add</code> ändern.</li>
+  </ul>
+  <p>So sieht ein Getter aus, der eine Kopie zurückgibt. Er steht in einer Klasse <code>Timetable</code> (Fahrplan) mit einer Liste <code>times</code> von Abfahrtszeiten:</p>
+  <div class="code" data-code='public List<String> getTimes() {
+    return «violett:new» ArrayList<>(times);
+}' data-legende="violett=Schlüsselwort"></div>
+  <p>Texte musst du nicht kopieren. Ein <code>String</code> ist selbst schon unveränderlich: Keine Methode von <code>String</code> ändert den Text, der schon da ist. Deshalb braucht in der Verbindung und im Fahrplan nur die Liste eine Kopie: weder die Texte in den Attributen noch die Texte in der Liste.</p>
+
+  <h2>Konstanten: feste Werte der Klasse</h2>
+  <p>Manche Werte stehen ein für alle Mal fest, zum Beispiel, dass eine Stunde 60 Minuten hat. Dafür gibt es die <strong>Konstante</strong>: ein fester Wert mit <code>static final</code>, der der Klasse gehört; der Name steht in Großbuchstaben.</p>
+  <div class="code" data-code='public «violett:static final» «typ:int» «pink:MINUTES_PER_HOUR» = «tuerkis:60»;' data-legende="violett=Schlüsselwort; typ=Typ; pink=Name der Konstante; tuerkis=fester Wert"></div>
+  <p class="vorlesen">Der Klasse gehört <span class="t-violett">ein fester Wert</span> vom <span class="t-typ">Typ <code>int</code></span> mit dem Namen <span class="t-pink"><code>MINUTES_PER_HOUR</code></span>, und er ist <span class="t-tuerkis">60</span>.</p>
+  <p><code>static</code> heißt wie in Kapitel 6: Der Wert gehört der Klasse, nicht einem Objekt. Von außen schreibst du den Klassennamen davor: <code>Timetable.MINUTES_PER_HOUR</code>. Besteht der Name aus mehreren Wörtern, trennt ein Unterstrich sie. So siehst du überall im Code sofort, dass hier ein fester Wert steht und keine Zahl, die jemand vergessen hat zu erklären. Rechnen kannst du mit einer Konstante wie mit jeder Variable: <code>int minutes = hours * MINUTES_PER_HOUR;</code>.</p>
+
+  <h2>Optional: ein Wert oder keiner</h2>
+  <p>Bisher hieß „kein Wert“ bei Objekten <code>null</code>. Das ist gefährlich: Vergisst du einmal die Prüfung, endet das Programm mit einer <code>NullPointerException</code> (Kapitel 15). Java hat dafür eine bessere Lösung. Ein <strong>Optional</strong> ist eine Hülle, die genau einen Wert enthält oder leer ist; sie ersetzt <code>null</code> für „kein Wert“.</p>
+  <div class="aufbau">
+    <div class="teil" data-farbe="typ"><span class="stueck">Optional&lt;String&gt;</span><span class="heisst"><b>Der Typ</b>Eine Hülle, in der höchstens ein <code>String</code> steckt.</span></div>
+    <div class="teil" data-farbe="pink"><span class="stueck">place</span><span class="heisst"><b>Der Name</b>So heißt die Variable.</span></div>
+    <div class="teil" data-farbe="tuerkis"><span class="stueck">"Wagen 9, Platz 23"</span><span class="heisst"><b>Der Wert in der Hülle</b><code>Optional.of("Wagen 9, Platz 23")</code> legt den Text in eine Hülle. <code>Optional.empty()</code> ist eine leere Hülle.</span></div>
+  </div>
+  <p class="vorlesen">Die Variable <span class="t-pink"><code>place</code></span> ist <span class="t-typ">eine Hülle für einen Text</span>, und in ihr steckt <span class="t-tuerkis">„Wagen 9, Platz 23“</span>.</p>
+  <p>Im Lauf unten fragst du die Hülle auf drei Arten. Probier beide Fälle aus: mit Reservierung und ohne.</p>
+
+  <div id="lauf3"></div>
+
+  <p>Die drei Methoden der Hülle:</p>
+  <div class="tabelle-rahmen"><table class="tabelle">
+    <tr><th>Aufruf</th><th>mit Wert</th><th>leer</th></tr>
+    <tr><td><code>isPresent()</code></td><td><code>true</code></td><td><code>false</code></td></tr>
+    <tr><td><code>orElse(ersatz)</code></td><td>der Wert</td><td>der Ersatz</td></tr>
+    <tr><td><code>get()</code></td><td>der Wert</td><td>Abbruch mit <code>NoSuch&shy;Element&shy;Exception</code></td></tr>
+  </table></div>
+  <p>Ruf <code>get()</code> deshalb nur auf, wenn du weißt, dass ein Wert drin ist. Sonst nimm <code>orElse</code>.</p>
+  <p>Eine Methode kann auch eine Hülle zurückgeben. Dann sieht der Aufrufer schon am Rückgabetyp: Hier kann etwas fehlen. Diese Methode steht im Übungsprojekt fertig in der Klasse <code>Journey</code>. Sie liefert den ersten Halt einer Verbindung:</p>
+  <div class="code" data-code='public «typ:Optional<String>» firstStop() {
+    if (stops.isEmpty()) {
+        return Optional.empty();
+    }
+    return Optional.of(stops.get(0));
+}' data-legende="typ=Rückgabetyp"></div>
+  <p>Fährt der Zug ohne Halt durch, gibt die Methode eine leere Hülle zurück, sonst eine Hülle mit dem ersten Halt. <code>null</code> gibt sie nie zurück. In <code>Optional.of(…)</code> darf auch kein <code>null</code> stehen: Dann bricht Java sofort mit einer <code>NullPointerException</code> ab.</p>
+
+  <div class="merke">
+    <h3>Sechs Regeln zum Merken</h3>
+    <ol>
+      <li>Eine Variable oder ein Attribut mit <code>final</code> bekommt genau einmal einen Wert. Ein <code>final</code>-Attribut bekommt ihn bei der Deklaration oder im Konstruktor, danach nie wieder.</li>
+      <li><code>final</code> hält die Marke fest, nicht das Objekt. In eine <code>ArrayList</code> hinter einer <code>final</code>-Variable darfst du weiter einfügen.</li>
+      <li>Unveränderliche Klasse: alle Attribute <code>private final</code>, keine Setter und keine andere Methode, die etwas ändert, Listen als Kopie hinein und hinaus: <code>new ArrayList&lt;&gt;(liste)</code>. Diese Kopie reicht, wenn in der Liste unveränderliche Werte wie Texte stehen.</li>
+      <li>Eine Konstante ist <code>static final</code>, ihr Name steht in Großbuchstaben mit Unterstrichen. Ist sie <code>public</code>, schreibst du von außen <code>Klasse.NAME</code>.</li>
+      <li><code>Optional.of(wert)</code> ist eine Hülle mit Wert, <code>Optional.empty()</code> eine leere. Du weist einem <code>Optional</code> nie <code>null</code> zu, und in <code>Optional.of</code> steht nie <code>null</code>. Ein <code>Optional</code>-Attribut ohne Wert bekommt <code>Optional.empty()</code> als Startwert.</li>
+      <li>Erst fragen, dann holen: <code>get()</code> nur nach <code>isPresent()</code>, sonst <code>orElse(ersatz)</code>. <code>get()</code> auf einer leeren Hülle endet mit <code>NoSuchElementException</code>. Nur wenn genau dieser Abbruch gewollt ist, rufst du <code>get()</code> ohne Frage auf.</li>
+    </ol>
+  </div>
+
+  <h2>Fünf häufige Fehler verstehen und beheben</h2>
+  <p>Die Beispiele benutzen eine Klasse <code>Train</code> (ein Zug mit Nummer, Gleis und Verspätung) und die Liste aus Lauf 2.</p>
+  <div id="fehler"></div>
+
+  <h2>Kurz geprüft: Marken, final und Hüllen</h2>
+  <p>Sechs kurze Aufgaben zum Mitdenken. Zeichne dir bei den Listen ruhig die Marken und Karten auf.</p>
+  <div id="fragen"></div>
+
+  <h2>Jetzt schreibst du selbst: drei Aufgaben im Projekt</h2>
+  <p>Die Aufgaben liegen im Ordner <code>src/main/java/de/phl/crashkurs/k21</code>: <code>Journey.java</code> (die Verbindung), <code>Booking.java</code> (die Buchung) und <code>Fares.java</code> (der Preis). Lies sie zuerst wie einen Steckbrief (Kapitel 5).</p>
+  <ol class="schritte">
+    <li>Lies, was die Klasse schon kann und was sich nie ändern soll.</li>
+    <li>Überleg bei jeder Liste: Wer hat noch eine Marke darauf?</li>
+    <li>Schreib deinen Code an die Stellen mit <code>TODO</code>. Methodenköpfe bleiben, wie sie sind.</li>
+    <li>Starte den Test. Ist er rot, lies die Meldung. Sie sagt dir auf Deutsch, welcher Fall noch nicht stimmt.</li>
+  </ol>
+  <p>So startest du einen Test: Öffne die Testdatei und klick links neben dem Klassennamen auf den grünen Pfeil. Oder tippe den Befehl aus der Aufgabe ins Terminal (unter Windows <code>.\gradlew.bat</code> statt <code>./gradlew</code>). Am Anfang sind alle Tests rot.</p>
+  <div id="aufgaben"></div>
+
+</main>
+
+<script src="kurs.js"></script>
+<script>
+(function () {
+  var NULL = Kurs.NULL;
+
+  /* ---------- Lauf 1: ohne und mit Kopie ---------- */
+  var MAIN1 = ['import java.util.ArrayList;', 'import java.util.List;', '', 'public class Main {', '    public static void main(String[] args) {',
+    '        «typ:List<String>» «pink:stops» = new ArrayList<>();', '        stops.add("Fulda");', '        Trip trip = new Trip(stops);',
+    '        stops.add("Erfurt");', '        System.out.println(trip.stopCount());', '    }', '}'];
+  function trip1(mit) {
+    return ['import java.util.ArrayList;', 'import java.util.List;', '', 'public class Trip {', '    private «typ:List<String>» «pink:stops»;', '',
+      '    public Trip(List<String> stops) {', mit ? '        this.stops = «violett:new» ArrayList<>(stops);' : '        this.stops = stops;', '    }', '',
+      '    public int stopCount() {', '        return stops.size();', '    }', '}'];
+  }
+
+  /* ---------- Lauf 2: final-Referenz ---------- */
+  var MAIN2 = ['import java.util.ArrayList;', 'import java.util.List;', '', 'public class Main {', '    public static void main(String[] args) {',
+    '        «violett:final» «typ:List<String>» «pink:stops» = new ArrayList<>();', '        stops.add("Fulda");', '        stops.add("Erfurt");',
+    '        System.out.println(stops);', '    }', '}'];
+
+  Kurs.start({
+    nr: 21,
+    legende: { violett: 'Schlüsselwort', typ: 'Typ', pink: 'Name', tuerkis: 'Wert, der hineingeht' },
+
+    laeufe: {
+      lauf1: {
+        nebeneinander: true,
+        eingabe: { art: 'wahl', label: 'Zeile 8 in Trip.java', werte: [{ text: 'ohne Kopie', wert: 'ohne' }, { text: 'mit Kopie', wert: 'mit' }] },
+        dateien: function (v) { return [{ name: 'Main.java', code: MAIN1 }, { name: 'Trip.java', code: trip1(v === 'mit') }]; },
+        schritte: function (v) {
+          var a = Kurs.ablauf().datei('Main.java'), mit = v === 'mit', n = mit ? 1 : 2;
+          a.reihe('1', 'ArrayList<String>', []).setze('stops', { ref: '1' }).schritt(6, 'Eine leere Liste ①. Die Variable <code>stops</code> speichert die Marke darauf.');
+          a.fach('1', 0, '"Fulda"').schritt(7, 'Fulda kommt in die Liste ①.');
+          a.objekt('2', 'Trip', [['stops', NULL]]).schritt(8, '<code>new Trip(stops)</code> baut das Objekt ②. Sein Attribut <code>stops</code> ist noch <code>null</code>.');
+          a.bereich('Trip(…)', 'Trip.java').setze('this', { ref: '2' }).setze('stops', { ref: '1' })
+            .schritt(7, 'Java springt in den Konstruktor. Der Parameter <code>stops</code> bekommt die Marke auf ①, nicht die Liste selbst.');
+          if (mit) {
+            a.reihe('3', 'ArrayList<String>', ['"Fulda"']).attr('2', 'stops', { ref: '3' })
+              .schritt(8, '<code>new ArrayList&lt;&gt;(stops)</code> baut eine neue Liste ③ mit denselben Werten. Das ist eine Kopie. Das Attribut zeigt auf ③.');
+          } else {
+            a.attr('2', 'stops', { ref: '1' })
+              .schritt(8, '<code>this.stops = stops</code> speichert nur die Marke. Das Attribut zeigt auf dieselbe Liste ① wie <code>stops</code> in <code>main</code>.');
+          }
+          a.verlasse().setze('trip', { ref: '2' }).schritt(8, 'Zurück in <code>main</code>: <code>trip</code> zeigt auf ②.');
+          a.fach('1', 1, '"Erfurt"').schritt(9, mit
+            ? '<code>main</code> fügt Erfurt in seine Liste ① ein. Die Kopie ③ der Fahrt bleibt, wie sie war.'
+            : '<code>main</code> fügt Erfurt in die Liste ① ein. Die Fahrt zeigt auf dieselbe Liste. Also hat auch die Fahrt jetzt einen Halt mehr.');
+          a.bereich('stopCount()', 'Trip.java', 10).setze('this', { ref: '2' })
+            .schritt(12, '<code>stopCount()</code> zählt die Liste, auf die das Attribut zeigt: ' + (mit ? 'die Kopie ③' : 'die Liste ①') + '.', { gibt: n });
+          a.verlasse().aus(String(n)).schritt(10, mit ? 'Ausgabe 1. Die Fahrt hat genau den Halt, den sie beim Bauen bekam.' : 'Ausgabe 2. Die Fahrt hat sich geändert, obwohl niemand eine Methode von <code>Trip</code> aufgerufen hat.');
+          return a.schritte;
+        }
+      },
+
+      lauf2: {
+        code: MAIN2,
+        schritte: function () {
+          var a = Kurs.ablauf();
+          a.reihe('1', 'ArrayList<String>', []).setze('stops', { ref: '1' })
+            .schritt(6, '<code>stops</code> bekommt die Marke auf die leere Liste ①. Wegen <code>final</code> zeigt <code>stops</code> für immer auf ①.');
+          a.fach('1', 0, '"Fulda"').schritt(7, '<code>add</code> ändert die Liste ①, nicht die Marke. Das erlaubt <code>final</code>.');
+          a.fach('1', 1, '"Erfurt"').schritt(8, 'Noch ein Halt. <code>stops</code> zeigt weiter auf dieselbe Liste ①.');
+          a.aus('[Fulda, Erfurt]').schritt(9, 'Ausgabe der Liste. Nur <code>stops = new ArrayList&lt;&gt;();</code> wäre verboten: Das wäre eine zweite Zuweisung an <code>stops</code>.');
+          return a.schritte;
+        }
+      },
+
+      lauf3: {
+        eingabe: { art: 'wahl', label: 'Platz', werte: [{ text: 'mit Reservierung', wert: 'mit' }, { text: 'ohne Reservierung', wert: 'ohne' }] },
+        code: function (v) {
+          return ['import java.util.Optional;', '', 'public class Main {', '    public static void main(String[] args) {',
+            '        «typ:Optional<String>» «pink:place» = ' + (v === 'mit' ? 'Optional.of(«tuerkis:"Wagen 9, Platz 23"»)' : 'Optional.empty()') + ';',
+            '        System.out.println(place.isPresent());', '        System.out.println(place.orElse("kein Platz"));', '        System.out.println(place.get());', '    }', '}'];
+        },
+        schritte: function (v) {
+          var a = Kurs.ablauf(), mit = v === 'mit';
+          a.setze('place', { optional: mit ? '"Wagen 9, Platz 23"' : null })
+            .schritt(5, mit ? '<code>Optional.of(…)</code> legt den Platz in eine Hülle. Die Hülle ist der Wert der Variable.' : '<code>Optional.empty()</code> ist eine leere Hülle. Die Variable ist trotzdem nicht <code>null</code>: Sie hat eine Hülle, nur ist nichts drin.');
+          a.aus(String(mit)).schritt(6, '<code>isPresent()</code> fragt, ob ein Wert in der Hülle ist: <code>' + mit + '</code>.');
+          a.aus(mit ? 'Wagen 9, Platz 23' : 'kein Platz').schritt(7, mit ? '<code>orElse</code> liefert den Wert aus der Hülle. Den Ersatz „kein Platz“ braucht es hier nicht.' : '<code>orElse</code> liefert den Ersatz „kein Platz“, weil die Hülle leer ist.');
+          if (mit) a.aus('Wagen 9, Platz 23').schritt(8, '<code>get()</code> holt den Wert heraus.');
+          else a.ausRot('Exception in thread "main" java.util.NoSuchElementException: No value present')
+            .schritt(8, '<code>get()</code> auf einer leeren Hülle: Es gibt keinen Wert. Java bricht mit einer <code>NoSuchElementException</code> ab.', { abbruch: true });
+          return a.schritte;
+        }
+      }
+    },
+
+    fehler: [
+      { titel: 'Einer final-Variable noch einmal etwas zuweisen',
+        code: ['final List<String> stops = new ArrayList<>();', 'stops.add("Fulda");', 'stops = new ArrayList<>();'], rot: [3],
+        meldung: 'The final local variable stops cannot be assigned. It must be blank and not using a compound assignment',
+        text: '<p>Der erste Satz ist der wichtige: Die <code>final</code>-Variable <code>stops</code> darf keinen neuen Wert bekommen. Den zweiten Satz überliest du. Willst du die Liste leeren, nimm <code>stops.clear();</code>: Das ändert die Liste, nicht die Marke. Soll <code>stops</code> wirklich auf eine neue Liste zeigen, lass <code>final</code> weg.</p>' },
+      { titel: 'Ein final-Attribut, das der Konstruktor nicht setzt',
+        code: ['public class Train {', '    private final String number;', '    private final int platform;', '', '    public Train(String number) {', '        this.number = number;', '    }', '}'], rot: [5],
+        meldung: 'The blank final field platform may not have been initialized',
+        text: '<p>„blank“ heißt hier: noch ohne Wert. <code>platform</code> ist <code>final</code> und hat in Zeile 3 keinen Startwert, also muss der Konstruktor es setzen. Später geht es nicht mehr. Gib dem Konstruktor einen zweiten Parameter und schreib <code>this.platform = platform;</code>. Im Terminal heißt die Meldung <span class="meldung">variable platform might not have been initialized</span>.</p>' },
+      { titel: 'Ein Setter für ein final-Attribut',
+        code: ['public void setNumber(String number) {', '    this.number = number;', '}'], rot: [2],
+        meldung: 'The final field Train.number cannot be assigned',
+        text: '<p><code>number</code> ist <code>final</code>. Nach dem Konstruktor darf niemand es ändern, auch keine Methode der eigenen Klasse. Ein Setter passt nicht zu einem <code>final</code>-Attribut. Soll sich die Nummer nie ändern, lösch den Setter. Soll sie sich ändern dürfen, lass <code>final</code> weg.</p>' },
+      { titel: 'Ein Optional-Attribut ohne Startwert',
+        code: ['private Optional<Integer> delay;', '', 'public boolean isLate() {', '    return delay.isPresent();', '}'], rot: [4],
+        quelle: 'Programm', meldung: 'Exception in thread "main" java.lang.NullPointerException: Cannot invoke "java.util.Optional.isPresent()" because "this.delay" is null',
+        text: '<p>VS Code unterstreicht nichts. Erst beim Laufen bricht das Programm ab. <code>delay</code> hat nach <code>new</code> den Standardwert <code>null</code>, nicht etwa eine leere Hülle. Gib dem Attribut gleich bei der Deklaration eine leere Hülle: <code>private Optional&lt;Integer&gt; delay = Optional.empty();</code>. Dann ist es nie <code>null</code>.</p>' },
+      { titel: 'Die Hülle wie den Wert behandeln',
+        code: ['Optional<String> track = Optional.of("7");', 'String t = track;'], rot: [2],
+        meldung: 'Type mismatch: cannot convert from Optional<String> to String',
+        text: '<p><code>track</code> ist eine Hülle, kein Text. Den Text musst du erst herausholen. Weißt du, dass einer drin ist, mit <code>track.get()</code>. Sonst mit einem Ersatz: <code>String t = track.orElse("Gleis folgt");</code>.</p>' }
+    ],
+
+    fragen: [
+      { art: 'wahl', frage: 'Was gibt die letzte Zeile aus?',
+        code: ['List<String> a = new ArrayList<>();', 'a.add("Ulm");', 'List<String> b = a;', 'b.add("Bonn");', 'System.out.println(a.size());'],
+        optionen: [
+          { t: '1', warum: 'Zeile 3 baut keine neue Liste. <code>b</code> bekommt dieselbe Marke wie <code>a</code>. Was du über <code>b</code> einfügst, steht also auch in der Liste von <code>a</code>.' },
+          { t: '2', ok: true, warum: 'Richtig. <code>a</code> und <code>b</code> zeigen auf dieselbe Liste. Sie hat jetzt Ulm und Bonn. Eine eigene Liste bekäme <code>b</code> nur mit <code>new ArrayList&lt;&gt;(a)</code>.' },
+          { t: 'VS Code meldet einen Fehler.', warum: 'Der Code ist in Ordnung. Zwei Variablen dürfen auf dieselbe Liste zeigen. Genau das ist hier passiert.' }
+        ] },
+      { art: 'zeile', frage: 'Timetable soll sich nach dem Konstruktor nie ändern. Über welche Zeile kann jemand von außen die Abfahrtszeiten trotzdem ändern?',
+        code: ['public class Timetable {', '    private final List<String> times;', '', '    public Timetable(List<String> times) {', '        this.times = new ArrayList<>(times);', '    }', '',
+          '    public List<String> getTimes() {', '        return times;', '    }', '}'],
+        ok: 9,
+        richtig: 'Richtig. <code>return times;</code> gibt die Marke auf die Liste im Objekt heraus. Wer sie bekommt, kann mit <code>add</code> die Abfahrtszeiten des Fahrplans ändern. Richtig wäre <code>return new ArrayList&lt;&gt;(times);</code>.',
+        falsch: 'Diese Zeile ist in Ordnung. Such die Stelle, an der eine Marke auf die Liste im Objekt nach außen geht.',
+        warum: { 2: '<code>final</code> verhindert nur, dass <code>times</code> auf eine andere Liste zeigt. Die Liste selbst schützt es nicht. Das Loch ist an einer anderen Stelle.',
+                 5: 'Diese Zeile ist richtig: Der Konstruktor speichert eine Kopie. Was der Aufrufer danach mit seiner Liste macht, ändert den Fahrplan nicht.' } },
+      { art: 'wahl', frage: 'Welche dieser Zeilen meldet VS Code als Fehler?', mono: true,
+        code: ['final List<String> stops = new ArrayList<>();'],
+        optionen: [
+          { t: 'stops.add("Kassel");', warum: '<code>add</code> ändert die Liste, nicht die Marke. Das erlaubt <code>final</code>.' },
+          { t: 'stops.clear();', warum: '<code>clear</code> leert die Liste, aber <code>stops</code> zeigt weiter auf dieselbe Liste. Das erlaubt <code>final</code>.' },
+          { t: 'stops = new ArrayList<>();', ok: true, warum: 'Richtig. Das ist eine zweite Zuweisung an <code>stops</code>, und die verbietet <code>final</code>.' }
+        ] },
+      { art: 'luecke', frage: 'Gibt es noch keine Abfahrtszeit, soll die Methode eine leere Hülle zurückgeben. Was fehlt in der Lücke?',
+        code: ['public Optional<String> lastTrain() {', '    if (times.isEmpty()) {', '        return ___;', '    }', '    return Optional.of(times.get(times.size() - 1));', '}'],
+        ok: ['Optional.empty()'], proben: ['null', 'Optional.empty()', 'Optional.of(null)'],
+        falschBei: { 'null': 'Der Rückgabetyp ist <code>Optional&lt;String&gt;</code>. Wer die Methode aufruft, verlässt sich darauf, eine Hülle zu bekommen. Mit <code>null</code> endet sein <code>isPresent()</code> in einer <code>NullPointerException</code>.',
+                     'Optional.of(null)': 'In <code>Optional.of</code> darf nie <code>null</code> stehen. Java bricht dann sofort mit einer <code>NullPointerException</code> ab.' },
+        richtig: 'Stimmt. <code>Optional.empty()</code> ist die leere Hülle. Der Aufrufer fragt sie mit <code>isPresent()</code> oder <code>orElse</code>.',
+        falsch: 'Das passt noch nicht. Gesucht ist die leere Hülle.' },
+      { art: 'wahl', frage: 'Welche Zeile ist eine Konstante, so wie dieses Kapitel sie beschreibt?', mono: true,
+        optionen: [
+          { t: 'public static final int MAX_STOPS = 8;', ok: true, warum: 'Richtig. <code>static</code>: Sie gehört der Klasse. <code>final</code>: Sie ändert sich nie. Der Name steht in Großbuchstaben.' },
+          { t: 'public static int MAX_STOPS = 8;', warum: 'Ohne <code>final</code> darf jeder den Wert ändern, zum Beispiel mit <code>MAX_STOPS = 9;</code>. Eine Konstante ist <code>static final</code>.' },
+          { t: 'public final int maxStops = 8;', warum: 'Ohne <code>static</code> hat jedes Objekt seine eigene Fassung des Werts. Eine Konstante gehört der Klasse, und ihr Name steht in Großbuchstaben.' }
+        ] },
+      { art: 'wahl', frage: 'Was gibt dieser Code aus?',
+        code: ['Optional<String> track = Optional.empty();', 'System.out.println(track.isPresent());', 'System.out.println(track.orElse("Gleis folgt"));'],
+        optionen: [
+          { t: 'false und dann Gleis folgt', ok: true, warum: 'Richtig. Die Hülle ist leer: <code>isPresent()</code> liefert <code>false</code>, <code>orElse</code> den Ersatz.' },
+          { t: 'false und dann null', warum: '<code>orElse</code> liefert bei einer leeren Hülle den Ersatz, den du ihm gibst. Hier ist das „Gleis folgt“.' },
+          { t: 'Das Programm bricht mit einer NoSuchElementException ab.', warum: 'Abbrechen würde erst <code>get()</code>. <code>isPresent()</code> und <code>orElse</code> sind auch bei einer leeren Hülle sicher.' }
+        ] }
+    ],
+
+    aufgaben: [
+      { titel: 'Aufgabe 1: Eine Verbindung, die sich nicht ändert', datei: 'Journey.java', befehl: './gradlew test --tests "*k21.JourneyTest"',
+        text: '<p>Eine <code>Journey</code> hat einen Start, ein Ziel und eine Liste von Halten. Im Moment kann sie sich noch ändern. Mach sie zu einer unveränderlichen Klasse:</p><ol><li>Alle drei Attribute werden <code>private final</code>.</li><li>Der Konstruktor speichert eine Kopie der Liste, nicht die Liste des Aufrufers.</li><li>Ersetz in <code>getStops()</code> die Zeile <code>return stops;</code>: Der Getter gibt eine Kopie zurück.</li></ol><p>Der Test baut eine Verbindung, ändert danach die Liste, die er dem Konstruktor gegeben hat, und die Liste, die er von <code>getStops()</code> bekommen hat. Die Verbindung muss beide Male gleich bleiben. Außerdem prüft er, dass alle Attribute <code>final</code> sind. <code>stopCount()</code> und <code>firstStop()</code> sind fertig.</p>',
+        tipps: ['Eine Kopie baust du mit <code>new ArrayList&lt;&gt;(stops)</code>. <code>ArrayList</code> ist oben in der Datei schon importiert.', 'Zwei Stellen brauchen eine Kopie: der Konstruktor (die Liste kommt herein) und <code>getStops()</code> (die Liste geht hinaus). Fehlt eine, bleibt ein Test rot.'],
+        loesung: ['private final String start;', 'private final String destination;', 'private final List<String> stops;', '', 'public Journey(String start, String destination, List<String> stops) {',
+          '    this.start = start;', '    this.destination = destination;', '    this.stops = new ArrayList<>(stops);', '}', '', '// … getStart und getDestination bleiben …', '',
+          'public List<String> getStops() {', '    return new ArrayList<>(stops);', '}'] },
+      { titel: 'Aufgabe 2: Reservierung oder nicht', datei: 'Booking.java, Attribut seat und drei Methoden', befehl: './gradlew test --tests "*k21.BookingTest"',
+        text: '<p>Eine Buchung hat einen Sitzplatz oder keinen. Dafür steht <code>seat</code> als <code>Optional&lt;String&gt;</code> da. Am Anfang ist kein Platz reserviert. Gehe so vor:</p><ol><li>Gib <code>seat</code> bei der Deklaration den Startwert <code>Optional.empty()</code>. Solange er fehlt, ist <code>seat</code> <code>null</code>, und schon die fertige Methode <code>hasSeat()</code> bricht mit einer <code>NullPointerException</code> ab. Daran scheitern am Anfang alle Tests.</li><li><code>reserve(String seat)</code>: Ist <code>seat</code> <code>null</code>, wirf eine <code>IllegalArgumentException</code> mit dem Text <code>"Ohne Platz keine Reservierung"</code>. Dann ändert sich nichts. Sonst lege den Platz in eine Hülle und speichere sie im Attribut. Ein schon reservierter Platz wird dabei ersetzt.</li><li><code>getSeat()</code>: Gib den Platz zurück. Ist keiner reserviert, soll eine <code>NoSuchElementException</code> fliegen. Hier ist der Abbruch also gewollt: Wer <code>getSeat()</code> ohne Reservierung aufruft, macht einen Fehler, und das soll er merken.</li><li><code>seatText()</code>: Gib den Platz zurück, ohne Reservierung den Text <code>"freie Platzwahl"</code>.</li></ol><p>Ersetz in <code>getSeat()</code> und <code>seatText()</code> jeweils die Zeile <code>return "";</code>.</p>',
+        tipps: ['In <code>reserve</code> heißen Parameter und Attribut beide <code>seat</code>. Das Attribut erreichst du mit <code>this.seat</code>. Prüf zuerst den Parameter (Kapitel 15 und 19), dann: <code>this.seat = Optional.of(seat);</code>.', 'Für die Exception in <code>getSeat()</code> musst du nichts selbst werfen: <code>get()</code> auf einer leeren Hülle wirft schon eine <code>NoSuchElementException</code>. Für <code>seatText()</code> passt <code>orElse</code>.'],
+        loesung: ['private Optional<String> seat = Optional.empty();', '', '// … Konstruktor, getPassenger und hasSeat bleiben …', '', 'public void reserve(String seat) {', '    if (seat == null) {',
+          '        throw new IllegalArgumentException("Ohne Platz keine Reservierung");', '    }', '    this.seat = Optional.of(seat);', '}', '', 'public String getSeat() {', '    return seat.get();', '}', '',
+          'public String seatText() {', '    return seat.orElse("freie Platzwahl");', '}'] },
+      { titel: 'Aufgabe 3: Der Preis mit Konstanten', datei: 'Fares.java, drei Konstanten und Methode price', befehl: './gradlew test --tests "*k21.FaresTest"',
+        text: '<p>Der Preis einer Fahrt hängt von drei festen Beträgen in Cent ab. Leg sie an der markierten Stelle als Konstanten an, jede <code>public static final int</code>:</p><table><tr><th>Konstante</th><th>Wert</th><th>Bedeutung</th></tr><tr><td><code>BASE_CENTS</code></td><td>1490</td><td>Grundpreis jeder Fahrt</td></tr><tr><td><code>CENTS_PER_STOP</code></td><td>125</td><td>je Halt unterwegs</td></tr><tr><td><code>SEAT_CENTS</code></td><td>450</td><td>Aufpreis, wenn ein Platz reserviert ist</td></tr></table><p>Schreib dann <code>price(Journey j, Booking b)</code>. Rechne in Cent: Grundpreis plus Zahl der Halte mal Betrag je Halt, plus Aufpreis, wenn die Buchung einen Platz hat. Gib das Ergebnis in Euro zurück, also durch 100 geteilt. Die Zahl der Halte liefert <code>j.stopCount()</code>, ob ein Platz reserviert ist, <code>b.hasSeat()</code>.</p><table><tr><th>Fahrt</th><th><code>price</code></th></tr><tr><td>ohne Halt, ohne Platz</td><td>14.9</td></tr><tr><td>1 Halt, ohne Platz</td><td>16.15</td></tr><tr><td>2 Halte, ohne Platz</td><td>17.4</td></tr><tr><td>3 Halte, mit Platz</td><td>23.15</td></tr></table><p>Ersetz in <code>price</code> die Zeile <code>return 0.0;</code>. Der Test braucht <code>hasSeat()</code> und <code>reserve</code> aus Aufgabe 2. Solange die fehlen, sagt er dir das.</p>',
+        tipps: ['Eine Konstante schreibst du ganz oben in der Klasse, zum Beispiel <code>public static final int BASE_CENTS = 1490;</code>. In <code>price</code> benutzt du sie mit ihrem Namen.', 'Teil am Ende durch <code>100.0</code>, eine Kommazahl (in Java mit Punkt). <code>/ 100</code> zwischen zwei ganzen Zahlen schneidet die Cent ab (Kapitel 14): Aus 1615 würde 16 statt 16.15.'],
+        loesung: ['public static final int BASE_CENTS = 1490;', 'public static final int CENTS_PER_STOP = 125;', 'public static final int SEAT_CENTS = 450;', '', 'public static double price(Journey j, Booking b) {',
+          '    int cents = BASE_CENTS + j.stopCount() * CENTS_PER_STOP;', '    if (b.hasSeat()) {', '        cents = cents + SEAT_CENTS;', '    }', '    return cents / 100.0;', '}'] }
+    ]
+  });
+})();
+</script>
+</body>
+</html>

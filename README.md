@@ -19,8 +19,8 @@ Du arbeitest in deiner eigenen Kopie. Hier kannst du nichts kaputt machen, und n
 
 | Ordner | Inhalt |
 |---|---|
-| `src/main/java/de/phl/crashkurs/k01` … `k13` | Die Aufgaben, ein Ordner je Kapitel. Hier schreibst du deinen Code. |
-| `src/test/java/de/phl/crashkurs/k01` … `k13` | Die Tests, ein Ordner je Kapitel. Diese Dateien änderst du nicht. |
+| `src/main/java/de/phl/crashkurs/k01` … `k24` | Die Aufgaben, ein Ordner je Kapitel. Hier schreibst du deinen Code. |
+| `src/test/java/de/phl/crashkurs/k01` … `k24` | Die Tests, ein Ordner je Kapitel. Diese Dateien änderst du nicht. |
 
 Jedes Kapitel hat einen eigenen Ordner: `k01` gehört zu Kapitel 1, `k02` zu Kapitel 2 und so weiter.
 
@@ -39,6 +39,17 @@ Jedes Kapitel hat einen eigenen Ordner: `k01` gehört zu Kapitel 1, `k02` zu Kap
 | 11 | Exceptions |
 | 12 | Wenn es rot wird |
 | 13 | Alles zusammen |
+| 14 | Datentypen genauer |
+| 15 | Text und die Java-API |
+| 16 | Listen gründlich |
+| 17 | Warteschlange und Stapel |
+| 18 | Set und Map |
+| 19 | Klassen entwerfen |
+| 20 | Objekte in Objekten |
+| 21 | Unveränderlich und Optional |
+| 22 | Vererbung |
+| 23 | Abstrakte Klassen und Polymorphie |
+| 24 | Interfaces |
 
 In jeder Aufgabendatei steht ein Hinweis mit `TODO` (ein Kommentar im Code). Genau dort schreibst du deine Lösung hin.
 
@@ -68,6 +79,6 @@ Fahr mit der Maus über die rote Stelle. VS Code zeigt dir dann eine Fehlermeldu
 
 ## Drei Regeln, die dir Ärger ersparen
 
-1. Ändere nur das, was zwischen den geschweiften Klammern einer Methode (eines benannten Programmteils) steht. Die Zeile mit dem Namen der Methode, zum Beispiel `public String warning() {`, bleibt unverändert.
+1. Ändere nur das, was zwischen den geschweiften Klammern einer Methode (eines benannten Programmteils) steht. Die Zeile mit dem Namen der Methode, zum Beispiel `public String warning() {`, bleibt unverändert. Nur wenn die Aufgabe es ausdrücklich verlangt, etwa „lege die Klasse … neu an“ oder „ergänze `extends …`“, schreibst oder änderst du genau diesen Kopf, genau so wie verlangt (ab Kapitel 22).
 2. Ändere keine Testdateien.
 3. Starte den Test nach jeder kleinen Änderung. So siehst du sofort, ob dein letzter Schritt gestimmt hat.

@@ -1,0 +1,319 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kapitel 14: Datentypen genauer – Java-Crashkurs</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:ital,wght@0,400;0,700;1,400&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="kurs.css">
+</head>
+<body>
+<main class="kurs">
+
+  <p class="vorwissen">Das solltest du schon kennen: die Typen <code>int</code>, <code>double</code>, <code>String</code> und <code>boolean</code> und die Ganzzahl beim Teilen aus Kapitel 2, Methoden mit <code>return</code> aus Kapitel 3, Objekte und Attribute aus Kapitel 4, <code>&amp;&amp;</code> und <code>||</code> aus Kapitel 7, die <code>ArrayList</code> und for-each aus Kapitel 10 und Exceptions aus Kapitel 11.</p>
+
+  <p>Eine Fitnessuhr zählt deine Schritte, rechnet die Strecke aus und merkt sich jeden Tag. Dahinter steckt viel Rechnen mit Zahlen. Drei Dinge können dabei schiefgehen, ohne dass VS Code etwas rot unterstreicht: Eine Summe wird plötzlich negativ. Eine Strecke ist 0, obwohl du gelaufen bist. Zwei gleiche Texte gelten als verschieden.</p>
+  <p>Alle drei haben mit dem Typ zu tun. Dieses Kapitel zeigt, was ein Typ genau festlegt und wie du die drei Fallen umgehst.</p>
+
+  <h2>Was ein Typ festlegt</h2>
+  <p>In Kapitel 2 hast du vier Typen kennengelernt. Ein Typ legt zwei Dinge fest: welche Werte in eine Variable passen und was du mit ihnen machen darfst. Zusammen heißt das <strong>Datentyp</strong>: ein Wertebereich zusammen mit den Operationen, die darauf erlaubt sind.</p>
+  <ul>
+    <li>Mit <code>int</code> rechnest du <code>+</code>, <code>-</code>, <code>*</code>, <code>/</code> und <code>%</code>.</li>
+    <li>Mit <code>boolean</code> gibt es nur <code>true</code> und <code>false</code>. Die wichtigsten Operationen sind <code>&amp;&amp;</code>, <code>||</code> und <code>!</code>.</li>
+    <li>Mit <code>String</code> verbindest du Texte mit <code>+</code>. Malnehmen oder Abziehen geht nicht.</li>
+  </ul>
+  <p>Java ist <strong>statisch typisiert</strong>: Java prüft die Typen schon beim Übersetzen, bevor das Programm läuft. Schreibst du <code>"Mo" * 2</code>, unterstreicht VS Code das sofort rot: <span class="meldung">The operator * is undefined for the argument type(s) String, int</span>. Das heißt: Für einen Text und eine Zahl gibt es kein Malnehmen.</p>
+
+  <h3>Die acht primitiven Typen</h3>
+  <p>Für einzelne Zahlen, Zeichen und Wahrheitswerte hat Java acht eingebaute Typen. Ein <strong>primitiver Typ</strong> ist einer der acht eingebauten Typen für einen einzelnen Wert: <code>byte</code>, <code>short</code>, <code>int</code>, <code>long</code>, <code>float</code>, <code>double</code>, <code>char</code>, <code>boolean</code>. <code>String</code> gehört nicht dazu, dazu weiter unten mehr.</p>
+  <p>Jeder Zahlentyp hat einen <strong>Wertebereich</strong>: die kleinste und die größte Zahl, die ein Typ speichern kann.</p>
+  <div class="tabelle-rahmen"><table class="tabelle">
+    <tr><th>Typ</th><th>Was hineinpasst</th><th>Beispiel</th></tr>
+    <tr><td><code>byte</code></td><td>−128 bis 127 (selten gebraucht)</td><td><code>byte b = 100;</code></td></tr>
+    <tr><td><code>short</code></td><td>−32 768 bis 32 767 (selten gebraucht)</td><td><code>short s = 3000;</code></td></tr>
+    <tr><td><code>int</code></td><td>−2 147 483 648 bis 2 147 483 647, rund ±2,1 Milliarden: die übliche ganze Zahl</td><td><code>int steps = 8000;</code></td></tr>
+    <tr><td><code>long</code></td><td>rund ±9,2 Trillionen, für sehr große ganze Zahlen</td><td><code>long all = 3000000000L;</code></td></tr>
+    <tr><td><code>float</code></td><td>Kommazahl, ungenauer als <code>double</code> (selten gebraucht)</td><td><code>float f = 2.5f;</code></td></tr>
+    <tr><td><code>double</code></td><td>Kommazahl, sehr groß und genau: die übliche Kommazahl</td><td><code>double km = 6.4;</code></td></tr>
+    <tr><td><code>char</code></td><td>ein einzelnes Zeichen</td><td><code>char size = 'M';</code></td></tr>
+    <tr><td><code>boolean</code></td><td><code>true</code> oder <code>false</code></td><td><code>boolean reached = true;</code></td></tr>
+  </table></div>
+  <p>Hinter einem großen <code>long</code> im Code steht ein <code>L</code>, hinter einem <code>float</code> ein <code>f</code>. Was das <code>L</code> genau bewirkt, steht gleich unten. Eine kleine ganze Zahl wie 100 darfst du ohne Zusatz in einen <code>byte</code> oder <code>short</code> schreiben, wenn sie in dessen Wertebereich passt.</p>
+  <p>Neu in der Tabelle ist <code>char</code>: ein einzelnes Zeichen in einfachen Anführungszeichen, zum Beispiel <code>'A'</code>. Das Armband der Uhr gibt es in den Größen S, M und L, also <code>char size = 'M';</code>. <code>"M"</code> mit doppelten Anführungszeichen ist dagegen ein <code>String</code>, auch wenn nur ein Zeichen darin steht. Für Java ist jedes Zeichen eine Zahl: <code>'A'</code> ist 65, <code>'B'</code> ist 66.</p>
+  <p>Die größte Zahl, die in einen <code>int</code> passt, kennt Java unter dem Namen <code>Integer.MAX_VALUE</code>: 2147483647 (was <code>Integer</code> ist, steht weiter unten bei den Wrapper-Klassen). Größere ganze Zahlen brauchen <code>long</code>. Steht so eine große Zahl direkt im Code, muss ein <code>L</code> dahinter. Es sagt Java: Diese Zahl ist ein <code>long</code>.</p>
+
+  <div class="aufbau">
+    <div class="teil" data-farbe="typ"><span class="stueck">long</span><span class="heisst"><b>Der Typ</b>Legt den Wertebereich fest. <code>long</code> hat Platz für sehr große ganze Zahlen.</span></div>
+    <div class="teil" data-farbe="pink"><span class="stueck">all</span><span class="heisst"><b>Der Name</b>So heißt die Variable.</span></div>
+    <div class="teil" data-farbe="tuerkis"><span class="stueck">2400000000L</span><span class="heisst"><b>Der Wert</b>2,4 Milliarden. Das <code>L</code> am Ende macht die Zahl zu einem <code>long</code>.</span></div>
+  </div>
+  <p class="vorlesen">Leg eine Variable vom <span class="t-typ">Typ <code>long</code></span> mit dem <span class="t-pink">Namen <code>all</code></span> an und speichere darin den <span class="t-tuerkis">Wert 2,4 Milliarden</span>.</p>
+  <div class="code" data-code='«typ:long» «pink:all» = «tuerkis:2400000000L»;'></div>
+
+  <h3>Wenn eine Zahl nicht mehr hineinpasst: Überlauf</h3>
+  <p>Die Firma hinter der Uhr zählt die Schritte aller Uhren zusammen: am Montag 1,5 Milliarden, am Dienstag 0,9 Milliarden. Jede Zahl für sich passt in einen <code>int</code>. Die Summe nicht. Was dann passiert, heißt <strong>Überlauf</strong>: Das Ergebnis passt nicht mehr in den Wertebereich, Java rechnet ohne Meldung am anderen Ende weiter.</p>
+  <p>Probier es aus. Klick dich zuerst mit <code>int</code> durch, dann wähl im Kasten <code>long</code>. Im Lauf ändert sich der Typ aller drei Variablen.</p>
+
+  <div id="lauf1"></div>
+
+  <p>Mit <code>int</code> ist die Summe negativ. Stell dir den Kilometerzähler eines alten Autos vor: Nach 999999 springt er auf 000000. Ein <code>int</code> springt nach 2147483647 auf die kleinste Zahl, −2147483648, und zählt von dort weiter. VS Code warnt nicht, und das Programm bricht nicht ab. Mit <code>long</code> stimmt die Summe.</p>
+  <p>Wichtig: Java rechnet <code>monday + tuesday</code> im Typ dieser beiden Werte. Erst das fertige Ergebnis kommt in die Variable links. Was passiert, wenn nur <code>total</code> ein <code>long</code> ist, fragt die erste Frage unten.</p>
+
+  <h2>Rechnen und umwandeln</h2>
+  <p>Aus Kapitel 2 kennst du die Falle beim Teilen. Sie hat einen Namen: <strong>Ganzzahldivision</strong>, also <code>/</code> zwischen zwei ganzen Zahlen; Java schneidet die Nachkommastellen ab. <code>7 / 2</code> ist 3. Damit Kommastellen herauskommen, muss mindestens eine Seite eine Kommazahl sein.</p>
+  <p>Was macht Java, wenn auf einer Seite ein <code>int</code> und auf der anderen ein <code>double</code> steht? Es bringt beide in denselben Typ. Das heißt <strong>Typumwandlung</strong>: Ein Wert wird in einen anderen Typ gebracht; von klein nach groß macht Java das selbst. „Klein nach groß“ heißt: in einen Typ mit größerem Wertebereich. Der Wert passt dort immer hinein:</p>
+  <p class="vorlesen"><code>byte</code> → <code>short</code> → <code>int</code> → <code>long</code> → <code>float</code> → <code>double</code>, und <code>char</code> → <code>int</code></p>
+  <p>So wird aus <code>double km = 5;</code> die Kommazahl 5.0. Und in <code>4900 / 1250.0</code> bringt Java die 4900 zuerst in den Typ <code>double</code> und teilt dann mit Kommastellen.</p>
+  <p>Andersherum, von groß nach klein, geht oft etwas verloren, zum Beispiel die Nachkommastellen. Das macht Java nur, wenn du es ausdrücklich verlangst, mit einem <strong>Cast</strong>: einer Typumwandlung von Hand, mit dem Zieltyp in runden Klammern davor, zum Beispiel <code>(int)</code>. <code>(int) 3.92</code> ist 3. Ein Cast von einer Kommazahl nach <code>int</code> schneidet die Nachkommastellen ab. Er rundet nicht.</p>
+
+  <p>Im Lauf rechnet die Uhr aus deinen Schritten die Kilometer aus. Bei 80 Zentimetern Schrittlänge sind 1250 Schritte ein Kilometer. Die Methode <code>kmThreeWays</code> teilt auf drei Arten und gibt die drei Ergebnisse als Text zurück. Probier 4900, 800 und 2500 Schritte aus.</p>
+
+  <div id="lauf2"></div>
+
+  <p><code>whole</code> und <code>back</code> sind immer gleich. Die Ganzzahldivision und der Cast schneiden beide die Nachkommastellen ab. Nur <code>exact</code> behält sie. Bei 800 Schritten siehst du, wie gefährlich die Ganzzahldivision ist: 0,64 Kilometer werden zu 0.</p>
+  <p>Ein Cast hilft auch beim Teilen von zwei Variablen. Stell dir vor, <code>sum</code> und <code>dayCount</code> sind beide <code>int</code>. Dann kannst du kein <code>.0</code> an den Namen hängen. Du setzt stattdessen <code>(double)</code> vor die erste Variable:</p>
+  <div class="code" data-legende="typ=Zieltyp des Casts" data-code='double average = («typ:double») sum / dayCount;'></div>
+  <p>Der Cast gilt nur für den Wert direkt dahinter, also für <code>sum</code>. Java bringt <code>sum</code> in den Typ <code>double</code>, bevor es teilt. Dann ist eine Seite eine Kommazahl, und die Kommastellen bleiben. Schreibst du dagegen <code>(double) (sum / dayCount)</code>, teilt Java zuerst die beiden ganzen Zahlen in der Klammer. Die Kommastellen sind dann schon weg, bevor der Cast kommt.</p>
+
+  <div class="hinweis">
+    <p><strong>Teilen durch 0.</strong> In Kapitel 11 hat <code>10 / 0</code> mit einer <code>ArithmeticException</code> abgebrochen. Das gilt nur für ganze Zahlen. Mit Kommazahlen bricht Java nicht ab: <code>1.0 / 0</code> ergibt <code>Infinity</code> (unendlich), <code>0.0 / 0.0</code> ergibt <code>NaN</code> („not a number“, keine Zahl). Jede Rechnung mit <code>NaN</code> ergibt wieder <code>NaN</code>. Teilst du also eine Summe durch die Zahl der Tage, prüf vorher, ob es überhaupt Tage gibt.</p>
+  </div>
+  <div class="hinweis">
+    <p><strong>Noch eine Kurzform.</strong> Zu <code>+=</code>, <code>-=</code> und <code>++</code> aus Kapitel 2 gibt es auch <code>*=</code>: <code>km *= 2;</code> heißt <code>km = km * 2;</code>.</p>
+  </div>
+  <div class="hinweis">
+    <p><strong>Mehr Operationen für boolean: <code>&amp;</code>, <code>|</code> und <code>^</code>.</strong> Zum Datentyp <code>boolean</code> gehören noch drei Zeichen. Die Wahrheitstafel zeigt für jede Kombination von <code>a</code> und <code>b</code> das Ergebnis:</p>
+    <div class="tabelle-rahmen"><table class="tabelle">
+      <tr><th><code>a</code></th><th><code>b</code></th><th><code>a &amp; b</code> (und)</th><th><code>a | b</code> (oder)</th><th><code>a ^ b</code> (entweder oder)</th></tr>
+      <tr><td><code>true</code></td><td><code>true</code></td><td><code>true</code></td><td><code>true</code></td><td><code>false</code></td></tr>
+      <tr><td><code>true</code></td><td><code>false</code></td><td><code>false</code></td><td><code>true</code></td><td><code>true</code></td></tr>
+      <tr><td><code>false</code></td><td><code>true</code></td><td><code>false</code></td><td><code>true</code></td><td><code>true</code></td></tr>
+      <tr><td><code>false</code></td><td><code>false</code></td><td><code>false</code></td><td><code>false</code></td><td><code>false</code></td></tr>
+    </table></div>
+    <p><code>&amp;</code> und <code>|</code> liefern dieselben Ergebnisse wie <code>&amp;&amp;</code> und <code>||</code>. Aber sie prüfen immer beide Seiten, auch wenn das Ergebnis schon feststeht. Bei <code>n = 0</code> bricht <code>n != 0 &amp; 10 / n &gt; 1</code> deshalb mit einer <code>ArithmeticException</code> ab. Mit <code>&amp;&amp;</code> hört Java nach der falschen linken Seite auf. Nimm in Bedingungen deshalb weiter <code>&amp;&amp;</code> und <code>||</code>. <code>^</code> ist wahr, wenn genau eine Seite wahr ist.</p>
+  </div>
+
+  <h2>Zahlen und Texte als Objekte</h2>
+  <p>In Kapitel 10 hast du Listen wie <code>ArrayList&lt;String&gt;</code> gebaut. Eine Liste von Schrittzahlen als <code>ArrayList&lt;int&gt;</code> geht aber nicht. In eine Liste kommen nur Objekte, und <code>int</code> ist ein primitiver Typ, kein Objekt.</p>
+  <p>Dafür hat jeder primitive Typ eine <strong>Wrapper-Klasse</strong>: eine Klasse, die einen einzelnen primitiven Wert als Objekt verpackt, zum Beispiel <code>Integer</code> für <code>int</code>. „Wrapper“ heißt Hülle. Auch <code>Integer.MAX_VALUE</code> von oben gehört zu dieser Klasse.</p>
+  <div class="tabelle-rahmen"><table class="tabelle">
+    <tr><th>primitiver Typ</th><th>Wrapper-Klasse</th></tr>
+    <tr><td><code>int</code></td><td><code>Integer</code></td></tr>
+    <tr><td><code>long</code></td><td><code>Long</code></td></tr>
+    <tr><td><code>double</code></td><td><code>Double</code></td></tr>
+    <tr><td><code>char</code></td><td><code>Character</code></td></tr>
+    <tr><td><code>boolean</code></td><td><code>Boolean</code></td></tr>
+  </table></div>
+  <p>Das Ein- und Auspacken macht Java selbst. Das heißt <strong>Autoboxing</strong>. Du schreibst ganz normale Zahlen:</p>
+  <div class="code" data-legende="typ=Typ" data-code='«typ:ArrayList<Integer>» days = new ArrayList<>();
+days.add(8000);
+int first = days.get(0);'></div>
+  <p>In Zeile 2 packt Java die 8000 in ein <code>Integer</code>-Objekt. In Zeile 3 packt es die Zahl wieder aus, denn <code>first</code> ist ein <code>int</code>. Auch eine for-each-Schleife mit <code>for (int steps : days)</code> packt jede Zahl selbst aus.</p>
+
+  <h3>Was in einer Variable mit einem Objekt steht: die Referenz</h3>
+  <p>Seit Kapitel 4 zeigt der Speicher Objekte als Karten. Eine Variable mit einem Objekt enthält nicht das Objekt selbst, sondern eine <strong>Referenz</strong>: die Marke, die auf ein Objekt zeigt (im Speicher der Pfeil auf die Karte). Zwei Variablen können Marken auf dieselbe Karte haben oder auf zwei verschiedene Karten mit gleichem Inhalt.</p>
+  <p>Eigentlich ist auch ein Text ein Objekt. Bisher stand er der Übersicht halber direkt in der Variable. Im nächsten Lauf steht jeder Text als eigene Karte im Speicher.</p>
+  <p>Zwei Objekte kannst du auf zwei Arten vergleichen. Die Methode <strong><code>equals</code></strong> vergleicht den Inhalt zweier Objekte; <code>==</code> vergleicht bei Objekten nur, ob beide Marken auf dasselbe Objekt zeigen.</p>
+  <p>Die Uhr vergleicht deinen geplanten Trainingstag mit dem heutigen Tag. Den heutigen Tag setzt sie beim Laufen aus zwei Teilen zusammen. Klick dich durch und schau, wohin die Pfeile zeigen. Wähl danach im Kasten <code>today = planned</code>.</p>
+
+  <div id="lauf3"></div>
+
+  <p>Im ersten Fall stehen zwei Karten mit demselben Text im Speicher. <code>==</code> sieht nur die Marken und sagt <code>false</code>. <code>equals</code> schaut in die Karten und sagt <code>true</code>. Wenn du wissen willst, ob zwei Texte gleich sind, meinst du fast immer den Inhalt:</p>
+  <p class="vorlesen">Steht in <span class="t-pink"><code>planned</code></span> derselbe Text wie in <span class="t-pink"><code>today</code></span>? In Java: <code><span class="t-pink">planned</span>.equals(<span class="t-pink">today</span>)</code></p>
+  <p>Vorsicht beim Ausprobieren: Stehen zwei gleiche Texte wörtlich im Code, etwa <code>"Mittwoch" == "Mittwoch"</code>, legt Java nur eine Karte an, und <code>==</code> liefert <code>true</code>. Darauf darfst du dich nicht verlassen. Texte und Wrapper-Objekte, auch <code>Integer</code>-Objekte aus einer Liste, vergleichst du immer mit <code>equals</code>. Bei primitiven Typen wie <code>int</code> und <code>char</code> bleibt es bei <code>==</code>.</p>
+  <p>Zwei Fälle, in denen es bei Objekten bei <code>==</code> bleibt: Ob eine Variable gar kein Objekt hat, fragst du mit <code>== null</code>. Auf <code>null</code> kannst du kein <code>equals</code> aufrufen, das endet mit einer <code>NullPointerException</code>. Und die Werte eines Enums aus Kapitel 8 gibt es jeden nur einmal, deshalb reicht dort <code>==</code>.</p>
+  <p>Bei deinen eigenen Klassen hilft <code>equals</code> noch nicht: Es prüft nur, ob es dasselbe Objekt ist, wie <code>==</code>. Kapitel 22 zeigt, wie du das änderst.</p>
+
+  <div class="merke">
+    <h3>Sieben Regeln zum Merken</h3>
+    <ol>
+      <li>Ein Datentyp legt den Wertebereich und die erlaubten Operationen fest. Java prüft die Typen schon beim Übersetzen.</li>
+      <li>Ganze Zahlen zwischen rund −2,1 und +2,1 Milliarden: <code>int</code>. Größer: <code>long</code>, eine große Zahl im Code mit <code>L</code> am Ende. Kommazahlen: <code>double</code>.</li>
+      <li>Passt das Ergebnis einer Rechnung mit <code>int</code> oder <code>long</code> nicht in den Wertebereich, rechnet Java ohne Meldung am anderen Ende weiter (Überlauf). Java rechnet im Typ der Werte. Die Variable links ändert daran nichts.</li>
+      <li><code>/</code> zwischen zwei ganzen Zahlen schneidet die Nachkommastellen ab. Für Kommastellen muss eine Seite ein <code>double</code> sein: <code>1250.0</code> oder <code>(double) sum</code>.</li>
+      <li>Von klein nach groß wandelt Java selbst um. Von groß nach klein brauchst du einen Cast wie <code>(int)</code>. Von einer Kommazahl nach <code>int</code> schneidet er die Nachkommastellen ab und rundet nicht.</li>
+      <li><code>char</code> ist ein Zeichen in einfachen Anführungszeichen (<code>'M'</code>), <code>String</code> ein Text in doppelten (<code>"M"</code>). Für primitive Werte kommen in Listen Wrapper-Klassen: <code>ArrayList&lt;Integer&gt;</code>, nicht <code>ArrayList&lt;int&gt;</code>.</li>
+      <li>Texte und Wrapper-Objekte wie <code>Integer</code> vergleichst du mit <code>equals</code>. <code>==</code> fragt bei Objekten nur, ob beide Marken auf dasselbe Objekt zeigen; dabei bleibt es bei <code>== null</code> und bei Enum-Werten.</li>
+    </ol>
+  </div>
+
+  <h2>Vier häufige Fehler verstehen und beheben</h2>
+  <p>Bei diesen Fehlern unterstreicht VS Code den Wert oder den Typ rot. Die Meldung sagt dir oft, welche zwei Typen nicht zusammenpassen.</p>
+  <div id="fehler"></div>
+
+  <h2>Kurz geprüft: Welcher Typ, welcher Wert?</h2>
+  <p>Sechs kurze Aufgaben zum Mitdenken. Frag dich bei jeder Rechnung zuerst: Welchen Typ haben die Werte, mit denen Java gerade rechnet?</p>
+  <div id="fragen"></div>
+
+  <h2>Jetzt schreibst du selbst: drei Aufgaben im Projekt</h2>
+  <p>Die Aufgaben liegen im Ordner <code>src/main/java/de/phl/crashkurs/k14</code>. Geh bei jeder Aufgabe in diesen vier Schritten vor:</p>
+  <ol class="schritte">
+    <li>Lies die Aufgabe und schreib dir zu jedem Wert seinen Typ auf.</li>
+    <li>Such die zwei Fallen: Kann eine Zahl über den Wertebereich wachsen? Teilst du zwei ganze Zahlen?</li>
+    <li>Schreib deinen Code an die Stellen mit <code>TODO</code>. Die Methodenköpfe bleiben unverändert.</li>
+    <li>Starte den Test. Ist er rot, lies die Meldung. Sie sagt dir auf Deutsch, welcher Fall noch nicht stimmt.</li>
+  </ol>
+  <p>So startest du einen Test: Öffne die Testdatei und klick links neben dem Klassennamen auf den grünen Pfeil. Oder tippe den Befehl aus der Aufgabe ins Terminal (unter Windows <code>.\gradlew.bat</code> statt <code>./gradlew</code>). Am Anfang sind alle Tests rot.</p>
+  <div id="aufgaben"></div>
+
+</main>
+
+<script src="kurs.js"></script>
+<script>
+(function () {
+  var urteil = Kurs.urteil;
+
+  /* Lauf 2: Kilometer auf drei Arten (Zahlen wie Java sie ausgibt) */
+  function kmDouble(s) { return String(s / 1250).indexOf('.') < 0 ? (s / 1250) + '.0' : String(s / 1250); }
+
+  Kurs.start({
+    nr: 14,
+    legende: { typ: 'Typ, auch der Zieltyp eines Casts', pink: 'Name', tuerkis: 'Wert' },
+
+    laeufe: {
+      lauf1: {
+        eingabe: { art: 'wahl', label: 'Typ der drei Variablen', werte: ['int', 'long'] },
+        code: function (v) {
+          return ['«typ:' + v + '» «pink:monday» = «tuerkis:1500000000»;', '«typ:' + v + '» «pink:tuesday» = «tuerkis:900000000»;', '«typ:' + v + '» «pink:total» = monday + tuesday;', 'System.out.println(total);'];
+        },
+        schritte: function (v) {
+          var a = Kurs.ablauf(), lang = v === 'long', t = lang ? 2400000000 : -1894967296;
+          a.setze('monday', 1500000000).schritt(1, 'Am Montag sind es 1500000000 Schritte, 1,5 Milliarden. ' + (lang ? 'Ein <code>long</code> hat Platz für viel größere Zahlen.' : 'Das passt in einen <code>int</code>, denn der größte <code>int</code> ist 2147483647.'));
+          a.setze('tuesday', 900000000).schritt(2, 'Am Dienstag sind es 900000000 Schritte. Auch das passt.');
+          if (lang) a.setze('total', t).schritt(3, 'Java rechnet mit zwei <code>long</code>-Werten: 1500000000 + 900000000 = 2400000000. Das passt in den Wertebereich von <code>long</code>.');
+          else a.setze('total', t).schritt(3, 'Genau gerechnet wären es 2400000000. Das passt nicht in einen <code>int</code>, sein Wertebereich endet bei 2147483647. Java meldet nichts und rechnet am anderen Ende weiter: <code>total</code> wird −1894967296.');
+          a.aus(String(t)).schritt(4, lang ? 'Ausgabe: 2400000000. Die Summe stimmt.' : 'Ausgabe: eine negative Zahl. Kein Rot, kein Abbruch, nur ein falsches Ergebnis.');
+          return a.schritte;
+        }
+      },
+
+      lauf2: {
+        nebeneinander: true,
+        eingabe: { art: 'zahl', label: 'Schritte', start: 4900, proben: [4900, 800, 2500], min: 2, max: 20000 },
+        dateien: function (v) {
+          return [
+            { name: 'Main.java', code: ['public class Main {', '    public static void main(String[] args) {', '        System.out.println(Distance.kmThreeWays(«tuerkis:' + v + '»));', '    }', '}'] },
+            { name: 'Distance.java', code: ['public class Distance {', '    public static String kmThreeWays(int steps) {', '        «typ:int» whole = steps / 1250;', '        «typ:double» exact = steps / 1250.0;',
+              '        «typ:int» back = («typ:int») exact;', '        return whole + " " + exact + " " + back;', '    }', '}'] }
+          ];
+        },
+        schritte: function (v) {
+          var a = Kurs.ablauf().datei('Main.java'), w = Math.floor(v / 1250), d = kmDouble(v), text = w + ' ' + d + ' ' + w, glatt = v % 1250 === 0;
+          a.schritt(3, '<code>main</code> ruft <code>kmThreeWays</code> mit ' + v + ' auf. Zeile 3 wartet auf das Ergebnis.');
+          a.bereich('kmThreeWays(…)', 'Distance.java').setze('steps', v).schritt(2, 'Java springt in die Methode. Der Parameter <code>steps</code> bekommt ' + v + '.');
+          a.setze('whole', w).schritt(3, '<code>steps / 1250</code>: zwei ganze Zahlen, also Ganzzahldivision. ' +
+            (glatt ? 'Die Rechnung geht glatt auf: ' + w + '.' : 'Genau wären es ' + d + ', Java schneidet die Nachkommastellen ab: ' + w + '.'));
+          a.setze('exact', d).schritt(4, '<code>1250.0</code> ist ein <code>double</code>. Java bringt ' + v + ' selbst in den Typ <code>double</code> (Typumwandlung) und teilt mit Kommastellen: ' + d + '.');
+          a.setze('back', w).schritt(5, 'Der Cast <code>(int)</code> bringt ' + d + ' von Hand in einen <code>int</code>. ' + (glatt ? 'Hier gibt es keine Nachkommastellen, die wegfallen: ' + w + '.' : 'Die Nachkommastellen fallen weg, Java rundet nicht: ' + w + '.'));
+          a.schritt(6, 'Die drei Zahlen werden mit Leerzeichen zu einem Text verbunden. Die Methode gibt ihn zurück.', { gibt: '"' + text + '"' });
+          a.verlasse().aus(text).schritt(3, 'Zurück in <code>main</code>: Ausgabe „' + text + '“.');
+          return a.schritte;
+        }
+      },
+
+      lauf3: {
+        eingabe: { art: 'wahl', label: 'Zeile 3', werte: [{ text: 'today zusammengesetzt', wert: 'neu' }, { text: 'today = planned', wert: 'kopie' }] },
+        code: function (v) {
+          return ['String «pink:rest» = «tuerkis:"ttwoch"»;', 'String «pink:planned» = «tuerkis:"Mittwoch"»;',
+            v === 'neu' ? 'String «pink:today» = «tuerkis:"Mi"» + rest;' : 'String «pink:today» = planned;',
+            'System.out.println(planned == today);', 'System.out.println(planned.equals(today));'];
+        },
+        schritte: function (v) {
+          var a = Kurs.ablauf(), neu = v === 'neu';
+          a.objekt('1', 'String', [['Text', '"ttwoch"']]).setze('rest', { ref: '1' })
+            .schritt(1, 'Der Text „ttwoch“ ist ein Objekt, Karte ①. In <code>rest</code> steht die Marke, die auf ① zeigt.');
+          a.objekt('2', 'String', [['Text', '"Mittwoch"']]).setze('planned', { ref: '2' })
+            .schritt(2, 'Der geplante Trainingstag „Mittwoch“: Karte ②. <code>planned</code> zeigt auf ②.');
+          if (neu) {
+            a.objekt('3', 'String', [['Text', '"Mittwoch"']]).setze('today', { ref: '3' })
+              .schritt(3, 'Java setzt „Mi“ und „ttwoch“ beim Laufen zusammen. Dabei entsteht eine neue Karte ③ mit dem Text „Mittwoch“. <code>today</code> zeigt auf ③.');
+            a.aus('false').schritt(4, '<code>==</code> fragt: Zeigen beide Marken auf dasselbe Objekt? <code>planned</code> zeigt auf ②, <code>today</code> auf ③. Also ' + urteil('planned == today', false) + ', obwohl derselbe Text darin steht.');
+          } else {
+            a.setze('today', { ref: '2' })
+              .schritt(3, '<code>today = planned</code> kopiert nur die Marke, nicht den Text. Es entsteht keine neue Karte. Beide Variablen zeigen auf ②.');
+            a.aus('true').schritt(4, '<code>==</code> fragt: Zeigen beide Marken auf dasselbe Objekt? Beide zeigen auf ②. Also ' + urteil('planned == today', true) + '.');
+          }
+          a.aus('true').schritt(5, '<code>equals</code> vergleicht den Inhalt: In beiden Karten steht „Mittwoch“. ' + urteil('planned.equals(today)', true) + '.');
+          return a.schritte;
+        }
+      }
+    },
+
+    fehler: [
+      { titel: 'Eine Kommazahl in einem int', code: ['int pulse = 72.5;'], rot: [1], meldung: 'Type mismatch: cannot convert from double to int',
+        text: '<p>Das heißt: Rechts steht ein <code>double</code>, links eine Variable vom Typ <code>int</code>. Von groß nach klein wandelt Java nicht von selbst um, denn die 0,5 ginge verloren. Im Terminal sagt javac es so: <span class="meldung">incompatible types: possible lossy conversion from double to int</span> („possible lossy conversion“ heißt: Es könnte etwas verloren gehen).</p><p>Brauchst du die Kommastelle, nimm <code>double pulse = 72.5;</code>. Willst du sie bewusst abschneiden, schreib den Cast davor: <code>int pulse = (int) 72.5;</code>.</p>' },
+      { titel: 'Eine große Zahl ohne L', code: ['long allSteps = 3000000000;'], rot: [1], meldung: 'The literal 3000000000 of type int is out of range',
+        text: '<p>Links steht zwar <code>long</code>. Aber eine ganze Zahl im Code ist für Java zuerst ein <code>int</code>, und 3000000000 ist zu groß für einen <code>int</code>. „Literal“ heißt: eine Zahl, die direkt im Code steht. „out of range“ heißt: außerhalb des Wertebereichs. Im Terminal: <span class="meldung">integer number too large</span>.</p><p>Häng ein <code>L</code> an die Zahl: <code>long allSteps = 3000000000L;</code>. Nimm ein großes <code>L</code>, das kleine <code>l</code> sieht aus wie eine 1.</p>' },
+      { titel: 'Ein Zeichen in doppelten Anführungszeichen', code: ['char size = "M";'], rot: [1], meldung: 'Type mismatch: cannot convert from String to char',
+        text: '<p>In doppelten Anführungszeichen steht ein <code>String</code>, auch wenn es nur ein einziges Zeichen ist. Ein <code>char</code> steht in einfachen Anführungszeichen: <code>char size = \'M\';</code>.</p>' },
+      { titel: 'Eine Liste mit einem primitiven Typ', code: ['ArrayList<int> pulses = new ArrayList<>();'], rot: [1], meldung: 'Syntax error, insert "Dimensions" to complete ReferenceType',
+        text: '<p>Diese Meldung führt in die Irre. Mit „Dimensions“ meint VS Code eckige Klammern wie bei einem Array, und die brauchst du hier nicht. Gemeint ist: In spitzen Klammern muss eine Klasse stehen, kein primitiver Typ. Im Terminal sagt javac es deutlicher: <span class="meldung">unexpected type, required: reference, found: int</span>.</p><p>Nimm die Wrapper-Klasse: <code>ArrayList&lt;Integer&gt; pulses = new ArrayList&lt;&gt;();</code>. Zahlen hinzufügen und herausholen geht danach wie gewohnt, Java packt sie selbst ein und aus.</p>' }
+    ],
+
+    fragen: [
+      { art: 'wahl', frage: 'Wie Lauf 1, aber nur total ist ein long. Was gibt das Programm aus?',
+        code: ['int monday = 1500000000;', 'int tuesday = 900000000;', 'long total = monday + tuesday;', 'System.out.println(total);'],
+        optionen: [
+          { t: '2400000000', warum: 'Das wäre richtig gerechnet. Aber Java rechnet <code>monday + tuesday</code> im Typ der beiden Werte, also als <code>int</code>. Dabei läuft die Summe über. Erst das falsche Ergebnis wird in einen <code>long</code> umgewandelt.' },
+          { t: '-1894967296', ok: true, warum: 'Richtig. Beide Werte sind <code>int</code>, also rechnet Java als <code>int</code>, und die Summe läuft über. Dass <code>total</code> ein <code>long</code> ist, kommt zu spät. Mach mindestens einen der beiden Werte zu einem <code>long</code>.' },
+          { t: 'VS Code unterstreicht Zeile 3 rot.', warum: 'Von <code>int</code> nach <code>long</code> wandelt Java selbst um, von klein nach groß. Es gibt also keinen Fehler. Genau das macht den Überlauf tückisch: Die Summe ist schon als <code>int</code> übergelaufen.' }
+        ] },
+      { art: 'wahl', frage: 'Welche Zeile gibt 3.5 aus?', mono: true,
+        optionen: [
+          { t: 'System.out.println((double) (7 / 2));', warum: 'Die Klammer kommt zuerst: <code>7 / 2</code> ist eine Ganzzahldivision und ergibt 3. Der Cast macht daraus 3.0. Die 0,5 ist schon weg.' },
+          { t: 'System.out.println((double) 7 / 2);', ok: true, warum: 'Richtig. Der Cast gilt nur für die 7. Java macht daraus 7.0 und teilt dann mit Kommastellen: 3.5.' },
+          { t: 'System.out.println((int) 7.0 / 2);', warum: '<code>(int) 7.0</code> ist 7, ein <code>int</code>. Dann ist <code>7 / 2</code> eine Ganzzahldivision: 3.' }
+        ] },
+      { art: 'luecke', frage: 'exact ist 4.8. In full sollen nur die ganzen Kilometer stehen, also 4. Was fehlt in der Lücke?',
+        code: ['double exact = 4.8;', 'int full = ___ exact;'], ok: ['(int)'], proben: ['(int)', 'int', '(double)'],
+        falschBei: { 'int': 'Ohne Klammern ist <code>int</code> kein Cast. Der Zieltyp steht beim Cast in runden Klammern.',
+                     '(double)': '<code>exact</code> ist schon ein <code>double</code>. Gesucht ist der Weg von <code>double</code> nach <code>int</code>.' },
+        richtig: 'Stimmt. <code>(int) exact</code> schneidet die Nachkommastellen ab: 4. Gerundet wird nicht, sonst wäre es 5.',
+        falsch: 'Das passt noch nicht. Gesucht ist ein Cast: der Zieltyp in runden Klammern.' },
+      { art: 'zuordnen', frage: 'Welcher Wert passt zu welchem Typ? Ordne zu.',
+        paare: [
+          ['long', '3000000000L', 'Das <code>L</code> am Ende macht eine Zahl zum <code>long</code>.'],
+          ['char', '\'M\'', 'Ein einzelnes Zeichen in einfachen Anführungszeichen ist ein <code>char</code>.'],
+          ['String', '"M"', 'In doppelten Anführungszeichen steht ein Text, auch wenn er nur ein Zeichen lang ist.'],
+          ['double', '72.5', 'Eine Zahl mit Punkt ist eine Kommazahl, also <code>double</code>.'],
+          ['boolean', 'false', '<code>true</code> und <code>false</code> sind die beiden Werte von <code>boolean</code>.']
+        ],
+        richtig: 'Alles richtig zugeordnet.', falsch: 'Noch nicht ganz.' },
+      { art: 'wahl', frage: 'Was gibt das Programm in den beiden letzten Zeilen aus?',
+        code: ['String part = "hen";', 'String x = "Gehen";', 'String y = x;', 'String z = "Ge" + part;', 'System.out.println(x == y);', 'System.out.println(x == z);'],
+        optionen: [
+          { t: 'true und true', warum: '<code>y = x</code> kopiert die Marke: <code>x</code> und <code>y</code> zeigen auf dasselbe Objekt. <code>z</code> entsteht aber beim Laufen neu, wie <code>today</code> in Lauf 3. <code>x == z</code> ist deshalb falsch, obwohl derselbe Text darin steht.' },
+          { t: 'true und false', ok: true, warum: 'Richtig. <code>x</code> und <code>y</code> zeigen auf dasselbe Objekt. <code>z</code> ist ein neues Objekt mit gleichem Inhalt. Für den Inhalt brauchst du <code>x.equals(z)</code>, das wäre wahr.' },
+          { t: 'false und false', warum: '<code>y = x</code> legt kein neues Objekt an. Es kopiert die Marke. Beide zeigen auf dieselbe Karte, also ist <code>x == y</code> wahr.' }
+        ] },
+      { art: 'wahl', frage: 'Was gibt dieses Programm aus?',
+        code: ['char c = \'A\';', 'System.out.println(c + 1);'],
+        optionen: [
+          { t: '66', ok: true, warum: 'Richtig. Für Java ist <code>\'A\'</code> die Zahl 65. <code>c + 1</code> ist eine Rechnung mit Zahlen. Java wandelt den <code>char</code> dafür selbst in einen <code>int</code> um, und heraus kommt 66.' },
+          { t: 'B', warum: 'Das Ergebnis von <code>c + 1</code> ist ein <code>int</code>, kein <code>char</code>. Java gibt deshalb die Zahl 66 aus. Den Buchstaben B bekämst du erst mit einem Cast: <code>(char) (c + 1)</code>.' },
+          { t: 'A1', warum: 'So wäre es bei einem Text: <code>"A" + 1</code> ergibt „A1“. <code>\'A\'</code> in einfachen Anführungszeichen ist aber ein <code>char</code>, also eine Zahl. Java rechnet: 65 + 1 = 66.' }
+        ] }
+    ],
+
+    aufgaben: [
+      { titel: 'Aufgabe 1: Schritte über Jahre zählen', datei: 'StepCounter.java, Attribut und Methoden add und total', befehl: './gradlew test --tests "*k14.StepCounterTest"',
+        text: '<p>Die Stadt veranstaltet eine Schritt-Challenge. Ein Zähler sammelt die Schritte aller Fitnessuhren, Tag für Tag, über Jahre. Nach ein paar Monaten sind es mehr als 2,2 Milliarden.</p><ol><li>Leg in <code>StepCounter</code> an der Stelle mit <code>TODO</code> ein <code>private</code> Attribut für die Summe an, zum Beispiel <code>sum</code>. Wähl den Typ so, dass mehr als 2,2 Milliarden hineinpassen.</li><li><code>add(int steps)</code> zählt <code>steps</code> zur Summe dazu.</li><li><code>total()</code> gibt die Summe zurück. Ersetz dafür die Zeile <code>return -1;</code>.</li></ol><p>Ein neuer Zähler hat 0 Schritte. Jeder Zähler hat seine eigene Summe. Die Methodenköpfe bleiben unverändert.</p>',
+        tipps: ['Ein Attribut steht in der Klasse, aber außerhalb der Methoden: <code>private</code>, dann der Typ, dann der Name, dann ein Semikolon. Ein Zahlen-Attribut ohne Startwert beginnt bei 0. Für Zahlen über 2,1 Milliarden ist <code>int</code> zu klein.', 'In <code>add</code> zählst du <code>steps</code> zum Attribut dazu, wie in Kapitel 2 mit <code>+=</code>. <code>steps</code> ist ein <code>int</code>: Java bringt den Wert von selbst in den Typ <code>long</code>. <code>total()</code> gibt nur das Attribut zurück.'],
+        loesung: ['private long sum;', '', 'public void add(int steps) {', '    sum = sum + steps;', '}', '', 'public long total() {', '    return sum;', '}'] },
+      { titel: 'Aufgabe 2: Strecke ausrechnen', datei: 'Distance.java, Methoden kilometers und fullKilometers', befehl: './gradlew test --tests "*k14.DistanceTest"',
+        text: '<p>Die Uhr kennt deine Schrittlänge in Zentimetern. Daraus rechnet sie die Strecke eines Tages oder einer Woche aus, für höchstens 200000 Schritte. Ein Kilometer hat 100000 Zentimeter.</p><ol><li><code>kilometers(int steps, int strideCm)</code> gibt die Strecke in Kilometern zurück, mit Nachkommastellen.</li><li><code>fullKilometers(int steps, int strideCm)</code> gibt nur die ganzen Kilometer zurück. Ruf dafür <code>kilometers</code> auf und schneide die Nachkommastellen ab. Nicht runden.</li></ol><table><tr><th>Schritte</th><th>Schrittlänge</th><th><code>kilometers</code></th><th><code>fullKilometers</code></th></tr><tr><td>13000</td><td>75 cm</td><td>9.75</td><td>9</td></tr><tr><td>1000</td><td>75 cm</td><td>0.75</td><td>0</td></tr><tr><td>8000</td><td>80 cm</td><td>6.4</td><td>6</td></tr></table><p>Die Methodenköpfe bleiben unverändert. Ersetz jeweils die Zeile mit <code>return</code>.</p>',
+        tipps: ['<code>steps * strideCm</code> sind die Zentimeter. Teilst du durch <code>100000</code>, teilst du zwei ganze Zahlen: Aus 0.75 wird 0. Teil durch <code>100000.0</code>.', 'In <code>fullKilometers</code> rufst du <code>kilometers(steps, strideCm)</code> auf und setzt den Cast <code>(int)</code> davor. Er schneidet ab und rundet nicht.'],
+        loesung: ['public static double kilometers(int steps, int strideCm) {', '    return steps * strideCm / 100000.0;', '}', '', 'public static int fullKilometers(int steps, int strideCm) {', '    return (int) kilometers(steps, strideCm);', '}'] },
+      { titel: 'Aufgabe 3: Tageswerte auswerten', datei: 'ActivityLog.java, Methoden average und daysAtLeast', befehl: './gradlew test --tests "*k14.ActivityLogTest"',
+        text: '<p>Die Uhr merkt sich die Schritte jedes Tages in der Liste <code>days</code> vom Typ <code>ArrayList&lt;Integer&gt;</code>. Das Attribut und die Methode <code>addDay</code> sind fertig.</p><ol><li><code>average()</code> gibt den Durchschnitt der Schritte je Tag zurück, mit Nachkommastellen: die Summe aller Tage geteilt durch die Zahl der Tage. Für 7000, 8000 und 8500 Schritte ist das 7833.333… Ist die Liste leer, gibt die Methode <code>0.0</code> zurück, ohne Absturz und ohne <code>NaN</code>.</li><li><code>daysAtLeast(int goal)</code> zählt die Tage mit mindestens <code>goal</code> Schritten. Ein Tag mit genau <code>goal</code> Schritten zählt mit.</li></ol><p>Die Methodenköpfe bleiben unverändert. Ersetz jeweils die Zeile mit <code>return</code>.</p>',
+        tipps: ['Prüf in <code>average</code> zuerst, ob die Liste leer ist: <code>if (days.size() == 0)</code>. Dann gibst du <code>0.0</code> zurück. Sonst gehst du mit <code>for (int steps : days)</code> durch die Liste und bildest die Summe wie in Kapitel 10.', 'Die Summe und <code>days.size()</code> sind ganze Zahlen. Setz vor dem Teilen den Cast <code>(double)</code> vor die Summe. In <code>daysAtLeast</code> zählst du mit einer Variable und <code>if</code>. „Mindestens“ heißt <code>&gt;=</code>.'],
+        loesung: ['public double average() {', '    if (days.size() == 0) {', '        return 0.0;', '    }', '    long sum = 0;', '    for (int steps : days) {', '        sum = sum + steps;', '    }', '    return (double) sum / days.size();', '}', '',
+          'public int daysAtLeast(int goal) {', '    int count = 0;', '    for (int steps : days) {', '        if (steps >= goal) {', '            count = count + 1;', '        }', '    }', '    return count;', '}'] }
+    ]
+  });
+})();
+</script>
+</body>
+</html>

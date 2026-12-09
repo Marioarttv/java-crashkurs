@@ -1,0 +1,364 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kapitel 19: Klassen entwerfen – Java-Crashkurs</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:ital,wght@0,400;0,700;1,400&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="kurs.css">
+</head>
+<body>
+<main class="kurs">
+
+  <p class="vorwissen">Das solltest du schon kennen: Klassen, Attribute, Konstruktor und <code>this</code> aus Kapitel 4, <code>static</code> aus Kapitel 6, Exceptions mit <code>throw</code>, <code>try</code> und <code>catch</code> aus Kapitel 11, <code>Math.abs</code> und das Lesen einer Dokumentation mit Javadoc aus Kapitel 15.</p>
+
+  <p>In einem Wohnhaus fährt ein Aufzug. Das Haus hat einen Keller (Stockwerk −1), das Erdgeschoss (0) und sechs Stockwerke darüber. Zwei Dinge dürfen nie passieren: Der Aufzug fährt in ein Stockwerk, das es nicht gibt, oder er fährt los, während die Tür offen ist.</p>
+  <p>Bisher hast du Klassen vor allem benutzt und ergänzt. In diesem Kapitel geht es darum, eine Klasse so zu <em>entwerfen</em>, dass sie sich selbst schützt. Wer sie benutzt, soll sie gar nicht in einen verbotenen Zustand bringen können. Die Klasse heißt <code>Elevator</code> (Aufzug). Sie hat zwei Zustände: das Stockwerk <code>floor</code> und ob die Tür offen ist, <code>open</code>.</p>
+
+  <h2>Attribute verstecken: Kapselung</h2>
+  <p>Stell dir vor, das Stockwerk wäre <code>public</code>. Dann könnte jede andere Klasse schreiben:</p>
+  <div class="code" data-code='lift.floor = 9;'></div>
+  <p>Schon stünde der Aufzug in einem Stockwerk, das es nicht gibt. Keine Prüfung hätte es verhindert. Deshalb sind die Attribute <code>private</code>, und wer den Aufzug bewegen will, muss eine Methode aufrufen. Die Methode prüft, bevor sie etwas ändert. Das heißt <strong>Kapselung</strong>: Attribute nach außen verstecken und nur über Methoden zugänglich machen.</p>
+  <p>Das regelt die <strong>Sichtbarkeit</strong>: wer eine Klasse, Methode oder ein Attribut benutzen darf: <code>public</code>, <code>private</code> oder ohne Angabe (nur im selben Paket).</p>
+  <div class="tabelle-rahmen"><table class="tabelle">
+    <tr><th>Sichtbarkeit</th><th>Wer darf es benutzen?</th><th>Typisch für</th></tr>
+    <tr><td><code>public</code></td><td>jede Klasse</td><td>Methoden, die andere aufrufen sollen</td></tr>
+    <tr><td>ohne Angabe</td><td>nur Klassen im selben Paket (Ordner)</td><td>selten mit Absicht; oft vergessen</td></tr>
+    <tr><td><code>private</code></td><td>nur die Klasse selbst</td><td>Attribute und Hilfsmethoden</td></tr>
+  </table></div>
+  <p>Es gibt noch eine vierte Sichtbarkeit, <code>protected</code>. Sie gehört zur Vererbung, Kapitel 22 erklärt sie.</p>
+
+  <h2>Fragen und Befehle: Abfrage und Kommando</h2>
+  <p>Die Methoden einer gut entworfenen Klasse sind meist von einer von zwei Arten:</p>
+  <ul>
+    <li>Eine <strong>Abfrage</strong> ist eine Methode, die etwas zurückgibt und nichts verändert. Beispiele: <code>getFloor()</code> liefert das Stockwerk, <code>isOpen()</code> sagt, ob die Tür offen ist.</li>
+    <li>Ein <strong>Kommando</strong> ist eine Methode, die etwas verändert und nichts zurückgibt (<code>void</code>). Beispiele: <code>goTo(3)</code> fährt in Stockwerk 3, <code>openDoors()</code> öffnet die Tür.</li>
+  </ul>
+  <p>Hältst du beides getrennt, weißt du bei jedem Aufruf: Eine Abfrage kannst du so oft aufrufen, wie du willst, es passiert nichts. Nur ein Kommando ändert den Aufzug.</p>
+  <p>Manche Methoden der Java-API tun beides, zum Beispiel <code>poll()</code> aus Kapitel 17 oder <code>add</code> bei einer Menge aus Kapitel 18: Sie ändern etwas und geben ein Ergebnis zurück. In deinen eigenen Klassen trennst du beides, wo es geht.</p>
+
+  <h2>Die Abmachung einer Methode: Kontrakt</h2>
+  <p><code>goTo</code> darf nicht jeden Wert annehmen. Dafür gibt es einen <strong>Kontrakt</strong>. Ein Kontrakt ist die Abmachung zwischen einer Methode und dem, der sie aufruft: Vorbedingung und Nachbedingung.</p>
+  <ul>
+    <li>Die <strong>Vorbedingung</strong> ist, was vor dem Aufruf gelten muss; ist sie verletzt, liegt der Fehler beim Aufrufer. Bei <code>goTo</code>: Das Stockwerk liegt zwischen dem untersten und dem obersten, und die Tür ist zu.</li>
+    <li>Die <strong>Nachbedingung</strong> ist, was nach dem Aufruf gilt, wenn die Vorbedingung erfüllt war; ist sie verletzt, liegt der Fehler in der Methode. Bei <code>goTo</code>: Der Aufzug steht im gewünschten Stockwerk.</li>
+  </ul>
+  <p>Den Kontrakt schreibst du in den Javadoc-Kommentar über der Methode. In Kapitel 15 hast du solche Beschreibungen gelesen, jetzt schreibst du sie selbst. Ein Javadoc-Kommentar beginnt mit <code>/**</code> (zwei Sternchen) und steht direkt über dem Methodenkopf. Zuerst kommt ein kurzer Satz, was die Methode tut, dann, wenn nötig, Vorbedingung und Nachbedingung. Zum Schluss stehen die Tags: <code>@param</code> für jeden Parameter, <code>@return</code> für den Rückgabewert, <code>@throws</code> für jede Exception. So sieht der Kommentar zu <code>goTo</code> aus, und so zeigt VS Code ihn an, wenn du mit der Maus über einen Aufruf von <code>goTo</code> fährst:</p>
+
+  <div class="javadoc" id="jd-goto"></div>
+
+  <p>Für eine Methode mit <code>void</code> gibt es kein <code>@return</code>, sie gibt ja nichts zurück. Für jede Exception, die sie werfen kann, steht ein <code>@throws</code> mit dem Fall, in dem sie kommt.</p>
+
+  <h2>Erst prüfen, dann ändern</h2>
+  <p>Hält sich ein Aufrufer nicht an die Vorbedingung, darf der Aufzug trotzdem nicht in einen verbotenen Zustand kommen. Deshalb prüft <code>goTo</code> zuerst und ändert erst danach. Das heißt <strong>defensive Programmierung</strong>: Jede Methode prüft zuerst ihre Eingaben und den Zustand und ändert erst danach etwas. Ist eine Prüfung nicht bestanden, bricht die Methode mit einer Exception ab, und am Objekt ändert sich nichts.</p>
+
+  <div class="aufbau">
+    <div class="teil" data-farbe="orange"><span class="stueck">floor &lt; lowest ||
+floor &gt; highest</span><span class="heisst"><b>Die Prüfung</b>Ist die Vorbedingung verletzt? Das Stockwerk liegt unter dem untersten oder über dem obersten.</span></div>
+    <div class="teil" data-farbe="violett"><span class="stueck">throw</span><span class="heisst"><b>Abbrechen</b>Die Methode endet sofort mit einer Exception. Was danach steht, läuft nicht.</span></div>
+    <div class="teil" data-farbe="pink"><span class="stueck">this.floor</span><span class="heisst"><b>Erst dann ändern</b>Das Attribut <code>floor</code> bekommt mit <code>this.floor = floor;</code> den neuen Wert, aber nur, wenn die Prüfung bestanden ist.</span></div>
+  </div>
+  <p class="vorlesen"><span class="t-violett">Brich ab</span>, wenn <span class="t-orange">das Stockwerk unter dem untersten oder über dem obersten liegt</span>. Sonst setz das <span class="t-pink">Attribut <code>floor</code></span> auf das neue Stockwerk.</p>
+  <p>Eine Methode, die ein Attribut setzt, heißt Setter. <code>goTo</code> ist ein <em>Setter mit Prüfung</em>: Sie setzt <code>floor</code>, aber nur nach der Prüfung. Bei einem falschen Wert wirft sie eine <code>IllegalArgumentException</code>, wie in Kapitel 11. Bekommt ein Setter ein Objekt, zum Beispiel einen Text, gehört meist auch <code>null</code> zu den falschen Werten.</p>
+  <p>Im Lauf fährt ein Aufzug in einem Haus von −1 bis 6. <code>main</code> fängt die Exception mit <code>catch</code> ab und gibt danach das Stockwerk aus. Probier ein Stockwerk unter, in und über dem Bereich. Achte am Ende auf das Stockwerk.</p>
+
+  <div id="lauf1"></div>
+
+  <p>Bei −2 und 7 ist Zeile 22 von <code>Elevator.java</code> nie gelaufen. Der Aufzug steht weiter im Erdgeschoss.</p>
+
+  <h2>Was immer gilt: die Klasseninvariante</h2>
+  <p>Für jeden Aufzug gilt: <code>floor</code> liegt zwischen <code>lowest</code> und <code>highest</code>, beide zählen mit. Das Stockwerk liegt also im Haus. Das gilt nicht nur ab und zu, sondern immer. Eine <strong>Klasseninvariante</strong> ist, was für jedes Objekt der Klasse immer gilt, nach dem Konstruktor und nach jeder Methode. Als Bedingung in Java braucht sie zwei Vergleiche: <code>lowest &lt;= floor &amp;&amp; floor &lt;= highest</code>.</p>
+  <p>Damit sie gilt, braucht es zwei Dinge. Erstens muss sie nach dem Konstruktor stimmen. Deshalb prüft der Konstruktor von <code>Elevator</code>, ob das Erdgeschoss 0 zwischen <code>lowest</code> und <code>highest</code> liegt; dort startet der Aufzug. Zweitens darf keine Methode sie zerstören. Dafür sorgt die Prüfung in <code>goTo</code>, und dafür sorgt die Kapselung: Niemand von außen kommt an <code>floor</code> heran.</p>
+  <p>Ob die Tür offen ist, gehört nicht zur Invariante. Die Tür darf offen oder zu sein. Sie ist eine Vorbedingung von <code>goTo</code>: Nur bei geschlossener Tür darf der Aufzug fahren.</p>
+
+  <h2>Wenn der Zustand nicht passt: IllegalStateException</h2>
+  <p>Ruft jemand <code>goTo(3)</code> auf, während die Tür offen ist, ist das Argument 3 in Ordnung. Nur der Zustand des Aufzugs passt gerade nicht. Dafür gibt es eine eigene Exception: Die <code>IllegalStateException</code> bedeutet, der Zustand des Objekts erlaubt diesen Aufruf gerade nicht.</p>
+  <div class="tabelle-rahmen"><table class="tabelle">
+    <tr><th>Exception</th><th>Was ist falsch?</th><th>Beispiel</th></tr>
+    <tr><td><code>IllegalArgumentException</code></td><td>der Wert, der hineingeht</td><td><code>goTo(9)</code> in einem Haus bis 6</td></tr>
+    <tr><td><code>IllegalStateException</code></td><td>der Zustand des Objekts</td><td><code>goTo(3)</code> bei offener Tür</td></tr>
+  </table></div>
+  <p>Prüft eine Methode beides, legt ihr Javadoc die Reihenfolge fest. Bei <code>goTo</code> steht oben: zuerst das Argument, danach die Tür. Die Reihenfolge zählt, wenn beides falsch ist: Bei offener Tür und <code>goTo(99)</code> kommt die <code>IllegalArgumentException</code>, denn die erste Prüfung schlägt schon an. Wähl im Lauf, ob die Tür offen oder zu ist.</p>
+
+  <div id="lauf2"></div>
+
+  <p>Das <code>catch</code> in <code>main</code> fängt diesmal eine <code>IllegalStateException</code>. Bei offener Tür steht der Aufzug danach weiter im Erdgeschoss.</p>
+
+  <h2>Arbeit abgeben: die Hilfsmethode</h2>
+  <p>Manche Rechnung braucht eine Klasse an mehreren Stellen, zum Beispiel den Abstand zwischen zwei Stockwerken. Dafür schreibst du eine <strong>Hilfsmethode</strong>: eine <code>private</code> Methode, die einen Teil der Arbeit einer anderen Methode übernimmt. Sie ist <code>private</code>, weil sie nicht zum Kontrakt der Klasse gehört. Wer den Aufzug benutzt, braucht sie nicht zu kennen.</p>
+  <p>Die Hilfsmethode <code>distance</code> ist außerdem <code>static</code> (Kapitel 6). Sie rechnet nur mit ihren beiden Parametern und braucht kein Attribut eines Aufzugs. Im Lauf ruft die Abfrage <code>floorsToGround()</code> sie auf: Wie viele Stockwerke ist der Aufzug vom Erdgeschoss entfernt? Achte unter „Im Speicher“ auf die Bereiche und darauf, dass im Bereich von <code>distance</code> kein <code>this</code> steht.</p>
+
+  <div id="lauf3"></div>
+
+  <p><code>floorsToGround()</code> hat nur gerechnet. Das Stockwerk ist dasselbe wie vorher: eine Abfrage eben.</p>
+
+  <h2>Eine Klasse aufräumen: Aufbau und Javadoc</h2>
+  <p>Eine gut entworfene Klasse hat eine feste Reihenfolge:</p>
+  <ol>
+    <li>der Klassenkopf: <code>public class Elevator {</code></li>
+    <li>die Attribute, alle <code>private</code></li>
+    <li>der Konstruktor</li>
+    <li>die <code>public</code> Methoden</li>
+    <li>die <code>private</code> Hilfsmethoden ganz unten</li>
+  </ol>
+  <p>Eine Methode sollte höchstens etwa 20 Zeilen lang sein. Wird sie länger, gib einen Teil der Arbeit an eine Hilfsmethode ab.</p>
+  <p>Über einer Klasse findest du im Javadoc manchmal noch <code>@author</code> (wer sie geschrieben hat), <code>@version</code>, <code>@since</code> (seit welcher Version es sie gibt) und <code>@deprecated</code> (veraltet, nicht mehr benutzen).</p>
+
+  <div class="merke">
+    <h3>Sieben Regeln zum Merken</h3>
+    <ol>
+      <li>Die Attribute deiner Klassen sind <code>private</code>. Wer sie lesen oder ändern will, ruft eine Methode auf. Das ist Kapselung.</li>
+      <li>Eine Abfrage gibt etwas zurück und ändert nichts. Ein Kommando ändert etwas und gibt nichts zurück (<code>void</code>).</li>
+      <li>Der Kontrakt einer Methode steht im Javadoc: Vorbedingung, Nachbedingung, <code>@param</code> für jeden Parameter, <code>@return</code> (nicht bei <code>void</code>) und <code>@throws</code> für jede Exception, die sie werfen kann.</li>
+      <li>Erst prüfen, dann ändern. Ist eine Prüfung nicht bestanden, wirf eine Exception, bevor sich etwas ändert.</li>
+      <li>In deinen eigenen Methoden gilt: falscher Wert <code>IllegalArgumentException</code>, falscher Zustand <code>IllegalStateException</code>. Die Reihenfolge der Prüfungen steht im Javadoc.</li>
+      <li>Die Klasseninvariante gilt nach dem Konstruktor und nach jeder Methode. Konstruktor, Prüfungen und Kapselung schützen sie.</li>
+      <li>Teilarbeit gehört in eine <code>private</code> Hilfsmethode. Braucht sie kein Attribut, darf sie <code>static</code> sein.</li>
+    </ol>
+  </div>
+
+  <h2>Fünf häufige Fehler verstehen und beheben</h2>
+  <p>Nur der erste Fehler wird in VS Code rot. Die anderen sind tückischer: Das Objekt landet in einem Zustand, den es nie haben dürfte, die Beschreibung fehlt, oder das Programm bricht doch ab.</p>
+  <div id="fehler"></div>
+
+  <h2>Kurz geprüft: Wer ist schuld, und was darf nie passieren?</h2>
+  <p>Sechs kurze Aufgaben zum Mitdenken.</p>
+  <div id="fragen"></div>
+
+  <h2>Jetzt schreibst du selbst: drei Aufgaben im Projekt</h2>
+  <p>Die Aufgaben liegen im Ordner <code>src/main/java/de/phl/crashkurs/k19</code> in der Datei <code>Elevator.java</code>. Attribute, Konstruktor und <code>getFloor()</code> sind fertig, ebenso der Javadoc-Kommentar über <code>goTo</code>. Lies ihn zuerst: Er ist der Kontrakt, den du in Aufgabe 1 und 2 erfüllst. Geh bei jeder Aufgabe in diesen vier Schritten vor:</p>
+  <ol class="schritte">
+    <li>Lies den Javadoc-Kommentar und die Aufgabe: Was ist die Vorbedingung, was die Nachbedingung?</li>
+    <li>Schreib zuerst die Prüfungen, in der Reihenfolge aus dem Javadoc. Erst danach kommt die Zeile, die etwas ändert.</li>
+    <li>Schreib deinen Code an die Stellen mit <code>TODO</code>. Die Methodenköpfe bleiben, wie sie sind.</li>
+    <li>Starte den Test. Ist er rot, lies die Meldung. Sie sagt dir auf Deutsch, welcher Fall noch nicht stimmt.</li>
+  </ol>
+  <p>Am Anfang zeigt VS Code drei gelbe Warnungen wie <span class="meldung warnung">The value of the field Elevator.lowest is not used</span>. Das sind nur Warnungen: Die Attribute <code>lowest</code>, <code>highest</code> und <code>open</code> liest noch keine Methode. Sie verschwinden mit Aufgabe 1 und 2.</p>
+  <p>So startest du einen Test: Öffne die Testdatei und klick links neben dem Klassennamen auf den grünen Pfeil. Oder tippe den Befehl aus der Aufgabe ins Terminal (unter Windows <code>.\gradlew.bat</code> statt <code>./gradlew</code>). Am Anfang sind alle Tests dieses Kapitels rot.</p>
+  <div id="aufgaben"></div>
+
+</main>
+
+<script src="kurs.js"></script>
+<script>
+(function () {
+  var urteil = Kurs.urteil;
+
+  /* ---------- Dateien der Läufe ---------- */
+  var KONSTRUKTOR = ['    public Elevator(int lowest, int highest) {', '        if (lowest > 0 || highest < 0) {',
+    '            throw new IllegalArgumentException("Das Erdgeschoss 0 muss dazwischen liegen");', '        }', '        this.lowest = lowest;', '        this.highest = highest;', '    }'];
+  var GETFLOOR = ['    public int getFloor() {', '        return floor;', '    }'];
+  var GOTO_KOPF = ['    public void goTo(int floor) {', '        if (floor < lowest || floor > highest) {', '            «violett:throw» new IllegalArgumentException("Stockwerk " + floor + " gibt es nicht");', '        }'];
+  var E1 = ['public class Elevator {', '    private int lowest;', '    private int highest;', '    private int floor;', ''].concat(KONSTRUKTOR, [''], GETFLOOR, [''], GOTO_KOPF,
+    ['        this.floor = floor;', '    }', '}']);
+  var E2 = ['public class Elevator {', '    private int lowest;', '    private int highest;', '    private int floor;', '    private boolean open;', ''].concat(KONSTRUKTOR, [''], GETFLOOR, [''],
+    ['    public void openDoors() {', '        open = true;', '    }', '', '    public void closeDoors() {', '        open = false;', '    }', ''], GOTO_KOPF,
+    ['        if (open) {', '            «violett:throw» new IllegalStateException("Erst die Tür schließen");', '        }', '        this.floor = floor;', '    }', '}']);
+  var E3 = E1.slice(0, E1.length - 1).concat(['', '    public int floorsToGround() {', '        return distance(floor, 0);', '    }', '',
+    '    private static int distance(int from, int to) {', '        return Math.abs(to - from);', '    }', '}']);
+
+  function aufzug(a) {
+    return a.objekt('1', 'Elevator', [['lowest', -1], ['highest', 6], ['floor', 0]]).setze('lift', { ref: '1' })
+      .schritt(3, 'Ein Aufzug für ein Haus von −1 bis 6 entsteht. Der Sprung in den Konstruktor ist hier weggelassen. Er hat geprüft, dass das Erdgeschoss 0 dazwischen liegt. <code>floor</code> hat den Standardwert 0.');
+  }
+
+  Kurs.start({
+    nr: 19,
+    legende: { violett: 'Schlüsselwort', orange: 'Bedingung', blau: 'Block', pink: 'Name', typ: 'Typ', tuerkis: 'Wert, der hineingeht' },
+
+    laeufe: {
+      lauf1: {
+        untereinander: true,
+        eingabe: { art: 'zahl', label: 'Zielstockwerk', start: 3, proben: [-2, 3, 7], min: -5, max: 10 },
+        dateien: function (v) {
+          return [
+            { name: 'Main.java', code: ['public class Main {', '    public static void main(String[] args) {', '        Elevator lift = new Elevator(-1, 6);', '        try {',
+              '            lift.goTo(«tuerkis:' + v + '»);', '        } catch (IllegalArgumentException e) {', '            System.out.println(e.getMessage());', '        }',
+              '        System.out.println(lift.getFloor());', '    }', '}'] },
+            { name: 'Elevator.java', code: E1 }
+          ];
+        },
+        schritte: function (v) {
+          var a = Kurs.ablauf().datei('Main.java'), falsch = v < -1 || v > 6;
+          aufzug(a);
+          a.schritt(5, 'Im <code>try</code>-Block ruft <code>main</code> das Kommando <code>goTo(' + v + ')</code> auf.');
+          a.bereich('goTo(…)', 'Elevator.java').setze('this', { ref: '1' }).setze('floor', v)
+            .schritt(18, '<code>goTo</code> läuft. Der Parameter <code>floor</code> ist ' + v + '. Das Attribut <code>this.floor</code> ist noch 0.');
+          a.schritt(19, 'Zuerst die Prüfung der Vorbedingung: ' + urteil(v + ' < -1 || ' + v + ' > 6', falsch) + '.', { teil: 'orange' });
+          if (falsch) {
+            a.schritt(20, 'Die Vorbedingung ist verletzt. <code>throw</code> wirft eine <code>IllegalArgumentException</code>. <code>goTo</code> endet hier, Zeile 22 läuft nie.', { abbruch: true });
+            a.verlasse().aus('Stockwerk ' + v + ' gibt es nicht')
+              .schritt(7, 'Die Exception kommt in <code>main</code> an. Der <code>catch</code>-Block fängt sie und gibt ihren Text aus.');
+            a.aus('0').schritt(9, 'Das Stockwerk ist immer noch 0. Weil <code>goTo</code> zuerst geprüft hat, hat sich am Aufzug nichts geändert.');
+          } else {
+            a.attr('1', 'floor', v).schritt(22, 'Die Prüfung ist bestanden. Erst jetzt ändert <code>goTo</code> das Attribut: <code>this.floor</code> wird ' + v + '.', { skip: [20] });
+            a.verlasse().schritt(5, 'Zurück in <code>main</code>. Es gab keine Exception, der <code>catch</code>-Block wird übersprungen.');
+            a.aus(String(v)).schritt(9, 'Ausgabe des Stockwerks: ' + v + '. Die Nachbedingung gilt: Der Aufzug steht im gewünschten Stockwerk.', { skip: [7] });
+          }
+          return a.schritte;
+        }
+      },
+
+      lauf2: {
+        untereinander: true,
+        eingabe: { art: 'wahl', label: 'Tür', werte: [{ text: 'offen (openDoors)', wert: 'open' }, { text: 'zu (closeDoors)', wert: 'close' }] },
+        dateien: function (v) {
+          return [
+            { name: 'Main.java', code: ['public class Main {', '    public static void main(String[] args) {', '        Elevator lift = new Elevator(-1, 6);',
+              '        lift.' + (v === 'open' ? 'openDoors' : 'closeDoors') + '();', '        try {', '            lift.goTo(«tuerkis:3»);', '        } catch (IllegalStateException e) {',
+              '            System.out.println(e.getMessage());', '        }', '        System.out.println(lift.getFloor());', '    }', '}'] },
+            { name: 'Elevator.java', code: E2 }
+          ];
+        },
+        schritte: function (v) {
+          var a = Kurs.ablauf().datei('Main.java'), offen = v === 'open';
+          a.objekt('1', 'Elevator', [['lowest', -1], ['highest', 6], ['floor', 0], ['open', false]]).setze('lift', { ref: '1' })
+            .schritt(3, 'Ein Aufzug für ein Haus von −1 bis 6 entsteht, im Erdgeschoss und mit geschlossener Tür (<code>open</code> hat den Standardwert <code>false</code>).');
+          a.schritt(4, offen ? 'Das Kommando <code>lift.openDoors()</code>.' : 'Das Kommando <code>lift.closeDoors()</code>.');
+          if (offen) {
+            a.bereich('openDoors()', 'Elevator.java').setze('this', { ref: '1' }).attr('1', 'open', true)
+              .schritt(20, 'Das Kommando <code>openDoors()</code> setzt <code>open</code> auf <code>true</code>. Die Tür ist offen.');
+          } else {
+            a.bereich('closeDoors()', 'Elevator.java').setze('this', { ref: '1' })
+              .schritt(24, 'Das Kommando <code>closeDoors()</code> setzt <code>open</code> auf <code>false</code>. Die Tür war schon zu und bleibt zu.');
+          }
+          a.verlasse().schritt(6, 'Zurück in <code>main</code>. Im <code>try</code>-Block jetzt <code>goTo(3)</code>.');
+          a.bereich('goTo(…)', 'Elevator.java').setze('this', { ref: '1' }).setze('floor', 3)
+            .schritt(27, '<code>goTo</code> läuft mit <code>floor</code> gleich 3.');
+          a.schritt(28, 'Erste Prüfung, das Argument: ' + urteil('3 < -1 || 3 > 6', false) + '. Stockwerk 3 gibt es.', { teil: 'orange' });
+          a.schritt(31, 'Zweite Prüfung, der Zustand: ' + urteil('open', offen) + '.', { teil: 'orange', skip: [29] });
+          if (offen) {
+            a.schritt(32, 'Die Tür ist offen. Das Argument ist in Ordnung, aber der Zustand erlaubt den Aufruf nicht. <code>throw</code> wirft eine <code>IllegalStateException</code>.', { abbruch: true });
+            a.verlasse().aus('Erst die Tür schließen').schritt(8, 'Der <code>catch</code>-Block in <code>main</code> fängt die Exception und gibt ihren Text aus.');
+            a.aus('0').schritt(10, 'Der Aufzug steht weiter im Erdgeschoss. Zeile 34 von <code>Elevator.java</code> ist nie gelaufen.');
+          } else {
+            a.attr('1', 'floor', 3).schritt(34, 'Beide Prüfungen sind bestanden. Erst jetzt wird <code>floor</code> 3.', { skip: [29, 32] });
+            a.verlasse().schritt(6, 'Zurück in <code>main</code>, ohne Exception.');
+            a.aus('3').schritt(10, 'Ausgabe: 3. Der Aufzug ist gefahren.', { skip: [8] });
+          }
+          return a.schritte;
+        }
+      },
+
+      lauf3: {
+        untereinander: true,
+        eingabe: { art: 'zahl', label: 'Stockwerk', start: 4, proben: [4, -1], min: -1, max: 6 },
+        dateien: function (v) {
+          return [
+            { name: 'Main.java', code: ['public class Main {', '    public static void main(String[] args) {', '        Elevator lift = new Elevator(-1, 6);', '        lift.goTo(' + v + ');',
+              '        System.out.println(lift.floorsToGround());', '        System.out.println(lift.getFloor());', '    }', '}'] },
+            { name: 'Elevator.java', code: E3 }
+          ];
+        },
+        schritte: function (v) {
+          var a = Kurs.ablauf().datei('Main.java'), d = Math.abs(0 - v);
+          aufzug(a);
+          a.attr('1', 'floor', v).schritt(4, '<code>goTo(' + v + ')</code> fährt den Aufzug in Stockwerk ' + v + ', wie in Lauf 1. Der Sprung in <code>goTo</code> ist hier weggelassen.');
+          a.schritt(5, 'Die Abfrage <code>floorsToGround()</code>: Wie viele Stockwerke ist der Aufzug vom Erdgeschoss entfernt?');
+          a.bereich('floorsToGround()', 'Elevator.java').setze('this', { ref: '1' })
+            .schritt(26, '<code>floorsToGround</code> läuft für den Aufzug ①. Sie rechnet nicht selbst, sondern gibt die Arbeit an die Hilfsmethode ab: <code>distance(floor, 0)</code>, also <code>distance(' + v + ', 0)</code>.');
+          a.bereich('distance(…)', 'Elevator.java').setze('from', v).setze('to', 0)
+            .schritt(30, '<code>distance</code> hat einen eigenen Bereich mit <code>from</code> gleich ' + v + ' und <code>to</code> gleich 0. Ein <code>this</code> gibt es hier nicht: Die Methode ist <code>static</code> und braucht kein Attribut. <code>Math.abs</code> aus Kapitel 15 nimmt das Vorzeichen weg: <code>Math.abs(0 - ' + (v < 0 ? '(' + v + ')' : v) + ')</code> ist ' + d + '.', { gibt: d });
+          a.verlasse().schritt(26, 'Zurück in <code>floorsToGround</code>. Sie gibt das Ergebnis ' + d + ' weiter.', { gibt: d });
+          a.verlasse().aus(String(d)).schritt(5, 'Ausgabe: ' + d + '.');
+          a.aus(String(v)).schritt(6, 'Das Stockwerk ist immer noch ' + v + '. Die Abfrage hat nur gerechnet und nichts geändert.');
+          return a.schritte;
+        }
+      }
+    },
+
+    javadoc: {
+      'jd-goto': {
+        kopf: 'public void «pink:goTo»(«tuerkis:int floor»)',
+        text: 'Fährt den Aufzug zum Stockwerk floor.\nVorbedingung: floor liegt zwischen dem untersten und dem obersten Stockwerk, und die Tür ist zu. Die Methode prüft zuerst das Stockwerk, dann die Tür.\nNachbedingung: Der Aufzug steht im Stockwerk floor.',
+        param: [['floor', 'das Zielstockwerk']],
+        wirft: [['IllegalArgumentException', 'wenn floor nicht zwischen dem untersten und dem obersten Stockwerk liegt'], ['IllegalStateException', 'wenn die Tür offen ist']],
+        kommentar: true
+      }
+    },
+
+    fehler: [
+      { titel: 'Von außen an ein private Attribut',
+        code: ['Elevator lift = new Elevator(-1, 6);', 'lift.floor = 3;'], rot: [2],
+        meldung: 'The field Elevator.floor is not visible',
+        text: '<p>„Not visible“ heißt: Von hier aus ist das Attribut nicht sichtbar. <code>floor</code> ist <code>private</code>, nur Code in <code>Elevator.java</code> darf es benutzen. Das ist kein Fehler der Klasse, sondern genau ihr Schutz. Ruf stattdessen eine Methode auf: <code>lift.goTo(3);</code>. Lesen darfst du das Stockwerk mit <code>lift.getFloor()</code>.</p>' },
+      { titel: 'Erst ändern, dann prüfen',
+        code: ['public void setTarget(int degrees) {', '    target = degrees;', '    if (degrees < 5 || degrees > 30) {', '        throw new IllegalArgumentException("Erlaubt sind 5 bis 30 Grad");', '    }', '}'], rot: [2],
+        meldung: '40', quelle: 'Ausgabe',
+        text: '<p>Ein Thermostat soll nur 5 bis 30 Grad annehmen. Ein Programm ruft <code>setTarget(40)</code> auf, fängt die Exception mit <code>catch</code> ab und gibt danach <code>getTarget()</code> aus: 40. Die Exception kam zwar, aber zu spät. Zeile 2 hatte den falschen Wert schon gespeichert, und das Objekt ist kaputt. Schieb die Zeile <code>target = degrees;</code> ans Ende, hinter die Prüfung.</p>' },
+      { titel: 'throw vergessen',
+        code: ['public void setTarget(int degrees) {', '    if (degrees < 5 || degrees > 30) {', '        new IllegalArgumentException("Erlaubt sind 5 bis 30 Grad");', '    }', '    target = degrees;', '}'], rot: [3],
+        meldung: '-10', quelle: 'Ausgabe',
+        text: '<p>Hier unterstreicht VS Code nichts. Nach <code>setTarget(-10)</code> gibt <code>getTarget()</code> −10 aus, und es kam keine Exception. Zeile 3 baut zwar ein Exception-Objekt, wirft es aber nicht. Ohne das Wort <code>throw</code> passiert nichts, und Zeile 5 läuft weiter. Schreib <code>throw new IllegalArgumentException(…);</code>.</p>' },
+      { titel: 'Ein Sternchen zu wenig',
+        code: ['/*', ' * Öffnet die Tür.', ' */', 'public void openDoors() {'],
+        text: '<p>Hier meldet VS Code gar nichts. Aber fährst du mit der Maus über einen Aufruf von <code>openDoors</code>, erscheint keine Beschreibung. <code>/*</code> mit einem Sternchen beginnt einen gewöhnlichen Kommentar. Nur <code>/**</code> mit zwei Sternchen beginnt einen Javadoc-Kommentar, aus dem die Dokumentation entsteht. Ergänz das zweite Sternchen in der ersten Zeile.</p>' },
+      { titel: 'Die falsche Exception gefangen',
+        code: ['lift.openDoors();', 'try {', '    lift.goTo(3);', '} catch (IllegalArgumentException e) {', '    System.out.println(e.getMessage());', '}'], rot: [4],
+        meldung: 'Exception in thread "main" java.lang.IllegalStateException: Erst die Tür schließen', quelle: 'Programm',
+        text: '<p>Die Tür ist offen, also wirft <code>goTo</code> eine <code>IllegalStateException</code>. Der <code>catch</code>-Block fängt aber nur eine <code>IllegalArgumentException</code>. Das ist eine andere Art, deshalb fliegt die Exception an ihm vorbei, und das Programm bricht ab. Fang die Art ab, die wirklich kommen kann: <code>catch (IllegalStateException e)</code>. Welche das sind, steht im Javadoc bei <code>@throws</code>.</p>' }
+    ],
+
+    fragen: [
+      { art: 'zuordnen', frage: 'Welcher Begriff bedeutet was? Ordne zu.',
+        paare: [
+          ['Vorbedingung', 'muss vor dem Aufruf gelten; verletzt: Fehler beim Aufrufer'],
+          ['Nachbedingung', 'gilt nach dem Aufruf; verletzt: Fehler in der Methode'],
+          ['Klasseninvariante', 'gilt für jedes Objekt immer, nach dem Konstruktor und nach jeder Methode'],
+          ['Abfrage', 'gibt etwas zurück und ändert nichts'],
+          ['Kommando', 'ändert etwas und gibt nichts zurück']
+        ],
+        richtig: 'Alles richtig zugeordnet.', falsch: 'Noch nicht ganz. Vor- und Nachbedingung unterscheiden sich darin, wann sie gelten und wer schuld ist.' },
+      { art: 'wahl', frage: 'Das Haus hat die Stockwerke −1 bis 6. Ein Programm ruft lift.goTo(12) auf, und goTo wirft eine IllegalArgumentException. Wo liegt der Fehler?',
+        optionen: [
+          { t: 'beim Programm, das goTo(12) aufruft', ok: true, warum: 'Richtig. Die Vorbedingung von <code>goTo</code> sagt: nur Stockwerke von −1 bis 6. Der Aufrufer hat sie verletzt. <code>goTo</code> hat seinen Teil erfüllt und sich gewehrt.' },
+          { t: 'in der Methode goTo', warum: '<code>goTo</code> hat genau das getan, was ihr Kontrakt verspricht: Bei einem Stockwerk außerhalb des Hauses wirft sie eine Exception. Verletzt ist die Vorbedingung, und die muss der Aufrufer einhalten.' },
+          { t: 'nirgends, eine Exception ist kein Fehler', warum: 'Die Exception ist richtig, sie meldet den Fehler. Der Fehler selbst ist der Aufruf mit 12: Der Aufrufer hat die Vorbedingung verletzt.' }
+        ] },
+      { art: 'wahl', frage: 'Ein Fahrkartenautomat hat kein Papier mehr. Jemand drückt auf „Fahrkarte drucken“. Welche Exception passt?',
+        optionen: [
+          { t: 'IllegalStateException', ok: true, warum: 'Richtig. Am Knopfdruck ist nichts falsch. Der Zustand des Automaten erlaubt den Aufruf gerade nicht.' },
+          { t: 'IllegalArgumentException', warum: 'Eine <code>IllegalArgumentException</code> passt, wenn ein Wert, der hineingeht, falsch ist, etwa −3 Fahrkarten. Hier ist kein Wert falsch, sondern der Zustand des Automaten.' },
+          { t: 'gar keine, der Automat druckt nichts', warum: 'Dann wüsste niemand, warum keine Fahrkarte kommt. Eine Methode, die ihren Kontrakt nicht erfüllen kann, meldet das mit einer Exception.' }
+        ] },
+      { art: 'wahl', frage: 'Die Klasse Elevator ist richtig geschrieben. Das Haus hat die Stockwerke −1 bis 6. Welchen Zustand kann ein Aufzug nie haben?',
+        optionen: [
+          { t: 'floor ist 7, die Tür ist zu', ok: true, warum: 'Richtig. <code>floor</code> liegt immer zwischen -1 und 6, das ist die Klasseninvariante. Der Konstruktor startet im Erdgeschoss, <code>goTo</code> prüft jedes Ziel, und von außen kommt niemand an <code>floor</code>.' },
+          { t: 'floor ist −1, die Tür ist offen', warum: 'Das geht: Der Aufzug fährt mit geschlossener Tür in den Keller, danach öffnet <code>openDoors()</code> die Tür. Eine offene Tür verbietet nur das Losfahren.' },
+          { t: 'floor ist 6, die Tür ist zu', warum: 'Das ist erlaubt. 6 ist das oberste Stockwerk und zählt mit.' }
+        ] },
+      { art: 'reihenfolge', frage: 'Ein Thermostat nimmt nur 5 bis 30 Grad an. Bring die Zeilen des Setters mit Prüfung in die richtige Reihenfolge.',
+        zeilen: ['public void setTarget(int degrees) {', '    if (degrees < 5 || degrees > 30) {', '        throw new IllegalArgumentException("Erlaubt sind 5 bis 30 Grad");', '    }', '    target = degrees;', '}'],
+        richtig: 'Richtig. Erst prüfen, dann ändern: Die Zuweisung steht hinter der Prüfung.', falsch: 'Die rot markierten Zeilen stehen noch am falschen Platz. Denk an „erst prüfen, dann ändern“.' },
+      { art: 'wahl', frage: 'In einer Klasse steht das Attribut int count; ohne public und ohne private. Wer darf es benutzen?',
+        optionen: [
+          { t: 'nur Klassen im selben Paket', ok: true, warum: 'Richtig. Ohne Angabe ist ein Attribut im selben Paket sichtbar, also für alle Klassen im selben Ordner.' },
+          { t: 'jede Klasse', warum: 'Das wäre <code>public</code>. Ohne Angabe ist der Kreis kleiner: nur Klassen im selben Paket.' },
+          { t: 'nur die Klasse selbst', warum: 'Das wäre <code>private</code>. Ohne Angabe dürfen auch andere Klassen im selben Paket an das Attribut.' }
+        ] }
+    ],
+
+    aufgaben: [
+      { titel: 'Aufgabe 1: Nur erlaubte Stockwerke', datei: 'Elevator.java, Methode goTo', befehl: './gradlew test --tests "*k19.GoToTest"',
+        text: '<p>Schreib den ersten Teil von <code>goTo(int floor)</code>. Versuch es zuerst, ohne oben in Lauf 1 nachzuschauen.</p><ol><li>Prüf zuerst die Vorbedingung: Liegt <code>floor</code> unter <code>lowest</code> oder über <code>highest</code>, wirf eine <code>IllegalArgumentException</code>. Beide Grenzen zählen noch mit.</li><li>Der Text der Exception hat genau diese Form: <code>"Stockwerk 9 liegt nicht zwischen -2 und 8"</code>, mit dem gewünschten Stockwerk und den beiden Grenzen des Hauses. Bau ihn mit <code>+</code> aus <code>floor</code>, <code>lowest</code> und <code>highest</code> zusammen.</li><li>Ist die Prüfung bestanden, setz das Attribut auf das neue Stockwerk.</li></ol><table><tr><th>Haus von −2 bis 8</th><th>danach</th></tr><tr><td><code>goTo(8)</code></td><td>Stockwerk 8</td></tr><tr><td><code>goTo(-2)</code></td><td>Stockwerk −2</td></tr><tr><td><code>goTo(9)</code></td><td>Exception, Stockwerk bleibt</td></tr></table><p>Die Prüfung der Tür kommt in Aufgabe 2 dazu. Die Zeile mit dem Methodenkopf bleibt unverändert.</p>',
+        tipps: ['Parameter und Attribut heißen beide <code>floor</code>. <code>floor</code> allein ist der Parameter, <code>this.floor</code> das Attribut (Kapitel 4).', 'Für „unter <code>lowest</code> oder über <code>highest</code>“ brauchst du <code>&lt;</code>, <code>||</code> und <code>&gt;</code>. Mit <code>&lt;=</code> wäre das unterste Stockwerk schon verboten.'],
+        loesung: ['public void goTo(int floor) {', '    if (floor < lowest || floor > highest) {', '        throw new IllegalArgumentException("Stockwerk " + floor + " liegt nicht zwischen " + lowest + " und " + highest);', '    }', '    this.floor = floor;', '}'] },
+      { titel: 'Aufgabe 2: Erst die Türen zu', datei: 'Elevator.java, Methoden openDoors, closeDoors, isOpen und goTo', befehl: './gradlew test --tests "*k19.DoorsTest"',
+        text: '<p>Jetzt kommt die Tür dazu. Ihr Zustand steht im Attribut <code>open</code> (ein <code>boolean</code>, am Anfang <code>false</code>). Versuch es zuerst, ohne oben in Lauf 2 nachzuschauen.</p><ol><li>Das Kommando <code>openDoors()</code> öffnet die Tür, <code>closeDoors()</code> schließt sie. Ist die Tür schon offen beziehungsweise zu, bleibt sie so.</li><li>Die Abfrage <code>isOpen()</code> gibt zurück, ob die Tür offen ist.</li><li>Ergänz <code>goTo</code> um die zweite Prüfung: Ist die Tür offen, wirf eine <code>IllegalStateException</code> mit dem Text <code>"Die Tür ist offen"</code>. Wie im Javadoc steht, kommt sie <em>nach</em> der Prüfung des Stockwerks und vor der Zeile, die etwas ändert.</li></ol><table><tr><th>Lage und Aufruf</th><th>Ergebnis</th></tr><tr><td>Tür offen, <code>goTo(5)</code></td><td><code>IllegalState­Exception</code></td></tr><tr><td>Tür offen, <code>goTo(99)</code></td><td><code>IllegalArgument­Exception</code></td></tr><tr><td>Tür zu, <code>goTo(5)</code></td><td>Stockwerk 5</td></tr></table><p>Nach einer Exception bleiben Stockwerk und Tür, wie sie waren. Die Zeilen mit den Methodenköpfen bleiben unverändert.</p>',
+        tipps: ['<code>openDoors</code> und <code>closeDoors</code> brauchen je eine Zeile, die <code>open</code> einen festen Wert gibt. Schalte nicht mit <code>!open</code> um: Zweimal öffnen würde die Tür sonst wieder schließen.', 'In <code>goTo</code> stehen am Ende zwei <code>if</code>-Blöcke untereinander, jeder mit einem <code>throw</code>, und erst danach die Zuweisung. Die Bedingung für die Tür ist nur <code>open</code>.'],
+        loesung: ['public void goTo(int floor) {', '    if (floor < lowest || floor > highest) {', '        throw new IllegalArgumentException("Stockwerk " + floor + " liegt nicht zwischen " + lowest + " und " + highest);', '    }', '    if (open) {', '        throw new IllegalStateException("Die Tür ist offen");', '    }', '    this.floor = floor;', '}', '',
+          'public void openDoors() {', '    open = true;', '}', '', 'public void closeDoors() {', '    open = false;', '}', '', 'public boolean isOpen() {', '    return open;', '}'] },
+      { titel: 'Aufgabe 3: Fahrzeit mit Javadoc', datei: 'Elevator.java, Methode travelSeconds und eine neue Hilfsmethode', befehl: './gradlew test --tests "*k19.TravelTest"',
+        text: '<p>Die Abfrage <code>travelSeconds(int target)</code> berechnet, wie lange die Fahrt vom aktuellen Stockwerk zum Stockwerk <code>target</code> dauert. Der Aufzug braucht 4 Sekunden je Stockwerk, egal ob nach oben oder nach unten.</p><ol><li>Prüf zuerst: Liegt <code>target</code> nicht im Haus, wirf eine <code>IllegalArgumentException</code>, wie in <code>goTo</code>.</li><li>Schreib unter <code>travelSeconds</code> eine <code>private static</code> Hilfsmethode, die den Abstand zwischen zwei Stockwerken berechnet. Benutz sie in <code>travelSeconds</code>.</li><li><code>travelSeconds</code> ist eine Abfrage: Sie rechnet auch bei offener Tür und ändert weder das Stockwerk noch die Tür.</li><li>Ersetz die <code>TODO</code>-Zeile über dem Methodenkopf durch einen Javadoc-Kommentar mit einem Satz, was die Methode tut, und mit <code>@param target</code>, <code>@return</code> und <code>@throws IllegalArgumentException</code>.</li></ol><table><tr><th>Aufzug steht in</th><th>Aufruf</th><th>Rückgabe</th></tr><tr><td>0</td><td><code>travelSeconds(3)</code></td><td>12</td></tr><tr><td>0</td><td><code>travelSeconds(-2)</code></td><td>8</td></tr><tr><td>5</td><td><code>travelSeconds(5)</code></td><td>0</td></tr></table><p>Ein Test liest die Datei <code>Elevator.java</code> und prüft, ob direkt über <code>public int travelSeconds(int target)</code> ein Javadoc-Kommentar mit den drei Tags steht. Die Zeile mit dem Methodenkopf bleibt unverändert.</p>',
+        tipps: ['Die Hilfsmethode kann so aussehen wie <code>distance</code> in Lauf 3: zwei Parameter, <code>Math.abs</code> aus Kapitel 15. Ohne <code>Math.abs</code> kommt bei der Fahrt nach unten etwas Negatives heraus.', 'Der Kommentar beginnt mit <code>/**</code>, jede weitere Zeile mit <code> * </code>, und er endet mit <code> */</code> direkt über dem Methodenkopf. Hinter <code>@param</code> steht zuerst der Name des Parameters.'],
+        loesung: ['/**', ' * Berechnet, wie lange die Fahrt zum Stockwerk target dauert.', ' * Der Aufzug braucht 4 Sekunden je Stockwerk. Die Methode ändert nichts.', ' *', ' * @param target das Zielstockwerk', ' * @return die Fahrzeit in Sekunden', ' * @throws IllegalArgumentException wenn target nicht zwischen dem untersten und dem obersten Stockwerk liegt', ' */',
+          'public int travelSeconds(int target) {', '    if (target < lowest || target > highest) {', '        throw new IllegalArgumentException("Stockwerk " + target + " liegt nicht zwischen " + lowest + " und " + highest);', '    }', '    return 4 * distance(floor, target);', '}', '',
+          'private static int distance(int from, int to) {', '    return Math.abs(to - from);', '}'] }
+    ]
+  });
+})();
+</script>
+</body>
+</html>

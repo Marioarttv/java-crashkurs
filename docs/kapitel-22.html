@@ -1,0 +1,455 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kapitel 22: Vererbung – Java-Crashkurs</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:ital,wght@0,400;0,700;1,400&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="kurs.css">
+</head>
+<body>
+<main class="kurs">
+
+  <p class="vorwissen">Das solltest du schon kennen: Klassen, Objekte, Konstruktoren und <code>this</code> aus Kapitel 4, <code>equals</code> bei Texten aus Kapitel 14, das <code>HashSet</code> aus Kapitel 18, Sichtbarkeit, Vorbedingung und <code>IllegalStateException</code> aus Kapitel 19, <code>toString</code> aus Kapitel 20 und Konstanten mit <code>static final</code> aus Kapitel 21.</p>
+
+  <p>In einer Smart-Home-App steht jedes Gerät der Wohnung: die Lampe im Flur, der Lautsprecher im Bad, der Kühlschrank in der Küche. Jedes Gerät hat eine Kennung wie „L1“, einen Raum und eine Leistung in Watt. Es ist an oder aus. Die App rechnet aus, wie viel Strom es in einer bestimmten Zeit verbraucht.</p>
+  <p>Manche Geräte können mehr. Eine Lampe lässt sich dimmen. Sie hat also alles, was jedes Gerät hat, und dazu eine Helligkeit.</p>
+  <p>Du könntest alle Attribute und Methoden eines Geräts in eine neue Klasse für die Lampe kopieren. Dann stünde derselbe Code zweimal da, und jeder Fehler darin auch. Java hat dafür einen besseren Weg: die <strong>Vererbung</strong>. Bei der Vererbung übernimmt eine Klasse die Attribute und Methoden einer anderen und fügt eigene hinzu.</p>
+  <p>Die beiden Klassen haben eigene Namen. Die <strong>Oberklasse</strong> ist die allgemeinere Klasse, von der geerbt wird. Die <strong>Unterklasse</strong> ist die speziellere, die erbt. Manche sagen auch Elternklasse und Kindklasse. Hier ist <code>Device</code> (Gerät) die Oberklasse und <code>Lamp</code> (Lampe) die Unterklasse.</p>
+
+  <h2>Die Oberklasse: Device</h2>
+  <p>So sieht die Klasse <code>Device</code> aus. Sie ist eine gewöhnliche Klasse wie in Kapitel 4. Die Methode <code>wattHours</code> rechnet aus, wie viele Wattstunden das Gerät in so vielen Minuten verbraucht. Ist das Gerät aus, sind es 0. Ist es an, rechnet sie Leistung mal Minuten, geteilt durch 60.</p>
+  <div class="code" data-code='public class Device {
+    private final String id;
+    private final String room;
+    private boolean on;
+    «violett:protected» int watts;
+
+    public Device(String id, String room, int watts) {
+        this.id = id;
+        this.room = room;
+        this.watts = watts;
+    }
+
+    public String getId() {
+        return id;
+    }
+
+    public String getRoom() {
+        return room;
+    }
+
+    public boolean isOn() {
+        return on;
+    }
+
+    public void switchOn() {
+        on = true;
+    }
+
+    public void switchOff() {
+        on = false;
+    }
+
+    public int wattHours(int minutes) {
+        if (!on) {
+            return 0;
+        }
+        return watts * minutes / 60;
+    }
+}' data-legende="violett=Schlüsselwort"></div>
+  <p>Ein Wort ist neu: <code>protected</code> vor <code>watts</code> in Zeile 5. Was es heißt, steht weiter unten.</p>
+
+  <h2>Die Unterklasse: Lamp mit extends</h2>
+  <p>Die Lampe soll alles von <code>Device</code> übernehmen. Das sagst du Java im Klassenkopf, also in der ersten Zeile der Klasse. Er hat einen Teil mehr als bisher:</p>
+
+  <div class="aufbau">
+    <div class="teil" data-farbe="pink"><span class="stueck">Lamp</span><span class="heisst"><b>Die neue Klasse</b>Die Unterklasse. So heißt die Klasse und ihre Datei.</span></div>
+    <div class="teil" data-farbe="violett"><span class="stueck">extends</span><span class="heisst"><b>Das Wort „erweitert“</b>Das Wort im Klassenkopf, hinter dem die Oberklasse steht.</span></div>
+    <div class="teil" data-farbe="typ"><span class="stueck">Device</span><span class="heisst"><b>Die Oberklasse</b>Von ihr übernimmt <code>Lamp</code> alle Attribute und Methoden.</span></div>
+  </div>
+
+  <p class="vorlesen">Die Klasse <span class="t-pink"><code>Lamp</code></span> <span class="t-violett">erweitert</span> die Klasse <span class="t-typ"><code>Device</code></span>: Sie hat alles, was ein <code>Device</code> hat, und bringt Eigenes mit.</p>
+
+  <div class="code" data-code='public class «pink:Lamp» «violett:extends» «typ:Device» {
+    public static final int MAX_WATTS = 12;
+
+    private int brightness = 100;
+
+    public Lamp(String id, String room) {
+        «violett:super»(«tuerkis:id, room, MAX_WATTS»);
+    }
+
+    public int getBrightness() {
+        return brightness;
+    }
+}'></div>
+  <p><code>Lamp.java</code> ist kurz. Trotzdem hat jede Lampe eine Kennung, einen Raum und eine Leistung, und sie lässt sich ein- und ausschalten. Das alles steht in <code>Device</code>. <code>Lamp</code> schreibt nur auf, was neu ist: die Konstante <code>MAX_WATTS</code> (die Höchstleistung von 12 Watt) und die Helligkeit in Prozent, die bei 100 beginnt.</p>
+
+  <h2>Ein Objekt der Unterklasse entsteht: super(…)</h2>
+  <p>Im Konstruktor von <code>Lamp</code> steht nur eine Zeile. Sie beginnt mit dem Wort <code>super</code>. <code>super(…)</code> ruft im Konstruktor zuerst den Konstruktor der Oberklasse auf. Der füllt die Attribute, die <code>Device</code> deklariert. Dafür gibt <code>Lamp</code> ihm drei Werte mit:</p>
+  <p class="vorlesen"><span class="t-violett">Ruf zuerst den Konstruktor von <code>Device</code> auf</span> und gib ihm <span class="t-tuerkis">die Kennung, den Raum und die Höchstleistung</span>.</p>
+  <p>Im Lauf unten entsteht eine Lampe. Klick dich durch und schau auf die Karte unter „Objekte“. Sie ist in zwei Abschnitte geteilt: „aus Device“ und „aus Lamp“. Welcher Abschnitt wird zuerst gefüllt? Der Code steht in drei Dateien. Die Datei, in der Java gerade arbeitet, trägt die Marke „läuft gerade“. Die Zeile „läuft: … aus …“ auf der Karte sagt, aus welcher Klasse der Code stammt, der gerade für dieses Objekt läuft.</p>
+
+  <div id="lauf1"></div>
+
+  <p>Die Reihenfolge ist immer dieselbe. Zuerst stehen alle Attribute mit Standardwerten da, auch <code>brightness</code>. Dann füllt der Konstruktor der Oberklasse seinen Teil. Erst danach bekommen die Attribute der Unterklasse ihre Startwerte, und der Rest des Konstruktors läuft. In diesem Projekt (Java 21) steht <code>super(…)</code> deshalb in der ersten Zeile des Konstruktors.</p>
+  <p>Und wenn ein Konstruktor gar kein <code>super(…)</code> hat? Dann setzt Java selbst <code>super()</code> ohne Werte ein. Das klappt nur, wenn die Oberklasse einen Konstruktor ohne Parameter hat. <code>Device</code> hat keinen. Was VS Code dann meldet, steht unten bei den Fehlern.</p>
+  <p>Am Ende des Laufs hat <code>hall.getId()</code> die Kennung geliefert, obwohl <code>getId</code> nicht in <code>Lamp.java</code> steht. <code>Lamp</code> hat die Methode geerbt, und sie läuft aus <code>Device</code>. Das zeigt die Zeile „läuft: … aus …“ auf der Karte.</p>
+
+  <h2>Was Lamp sehen darf: private und protected</h2>
+  <p>Auf der Karte stehen <code>id</code>, <code>room</code> und <code>on</code> auch im Objekt der Lampe. Die Lampe hat sie geerbt. Trotzdem darf der Code in <code>Lamp.java</code> sie nicht direkt benutzen, denn sie sind <code>private</code>. Das heißt: Nur der Code in <code>Device</code> selbst darf sie lesen und ändern. Eine Unterklasse gehört nicht dazu.</p>
+  <p>Die Lampe fragt deshalb über die geerbten Methoden. Statt <code>on</code> zu lesen, ruft sie <code>isOn()</code> auf. Statt <code>on</code> zu setzen, ruft sie <code>switchOn()</code> oder <code>switchOff()</code> auf.</p>
+  <p>Bei <code>watts</code> ist es anders. Davor steht <code>protected</code>, die vierte Sichtbarkeit, die Kapitel 19 angekündigt hat. Ein Attribut mit <code>protected</code> ist sichtbar in der Klasse, im selben Paket und in allen Unterklassen. <code>Lamp</code> darf <code>watts</code> also lesen und ändern. Das braucht sie in Aufgabe 1: Wer die Lampe dimmt, senkt ihre Leistung. Weil <code>protected</code> auch für das Paket gilt, darf übrigens jede Klasse im Ordner <code>k22</code> an <code>watts</code>, nicht nur die Unterklassen.</p>
+  <div class="tabelle-rahmen"><table class="tabelle">
+    <tr><th>In Device</th><th>Darf Code in Lamp das benutzen?</th></tr>
+    <tr><td><code>private boolean on;</code></td><td>Nein. Stattdessen <code>isOn()</code>, <code>switchOn()</code>, <code>switchOff()</code>.</td></tr>
+    <tr><td><code>private final String id;</code></td><td>Nein. Stattdessen <code>getId()</code>.</td></tr>
+    <tr><td><code>protected int watts;</code></td><td>Ja, lesen und ändern.</td></tr>
+    <tr><td><code>public boolean isOn()</code> und die anderen Methoden</td><td>Ja. Sie sind <code>public</code> und geerbt.</td></tr>
+  </table></div>
+
+  <h2>Eine Methode überschreiben: @Override und super.switchOn()</h2>
+  <p>Ein Lautsprecher ist auch ein Gerät. Wenn er angeht, soll er zusätzlich seine Lautstärke auf 40 stellen. Die geerbte Methode <code>switchOn()</code> kann das nicht. Die Klasse <code>Speaker</code> überschreibt sie deshalb. <strong>Überschreiben</strong> heißt: eine geerbte Methode in der Unterklasse mit demselben Kopf neu schreiben.</p>
+  <div class="code" data-code='«violett:@Override»
+public void switchOn() {
+    «violett:super».switchOn();
+    volume = 40;
+}' data-start="8" data-legende="violett=Schlüsselwort"></div>
+  <p>Zwei Teile sind neu:</p>
+  <ul>
+    <li><code>@Override</code> ist ein Hinweis über der Methode: Sie überschreibt eine geerbte, und Java prüft das. Vertippst du dich im Namen, meldet VS Code einen Fehler.</li>
+    <li><code>super.switchOn()</code> nutzt den Baustein <code>super.methode()</code>. Er ruft in einer überschriebenen Methode die geerbte Fassung auf, damit die Unterklasse sie ergänzt statt ersetzt. Ohne diese Zeile ginge der Lautsprecher nie an: <code>on</code> ist <code>private</code>, nur Code aus <code>Device</code> kann es setzen.</li>
+  </ul>
+  <p class="vorlesen"><span class="t-violett">Überschreib</span> <code>switchOn</code>: <span class="t-violett">Mach zuerst, was <code>Device</code> beim Einschalten macht</span>, dann stell die Lautstärke auf 40.</p>
+  <p>Probier im Lauf beide Objekte aus: einen Ventilator, der ein gewöhnliches <code>Device</code> ist, und den Lautsprecher. Achte auf die Zeile „läuft: … aus …“ auf der Karte.</p>
+
+  <div id="lauf2"></div>
+
+  <p>Welche Fassung einer Methode läuft, entscheidet das Objekt. Hat seine Klasse eine eigene Fassung, läuft die. Sonst läuft die geerbte. <code>wattHours</code> hat <code>Speaker</code> nicht überschrieben. Deshalb rechnet bei beiden Geräten die Fassung aus <code>Device</code>.</p>
+  <p>Das Überschreiben lässt sich auch verbieten, mit <code>final</code>. Aus Kapitel 21 kennst du das Wort bei Variablen und Attributen: nur einmal zuweisen. Vor einer Klasse oder Methode heißt es etwas anderes. Steht <code>final</code> vor einer Klasse, darf keine Klasse von ihr erben; vor einer Methode darf keine Unterklasse sie überschreiben. Mit <code>public final void switchOn()</code> in <code>Device</code> hätte <code>Speaker</code> also kein eigenes <code>switchOn</code> schreiben dürfen.</p>
+
+  <h2>Object: die oberste Klasse</h2>
+  <p><code>Device</code> hat kein <code>extends</code> im Klassenkopf. Trotzdem erbt auch <code>Device</code> etwas. <code>Object</code> ist die oberste Klasse; jede Klasse erbt von ihr, auch ohne <code>extends</code>. Von <code>Object</code> kommen zum Beispiel die Methoden <code>toString</code>, <code>equals</code> und <code>hashCode</code>. Jedes Objekt hat sie, auch eine Lampe.</p>
+  <p>In Kapitel 20 stand <code>@Override</code> über <code>toString</code>. Jetzt weißt du, was es heißt: Du überschreibst die Methode <code>toString</code> aus <code>Object</code>.</p>
+
+  <h2>Gleiche Kennung, gleiches Gerät: equals und hashCode</h2>
+  <p>Aus Kapitel 14 kennst du <code>equals</code> bei Texten: Es vergleicht den Inhalt. Bei deinen eigenen Klassen gilt das nicht von selbst. Ohne Überschreiben prüft <code>equals</code> bei eigenen Klassen nur, ob es dasselbe Objekt ist (wie <code>==</code>); erst die eigene Fassung vergleicht den Inhalt.</p>
+  <p>In Kapitel 18 stand: Eigene Objekte gelten in einem Set nur dann als gleich, wenn es dasselbe Objekt ist. Das änderst du jetzt. Ein <code>HashSet</code> nimmt nichts doppelt auf. Was „doppelt“ bei eigenen Objekten heißt, entscheiden zwei Methoden: <code>equals</code> und <code>hashCode</code>. <code>hashCode</code> liefert eine Zahl, die Java aus dem Inhalt eines Objekts bildet, um es in einem <code>HashSet</code> oder einer <code>HashMap</code> schnell zu finden; gleiche Objekte müssen dieselbe Zahl liefern.</p>
+  <p>Für die Geräte soll gelten: Zwei Geräte mit derselben Kennung sind dasselbe Gerät. Dafür bekommt <code>Device</code> diese beiden Methoden:</p>
+  <div class="code" data-code='«violett:@Override»
+public boolean equals(«typ:Object» o) {
+    if (!(o instanceof Device)) {
+        return false;
+    }
+    Device other = (Device) o;
+    return id.equals(other.id);
+}
+
+«violett:@Override»
+public int hashCode() {
+    return id.hashCode();
+}' data-legende="violett=Schlüsselwort; typ=Typ des Parameters"></div>
+  <p>Lies <code>equals</code> von oben nach unten:</p>
+  <ol>
+    <li>Der Parameter hat den Typ <code>Object</code>. So steht der Kopf in <code>Object</code>, und nur mit genau diesem Kopf überschreibst du die Methode.</li>
+    <li>Die Zeilen 3 bis 6: <code>instanceof</code> fragt, ob das Objekt ein <code>Device</code> ist, und <code>(Device) o</code> behandelt es danach als <code>Device</code>. Lass das erst einmal so stehen, Kapitel 23 erklärt beides. Ist <code>o</code> kein Gerät, zum Beispiel <code>null</code>, liefert <code>equals</code> sofort <code>false</code>.</li>
+    <li>Zeile 7 vergleicht die beiden Kennungen mit <code>equals</code> von <code>String</code>. <code>other.id</code> ist das <code>private</code> Attribut eines anderen Objekts. Das darf der Code in <code>Device</code> trotzdem lesen: <code>private</code> gilt für die Klasse, nicht für das einzelne Objekt.</li>
+  </ol>
+  <p><code>hashCode</code> gibt die Zahl der Kennung weiter. Ein <code>String</code> hat schon ein eigenes <code>hashCode</code>, und gleiche Texte liefern dieselbe Zahl. Damit liefern auch gleiche Geräte dieselbe Zahl.</p>
+  <p>Im Lauf kommen zwei Lampen mit derselben Kennung „L1“ in ein <code>HashSet</code>. Probier es einmal ohne und einmal mit den beiden Methoden in <code>Device</code>. Am Ende gibt das Programm die Größe der Menge aus.</p>
+
+  <div id="lauf3"></div>
+
+  <p>Ohne die beiden Methoden stehen zwei Lampen „L1“ in der Menge, mit ihnen nur eine. Du brauchst immer beide: Das <code>HashSet</code> fragt zuerst <code>hashCode</code> und nur bei gleicher Zahl auch <code>equals</code>. Fehlt <code>hashCode</code>, bekommen zwei gleiche Lampen so gut wie immer verschiedene Zahlen, und <code>equals</code> wird gar nicht gefragt.</p>
+
+  <div class="merke">
+    <h3>Sieben Regeln zum Merken</h3>
+    <ol>
+      <li><code>public class Lamp extends Device</code> heißt: <code>Lamp</code> übernimmt alle Attribute und Methoden von <code>Device</code> und fügt eigene hinzu. Jede Klasse außer <code>Object</code> selbst hat genau eine Oberklasse. Ohne <code>extends</code> ist es <code>Object</code>.</li>
+      <li>In diesem Projekt (Java 21) steht <code>super(…)</code> in der ersten Zeile des Konstruktors. Fehlt es, setzt Java selbst <code>super()</code> ohne Werte ein. Zuerst füllt die Oberklasse ihren Teil, dann bekommen die Attribute der Unterklasse ihre Startwerte, dann läuft der Rest.</li>
+      <li><code>private</code> Attribute der Oberklasse stecken im Objekt, aber die Unterklasse darf sie nicht benutzen. Nimm die geerbten Methoden wie <code>isOn()</code> und <code>getId()</code>. Auf <code>protected</code> Attribute darf die Unterklasse zugreifen, und jede Klasse im selben Paket auch. Für Methoden gilt dasselbe.</li>
+      <li>Überschreiben heißt: derselbe Methodenkopf, eigener Rumpf, <code>@Override</code> darüber. Welche Fassung läuft, entscheidet das Objekt. <code>super.methode()</code> ruft die geerbte Fassung auf.</li>
+      <li><code>equals</code> hat immer einen Parameter vom Typ <code>Object</code>. <code>equals</code> und <code>hashCode</code> überschreibst du immer zusammen: Gleiche Objekte müssen dieselbe Zahl liefern.</li>
+      <li>Steht <code>final</code> vor einer Klasse, darf keine Klasse von ihr erben; vor einer Methode darf keine Unterklasse sie überschreiben.</li>
+      <li>Klassenköpfe und Methodenköpfe änderst du nicht, das gilt weiter (Kapitel 12 und 13). Nur wenn die Aufgabe es ausdrücklich verlangt, etwa „ergänze <code>extends Device</code>“ oder „mach die Methode <code>public</code>“, änderst du genau diesen Kopf, genau so wie verlangt. Alle anderen Köpfe bleiben, wie sie sind.</li>
+    </ol>
+  </div>
+
+  <h2>Fünf häufige Fehler verstehen und beheben</h2>
+  <p>Bei der Vererbung arbeiten zwei Dateien zusammen. Deshalb nennen die Meldungen oft die Oberklasse, obwohl der Fehler in der Unterklasse steckt. Lies sie genau.</p>
+  <div id="fehler"></div>
+
+  <h2>Kurz geprüft: Wer erbt was, und was läuft?</h2>
+  <p>Sechs kurze Aufgaben zum Mitdenken. Überleg bei jeder zuerst: In welcher Klasse steht der Code, und welche Klasse hat das Objekt?</p>
+  <div id="fragen"></div>
+
+  <h2>Jetzt schreibst du selbst: drei Aufgaben im Projekt</h2>
+  <p>Die Aufgaben liegen im Ordner <code>src/main/java/de/phl/crashkurs/k22</code>. Dort findest du <code>Device.java</code> und <code>Lamp.java</code>. Geh bei jeder Aufgabe in diesen vier Schritten vor:</p>
+  <ol class="schritte">
+    <li>Lies, in welcher Klasse du schreibst und von welcher Klasse sie erbt.</li>
+    <li>Schau in der Oberklasse nach, was es schon gibt: Getter, <code>switchOn()</code>, <code>switchOff()</code>, <code>wattHours</code>. Benutz das, statt es neu zu schreiben.</li>
+    <li>Schreib deinen Code an die Stellen mit <code>TODO</code>. Einen Klassenkopf änderst du nur, wenn die Aufgabe es verlangt.</li>
+    <li>Starte den Test. Ist er rot, lies die Meldung. Sie sagt dir auf Deutsch, welcher Fall noch nicht stimmt.</li>
+  </ol>
+  <p>So startest du einen Test: Öffne die Testdatei und klick links neben dem Klassennamen auf den grünen Pfeil. Oder tippe den Befehl aus der Aufgabe ins Terminal (unter Windows <code>.\gradlew.bat</code> statt <code>./gradlew</code>). Am Anfang sind fast alle Tests rot. Einzelne Tests können schon grün sein, bevor du etwas geschrieben hast.</p>
+  <div id="aufgaben"></div>
+
+</main>
+
+<script src="kurs.js"></script>
+<script>
+(function () {
+  var urteil = Kurs.urteil, NULL = Kurs.NULL;
+
+  /* ---------- Dateien der Läufe ---------- */
+  var MAIN1 = ['public class Main {', '    public static void main(String[] args) {', '        Lamp hall = new Lamp(«tuerkis:"L1", "Flur"»);',
+    '        System.out.println(hall.getId());', '        System.out.println(hall.getBrightness());', '    }', '}'];
+  var LAMP1 = ['public class «pink:Lamp» «violett:extends» «typ:Device» {', '    public static final int MAX_WATTS = 12;', '', '    private int brightness = 100;', '',
+    '    public Lamp(String id, String room) {', '        «violett:super»(«tuerkis:id, room, MAX_WATTS»);', '    }', '',
+    '    public int getBrightness() {', '        return brightness;', '    }', '}'];
+  var DEVICE_KOPF = ['public class Device {', '    private final String id;', '    private final String room;', '    private boolean on;', '    protected int watts;', '',
+    '    public Device(String id, String room, int watts) {', '        this.id = id;', '        this.room = room;', '        this.watts = watts;', '    }'];
+  var DEVICE1 = DEVICE_KOPF.concat(['', '    public String getId() {', '        return id;', '    }', '}']);
+  var DEVICE2 = DEVICE_KOPF.concat(['', '    public void switchOn() {', '        on = true;', '    }', '',
+    '    public int wattHours(int minutes) {', '        if (!on) {', '            return 0;', '        }', '        return watts * minutes / 60;', '    }', '}']);
+  var SPEAKER = ['public class «pink:Speaker» «violett:extends» «typ:Device» {', '    private int volume;', '',
+    '    public Speaker(String id, String room) {', '        «violett:super»(«tuerkis:id, room, 20»);', '    }', '',
+    '    «violett:@Override»', '    public void switchOn() {', '        «violett:super».switchOn();', '        volume = 40;', '    }', '}'];
+  var DEVICE3_MIT = DEVICE_KOPF.concat(['', '    «violett:@Override»', '    public boolean equals(«typ:Object» o) {', '        if (!(o instanceof Device)) {', '            return false;', '        }',
+    '        Device other = (Device) o;', '        return id.equals(other.id);', '    }', '', '    «violett:@Override»', '    public int hashCode() {', '        return id.hashCode();', '    }', '}']);
+  var DEVICE3_OHNE = DEVICE_KOPF.concat(['}']);
+  var LAMP3 = LAMP1.slice(0, 8).concat(['}']);
+  var MAIN3 = ['import java.util.HashSet;', 'import java.util.Set;', '', 'public class Main {', '    public static void main(String[] args) {',
+    '        Lamp a = new Lamp("L1", "Flur");', '        Lamp b = new Lamp("L1", "Flur");', '        «typ:Set<Lamp>» lamps = new HashSet<>();',
+    '        lamps.add(a);', '        lamps.add(b);', '        System.out.println(lamps.size());', '    }', '}'];
+
+  /* Karte einer fertigen Lampe (Konstruktor schon gelaufen) */
+  function lampe(a, id) {
+    return a.objekt(id, 'Lamp', [['id', '"L1"', 'Device'], ['room', '"Flur"', 'Device'], ['on', false, 'Device'], ['watts', 12, 'Device'], ['brightness', 100]], { oben: ['Device'] });
+  }
+
+  Kurs.start({
+    nr: 22,
+    legende: { violett: 'Schlüsselwort', pink: 'Name der neuen Klasse', typ: 'Typ, auch die Oberklasse hinter extends', tuerkis: 'Werte für den Konstruktor' },
+
+    laeufe: {
+      lauf1: {
+        untereinander: true,
+        dateien: [{ name: 'Main.java', code: MAIN1 }, { name: 'Lamp.java', code: LAMP1 }, { name: 'Device.java', code: DEVICE1 }],
+        schritte: function () {
+          var a = Kurs.ablauf().datei('Main.java');
+          a.statisch('Lamp', 'MAX_WATTS', 12);
+          a.objekt('1', 'Lamp', [['id', NULL, 'Device'], ['room', NULL, 'Device'], ['on', false, 'Device'], ['watts', 0, 'Device'], ['brightness', 0]], { oben: ['Device'] })
+            .schritt(3, 'Java beginnt rechts vom <code>=</code>: <code>new Lamp(…)</code> baut ein neues Objekt, und seine Karte hat die Attribute aus <code>Device</code> und aus <code>Lamp</code>. Alle haben noch Standardwerte, auch <code>brightness</code>, obwohl in <code>Lamp.java</code> „= 100“ steht. Die Konstante <code>MAX_WATTS</code> gehört der Klasse und steht schon fest.');
+          a.bereich('Lamp(…)', 'Lamp.java').setze('this', { ref: '1' }).setze('id', '"L1"').setze('room', '"Flur"').methode('1', 'Lamp', 'Lamp(…)')
+            .schritt(6, 'Java springt in den Konstruktor von <code>Lamp</code>. Die Parameter <code>id</code> und <code>room</code> bekommen „L1“ und „Flur“. Zeile 3 in <code>Main.java</code> wartet so lange.');
+          a.schritt(7, 'Die erste Zeile ist <code>super(id, room, MAX_WATTS)</code>. Sie ruft den Konstruktor von <code>Device</code> auf und gibt ihm drei Werte: „L1“, „Flur“ und 12 aus der Konstante.');
+          a.bereich('Device(…)', 'Device.java').setze('this', { ref: '1' }).setze('id', '"L1"').setze('room', '"Flur"').setze('watts', 12).methode('1', 'Device', 'Device(…)')
+            .schritt(7, 'Jetzt läuft der Konstruktor von <code>Device</code>, für dasselbe Objekt ①: <code>this</code> zeigt auf dieselbe Karte. Der Konstruktor von <code>Lamp</code> wartet in Zeile 7.');
+          a.attr('1', 'id', '"L1"').schritt(8, '<code>this.id</code> ist das Attribut im Abschnitt „aus Device“. Es bekommt „L1“.');
+          a.attr('1', 'room', '"Flur"').schritt(9, 'Genauso für den Raum.');
+          a.attr('1', 'watts', 12).schritt(10, 'Und für die Leistung: 12 Watt. <code>on</code> setzt der Konstruktor nicht. Es bleibt <code>false</code>, die Lampe ist aus.');
+          a.verlasse().methode('1', 'Lamp', 'Lamp(…)')
+            .schritt(7, 'Der Konstruktor von <code>Device</code> ist fertig. Java ist zurück in Zeile 7 von <code>Lamp.java</code>. Der Abschnitt „aus Device“ ist gefüllt.');
+          a.attr('1', 'brightness', 100)
+            .schritt(4, 'Erst jetzt bekommt <code>brightness</code> den Startwert aus der Deklaration in Zeile 4: 100. Attribute der Unterklasse kommen nach <code>super(…)</code> an die Reihe.');
+          a.verlasse().methode('1', null).setze('hall', { ref: '1' })
+            .schritt(3, 'Der Konstruktor von <code>Lamp</code> hat sonst nichts zu tun. Java ist zurück in Zeile 3 von <code>Main.java</code>: <code>hall</code> zeigt auf die fertige Karte ①.');
+          a.schritt(4, '<code>hall.getId()</code>: Die Methode <code>getId</code> steht nicht in <code>Lamp.java</code>. Wo sucht Java sie?');
+          a.bereich('getId()', 'Device.java').setze('this', { ref: '1' }).methode('1', 'Device', 'getId()')
+            .schritt(14, '<code>Lamp</code> hat <code>getId</code> von <code>Device</code> geerbt. Also läuft die Methode aus <code>Device</code>, für die Lampe ①. Sie gibt „L1“ zurück.', { gibt: '"L1"' });
+          a.verlasse().methode('1', null).aus('L1').schritt(4, 'Zurück in <code>Main.java</code>: Ausgabe „L1“.');
+          a.bereich('getBrightness()', 'Lamp.java', 5).setze('this', { ref: '1' }).methode('1', 'Lamp', 'getBrightness()')
+            .schritt(11, '<code>getBrightness</code> steht in <code>Lamp</code> selbst. Diese Methode läuft aus <code>Lamp</code> und gibt 100 zurück.', { gibt: 100 });
+          a.verlasse().methode('1', null).aus('100').schritt(5, 'Ausgabe 100. Die Lampe ①, die <code>Main</code> benutzt, hat Methoden aus beiden Klassen.');
+          return a.schritte;
+        }
+      },
+
+      lauf2: {
+        untereinander: true,
+        eingabe: { art: 'wahl', label: 'Gerät', werte: [{ text: 'Ventilator (Device)', wert: 'Device' }, { text: 'Lautsprecher (Speaker)', wert: 'Speaker' }] },
+        dateien: function (v) {
+          var sp = v === 'Speaker', n = sp ? 'box' : 'fan';
+          return [
+            { name: 'Main.java', code: ['public class Main {', '    public static void main(String[] args) {',
+              sp ? '        Speaker box = new Speaker(«tuerkis:"S1", "Bad"»);' : '        Device fan = new Device(«tuerkis:"V1", "Arbeitszimmer", 40»);',
+              '        ' + n + '.switchOn();', '        System.out.println(' + n + '.wattHours(30));', '    }', '}'] },
+            { name: 'Speaker.java', code: SPEAKER },
+            { name: 'Device.java', code: DEVICE2 }
+          ];
+        },
+        schritte: function (v) {
+          var a = Kurs.ablauf().datei('Main.java'), sp = v === 'Speaker', n = sp ? 'box' : 'fan', w = sp ? 20 : 40, wh = w * 30 / 60;
+          if (sp) {
+            a.objekt('1', 'Speaker', [['id', '"S1"', 'Device'], ['room', '"Bad"', 'Device'], ['on', false, 'Device'], ['watts', 20, 'Device'], ['volume', 0]], { oben: ['Device'] })
+              .setze('box', { ref: '1' })
+              .schritt(3, 'Ein Lautsprecher entsteht. Die Konstruktoren laufen wie in Lauf 1, hier in einem Schritt: <code>super(id, room, 20)</code> füllt den Teil „aus Device“ mit der festen Leistung 20 Watt. <code>volume</code> hat noch den Standardwert 0.');
+            a.schritt(4, '<code>box.switchOn()</code>: Welche Fassung läuft? <code>Speaker</code> hat eine eigene <code>switchOn</code>. Sie überschreibt die geerbte.');
+            a.bereich('switchOn()', 'Speaker.java').setze('this', { ref: '1' }).methode('1', 'Speaker', 'switchOn()')
+              .schritt(9, 'Es läuft <code>switchOn()</code> aus <code>Speaker</code>. Das <code>@Override</code> in Zeile 8 sagt: Diese Methode überschreibt eine geerbte.');
+            a.schritt(10, '<code>super.switchOn()</code> ruft die geerbte Fassung aus <code>Device</code> auf, für dasselbe Objekt ①.');
+            a.bereich('switchOn()', 'Device.java').setze('this', { ref: '1' }).methode('1', 'Device', 'switchOn()')
+              .schritt(13, 'Jetzt läuft <code>switchOn()</code> aus <code>Device</code>. Die Fassung aus <code>Speaker</code> wartet in Zeile 10.');
+            a.attr('1', 'on', true).schritt(14, '<code>on</code> wird <code>true</code>, im Abschnitt „aus Device“. Diese Zeile darf <code>on</code> ändern, weil sie in <code>Device</code> steht.');
+            a.verlasse().methode('1', 'Speaker', 'switchOn()').schritt(10, 'Zurück in <code>Speaker</code>: Die geerbte Fassung ist fertig.');
+            a.attr('1', 'volume', 40).schritt(11, 'Jetzt ergänzt <code>Speaker</code> sein Eigenes: <code>volume</code> wird 40.');
+            a.verlasse().methode('1', null).schritt(4, 'Zurück in <code>main</code>. Der Lautsprecher ist an und hat seine Lautstärke.');
+          } else {
+            a.objekt('1', 'Device', [['id', '"V1"'], ['room', '"Arbeitszimmer"'], ['on', false], ['watts', 40]]).setze('fan', { ref: '1' })
+              .schritt(3, 'Ein Ventilator braucht keine eigene Klasse. Er ist ein gewöhnliches <code>Device</code> mit 40 Watt. Der Sprung in den Konstruktor ist hier weggelassen.');
+            a.schritt(4, '<code>fan.switchOn()</code>: Das Objekt ist ein <code>Device</code>. Also läuft die Fassung aus <code>Device</code>.');
+            a.bereich('switchOn()', 'Device.java').setze('this', { ref: '1' }).methode('1', 'Device', 'switchOn()')
+              .schritt(13, 'Es läuft <code>switchOn()</code> aus <code>Device</code>.');
+            a.attr('1', 'on', true).schritt(14, '<code>on</code> wird <code>true</code>. Der Ventilator ist an.');
+            a.verlasse().methode('1', null).schritt(4, 'Zurück in <code>main</code>.');
+          }
+          a.schritt(5, '<code>' + n + '.wattHours(30)</code>: ' + (sp ? '<code>Speaker</code> hat kein eigenes <code>wattHours</code>. Es läuft die geerbte Fassung.' : 'Auch diese Methode steht in <code>Device</code>.'));
+          a.bereich('wattHours(…)', 'Device.java').setze('this', { ref: '1' }).setze('minutes', 30).methode('1', 'Device', 'wattHours(…)')
+            .schritt(17, 'Es läuft <code>wattHours</code> aus <code>Device</code>' + (sp ? ', obwohl das Objekt ein <code>Speaker</code> ist' : '') + '. <code>minutes</code> ist 30.');
+          a.schritt(18, 'Ist das Gerät aus? ' + urteil('!on', false) + '. Java überspringt den Block.', { teil: 'orange' });
+          a.schritt(21, 'Die Rechnung: ' + w + ' * 30 / 60 = ' + wh + ' Wattstunden.', { gibt: wh, skip: [19] });
+          a.verlasse().methode('1', null).aus(String(wh)).schritt(5, 'Ausgabe ' + wh + '.');
+          return a.schritte;
+        }
+      },
+
+      lauf3: {
+        untereinander: true,
+        eingabe: { art: 'wahl', label: 'Device', werte: [{ text: 'ohne equals und hashCode', wert: 'ohne' }, { text: 'mit equals und hashCode', wert: 'mit' }] },
+        dateien: function (v) {
+          return [{ name: 'Main.java', code: MAIN3 }, { name: 'Device.java', code: v === 'mit' ? DEVICE3_MIT : DEVICE3_OHNE }, { name: 'Lamp.java', code: LAMP3 }];
+        },
+        schritte: function (v) {
+          var a = Kurs.ablauf().datei('Main.java'), mit = v === 'mit';
+          lampe(a, '1').setze('a', { ref: '1' })
+            .schritt(6, 'Die erste Lampe „L1“ entsteht, wie in Lauf 1. Der Sprung in die Konstruktoren ist hier weggelassen.');
+          lampe(a, '2').setze('b', { ref: '2' })
+            .schritt(7, 'Eine zweite Lampe mit genau demselben Inhalt. Es ist ein eigenes Objekt ②.');
+          a.menge('S', 'HashSet<Lamp>', { ordnung: 'angegeben' }).setze('lamps', { ref: 'S' })
+            .schritt(8, 'Eine leere Menge für Lampen.');
+          if (!mit) {
+            a.hinzu('S', { ref: '1' })
+              .schritt(9, 'Das <code>HashSet</code> fragt ① nach seiner Zahl: <code>hashCode()</code>. Weder <code>Lamp</code> noch <code>Device</code> haben eine eigene Fassung, also läuft die aus <code>Object</code>; sie steht in keiner Datei, die du siehst. ① kommt in die Menge.');
+            a.hinzu('S', { ref: '2' })
+              .schritt(10, '② bekommt von <code>hashCode</code> aus <code>Object</code> so gut wie immer eine andere Zahl als ①, denn diese Fassung schaut nicht auf den Inhalt. Deshalb fragt das <code>HashSet</code> gar nicht nach <code>equals</code>, und ② kommt hinein.');
+            a.aus('2').schritt(11, 'Ausgabe 2: zwei Lampen mit der Kennung „L1“ in einer Menge.');
+            return a.schritte;
+          }
+          a.schritt(9, '<code>lamps.add(a)</code>: Bevor das <code>HashSet</code> etwas aufnimmt, fragt es das Objekt nach seiner Zahl: <code>a.hashCode()</code>.');
+          a.bereich('hashCode()', 'Device.java').setze('this', { ref: '1' }).methode('1', 'Device', 'hashCode()')
+            .schritt(24, '<code>Lamp</code> hat kein eigenes <code>hashCode</code>. Es läuft die Fassung aus <code>Device</code>, für die Lampe ①. Die Zahl von „L1“ ist 2405.', { gibt: 2405 });
+          a.verlasse().methode('1', null).hinzu('S', { ref: '1' })
+            .schritt(9, 'Mit der Zahl 2405 sucht das <code>HashSet</code> einen Platz für ①. Dort liegt noch nichts. ① kommt hinein, <code>equals</code> wird dafür nicht gebraucht.');
+          a.schritt(10, '<code>lamps.add(b)</code>: Wieder fragt das <code>HashSet</code> zuerst nach der Zahl: <code>b.hashCode()</code>.');
+          a.bereich('hashCode()', 'Device.java').setze('this', { ref: '2' }).methode('2', 'Device', 'hashCode()')
+            .schritt(24, 'Dieselbe Kennung, also dieselbe Zahl: 2405.', { gibt: 2405 });
+          a.verlasse().methode('2', null)
+            .schritt(10, 'Unter 2405 liegt schon ①. Jetzt fragt das <code>HashSet</code>: Ist ② gleich ①? Es ruft <code>b.equals(a)</code> auf.');
+          a.bereich('equals(…)', 'Device.java').setze('this', { ref: '2' }).setze('o', { ref: '1' }, 'Object').methode('2', 'Device', 'equals(…)')
+            .schritt(14, '<code>this</code> zeigt auf ②, <code>o</code> auf ①. Der Parameter hat den Typ <code>Object</code>, das Objekt dahinter ist eine <code>Lamp</code>. Dass eine Variable vom Typ der Oberklasse auf ein Objekt der Unterklasse zeigen darf, erklärt Kapitel 23 genauer.');
+          a.schritt(15, 'Ist <code>o</code> ein Gerät? <code>o</code> zeigt auf eine Lampe, und eine Lampe ist ein Gerät. Also: ' + urteil('!(o instanceof Device)', false) + '. Java überspringt den Block.', { teil: 'orange' });
+          a.setze('other', { ref: '1' })
+            .schritt(18, '<code>other</code> zeigt auf dasselbe Objekt ① wie <code>o</code>. <code>instanceof</code> fragt, ob das Objekt ein <code>Device</code> ist, und <code>(Device) o</code> behandelt es danach als <code>Device</code>. Lass das erst einmal so stehen, Kapitel 23 erklärt beides.', { skip: [16] });
+          a.schritt(19, '<code>id</code> ist die Kennung von ② („L1“), <code>other.id</code> die von ① („L1“). <code>equals</code> von <code>String</code> vergleicht den Inhalt: <code>true</code>.', { gibt: true });
+          a.verlasse().methode('2', null)
+            .schritt(10, '<code>equals</code> hat <code>true</code> geliefert: ② gilt als gleich ①. <code>add</code> nimmt ② nicht auf.');
+          a.aus('1').schritt(11, 'Ausgabe 1: Die Menge enthält nur eine Lampe „L1“.');
+          return a.schritte;
+        }
+      }
+    },
+
+    fehler: [
+      { titel: 'Der Konstruktor der Unterklasse ruft super(…) nicht auf',
+        code: ['public class Fridge extends Device {', '    public Fridge(String id, String room) {', '        switchOn();', '    }', '}'], rot: [2],
+        meldung: 'Implicit super constructor Device() is undefined. Must explicitly invoke another constructor',
+        text: '<p>„Implicit“ heißt „unsichtbar eingesetzt“. Hier fehlt <code>super(…)</code>. Deshalb setzt Java selbst <code>super()</code> ohne Werte ein. <code>Device</code> hat aber keinen Konstruktor ohne Parameter, nur einen mit drei. Schreib als erste Zeile des Konstruktors <code>super(id, room, 90);</code>.</p><p>Hat die Klasse gar keinen Konstruktor, steht die Meldung am Klassennamen: <span class="meldung">Implicit super constructor Device() is undefined for default constructor. Must define an explicit constructor</span>. Die Behebung ist dieselbe: Schreib einen Konstruktor mit <code>super(…)</code>.</p>' },
+      { titel: 'In der Unterklasse ein private Attribut lesen',
+        code: ['public void dim() {', '    if (on) {', '        watts = 6;', '    }', '}'], rot: [2],
+        meldung: 'The field Device.on is not visible',
+        text: '<p>Die Methode steht in <code>Lamp</code>. <code>on</code> ist <code>private</code> in <code>Device</code>. Die Lampe hat das Attribut zwar, aber ihr Code darf es nicht benutzen. Nimm die geerbte Methode: <code>if (isOn()) {</code>. Zeile 3 ist in Ordnung, denn <code>watts</code> ist <code>protected</code>.</p>' },
+      { titel: 'Ein Tippfehler im Namen der überschriebenen Methode',
+        code: ['@Override', 'public void switchon() {', '    super.switchOn();', '    volume = 40;', '}'], rot: [2],
+        meldung: 'The method switchon() of type Speaker must override or implement a supertype method',
+        text: '<p>Die Methode in <code>Speaker</code> heißt <code>switchon</code> statt <code>switchOn</code>. Damit überschreibt sie nichts, sondern ist eine neue Methode. Der Teil „must override“ heißt: Wegen <code>@Override</code> muss sie eine geerbte Methode überschreiben. Ohne <code>@Override</code> gäbe es keine Meldung, und beim Einschalten liefe still weiter die Fassung aus <code>Device</code>: Die Lautstärke bliebe 0. Genau davor schützt dich <code>@Override</code>. Schreib den Kopf genau wie in der Oberklasse ab.</p>' },
+      { titel: 'super(…) steht nicht in der ersten Zeile',
+        code: ['public Fridge(String id, String room) {', '    switchOn();', '    super(id, room, 90);', '}'], rot: [3],
+        meldung: "The Java feature 'Flexible Constructor Bodies' is only available with source level 25 and above",
+        text: '<p>Die Meldung klingt, als bräuchtest du eine neuere Java-Version. Den Teil mit „level 25“ überliest du. Gemeint ist: In diesem Projekt (Java 21) muss <code>super(…)</code> die erste Anweisung im Konstruktor sein. Im Terminal sagt javac es deutlicher: <span class="meldung">call to super must be first statement in constructor</span>.</p><p>Tausch die beiden Zeilen: zuerst <code>super(id, room, 90);</code>, dann <code>switchOn();</code>. Das passt auch zur Reihenfolge aus Lauf 1: Erst muss der Teil aus <code>Device</code> fertig sein, bevor du das Gerät einschaltest.</p>' },
+      { titel: 'equals überschrieben, hashCode vergessen',
+        code: ['@Override', 'public boolean equals(Object o) {', '    if (!(o instanceof Device)) {', '        return false;', '    }', '    Device other = (Device) o;', '    return id.equals(other.id);', '}'],
+        meldung: '2', quelle: 'Ausgabe',
+        text: '<p>Hier unterstreicht VS Code nichts rot. Das Programm aus Lauf 3 läuft auch, gibt aber 2 aus statt 1: Zwei Lampen „L1“ stehen in der Menge. Das <code>HashSet</code> fragt zuerst <code>hashCode</code>. Das kommt noch aus <code>Object</code> und liefert für die beiden Lampen so gut wie immer verschiedene Zahlen. Bei verschiedenen Zahlen fragt das <code>HashSet</code> gar nicht mehr nach <code>equals</code>.</p><p>Schreib zu <code>equals</code> immer auch <code>hashCode</code>, aus denselben Attributen: <code>return id.hashCode();</code>.</p>' }
+    ],
+
+    fragen: [
+      { art: 'zeile', frage: 'Fridge erbt von Device. Eine Zeile im Konstruktor unterstreicht VS Code rot. Klick auf sie.',
+        code: ['public class Fridge extends Device {', '    public Fridge(String id, String room) {', '        super(id, room, 90);', '        watts = 100;', '        on = true;', '    }', '}'],
+        ok: 5,
+        richtig: 'Richtig. <code>on</code> ist <code>private</code> in <code>Device</code>. Code in <code>Fridge</code> darf es nicht benutzen. VS Code meldet: „The field Device.on is not visible“. Schreib stattdessen <code>switchOn();</code>.',
+        falsch: 'Diese Zeile ist in Ordnung. Schau, welches Attribut in <code>Device</code> <code>private</code> ist und welches <code>protected</code>.',
+        warum: { 4: 'Diese Zeile ist in Ordnung. <code>watts</code> ist <code>protected</code>: sichtbar in der Klasse, im selben Paket und in allen Unterklassen. <code>Fridge</code> darf es ändern.',
+                 3: 'Diese Zeile ist richtig. Sie steht als erste im Konstruktor und gibt drei Werte an den Konstruktor von <code>Device</code>.' } },
+      { art: 'wahl', frage: 'Ein Netzteil c ist an und hat 60 Watt. Im Ruhezustand braucht es zusätzlich 2 Wattstunden. Was passiert bei c.wattHours(120)?',
+        code: ['public class PowerAdapter extends Device {', '    // Konstruktor weggelassen', '', '    @Override', '    public int wattHours(int minutes) {', '        return super.wattHours(minutes) + 2;', '    }', '}'],
+        optionen: [
+          { t: 'Es läuft nur wattHours aus Device. Ergebnis 120.', warum: 'Das Objekt ist ein <code>PowerAdapter</code>, und <code>PowerAdapter</code> hat eine eigene Fassung. Die läuft. Erst darin ruft <code>super.wattHours(minutes)</code> die Fassung aus <code>Device</code> auf.' },
+          { t: 'Es läuft wattHours aus PowerAdapter. Darin rechnet super.wattHours(120) in Device 120. Ergebnis 122.', ok: true, warum: 'Richtig. Das Objekt entscheidet: Es läuft die Fassung aus <code>PowerAdapter</code>. <code>super.wattHours(120)</code> liefert 60 * 120 / 60 = 120, dazu kommen 2: 122.' },
+          { t: 'Es läuft wattHours aus PowerAdapter und danach von selbst noch die aus Device. Ergebnis 242.', warum: 'Java ruft die geerbte Fassung nie von selbst dazu. Sie läuft nur, weil <code>super.wattHours(minutes)</code> im Rumpf steht, und ihr Ergebnis geht in die Rechnung ein: 120 + 2 = 122.' }
+        ] },
+      { art: 'luecke', frage: 'Der Lautsprecher soll beim Einschalten zuerst machen, was jedes Gerät macht. Was fehlt in der Lücke?',
+        code: ['@Override', 'public void switchOn() {', '    ___.switchOn();', '    volume = 40;', '}'], ok: ['super'], proben: ['this', 'super', 'Device'],
+        falschBei: { 'this': 'Mit <code>this.switchOn()</code> ruft die Methode sich selbst auf, immer wieder, bis Java abbricht. Gemeint ist die geerbte Fassung aus der Oberklasse.',
+                     'Device': '<code>switchOn</code> gehört zu einem Objekt, nicht zur Klasse (kein <code>static</code>). Deshalb geht <code>Device.switchOn()</code> nicht. Für die geerbte Fassung desselben Objekts gibt es ein eigenes Wort.' },
+        richtig: 'Stimmt. <code>super.switchOn()</code> ruft die geerbte Fassung aus <code>Device</code> auf. Danach ergänzt <code>Speaker</code> die Lautstärke.',
+        falsch: 'Das passt noch nicht. Gesucht ist das Wort, mit dem eine Unterklasse die geerbte Fassung einer Methode aufruft.' },
+      { art: 'wahl', frage: 'Welcher Methodenkopf überschreibt equals aus Object wirklich?', mono: true,
+        optionen: [
+          { t: 'public boolean equals(Device other)', warum: 'Der Parametertyp ist anders als in <code>Object</code>. Das ist eine neue Methode, keine überschriebene. Mit <code>@Override</code> darüber meldet VS Code: „The method equals(Device) of type Device must override or implement a supertype method“. Ohne <code>@Override</code> merkst du es nicht, und das <code>HashSet</code> fragt weiter die Fassung aus <code>Object</code>.' },
+          { t: 'public boolean equals(Object o)', ok: true, warum: 'Richtig. Derselbe Kopf wie in <code>Object</code>: Name <code>equals</code>, ein Parameter vom Typ <code>Object</code>, Rückgabetyp <code>boolean</code>.' },
+          { t: 'public boolean equal(Object o)', warum: 'Der Name heißt <code>equal</code>, ohne s. Das ist eine neue Methode mit anderem Namen. Überschreiben verlangt denselben Methodenkopf, Buchstabe für Buchstabe.' }
+        ] },
+      { art: 'wahl', frage: 'Denk an Lauf 1. Welchen Wert hat brightness, während der Konstruktor von Device läuft?',
+        optionen: [
+          { t: '0', ok: true, warum: 'Richtig. Nach <code>new</code> haben alle Attribute ihren Standardwert, für <code>int</code> ist das 0. Den Startwert 100 aus der Deklaration bekommt <code>brightness</code> erst, wenn <code>super(…)</code> fertig ist.' },
+          { t: '100', warum: 'In der Deklaration steht zwar <code>= 100</code>. Diesen Startwert bekommt <code>brightness</code> aber erst nach <code>super(…)</code>. Während <code>Device</code> seinen Teil füllt, steht dort noch der Standardwert 0.' },
+          { t: 'brightness gibt es dann noch nicht', warum: 'Doch: <code>new</code> legt die ganze Karte auf einmal an, mit allen Attributen aus beiden Klassen. Nur die Werte kommen nacheinander. Während <code>Device</code> läuft, hat <code>brightness</code> den Standardwert 0.' }
+        ] },
+      { art: 'zuordnen', frage: 'Was bedeutet welches Wort? Ordne zu.',
+        paare: [
+          ['extends', 'steht im Klassenkopf vor der Oberklasse', '<code>extends</code> steht im Klassenkopf: <code>class Lamp extends Device</code>.'],
+          ['super(id, room, 90);', 'ruft den Konstruktor der Oberklasse auf', 'Mit runden Klammern direkt hinter <code>super</code> ist der Konstruktor der Oberklasse gemeint.'],
+          ['super.wattHours(minutes)', 'ruft die geerbte Fassung einer Methode auf', 'Mit Punkt und Methodenname hinter <code>super</code> ist die geerbte Fassung einer Methode gemeint.'],
+          ['@Override', 'lässt Java prüfen, dass die Methode eine geerbte überschreibt'],
+          ['protected', 'sichtbar in der Klasse, im selben Paket und in allen Unterklassen']
+        ],
+        richtig: 'Alles richtig zugeordnet.', falsch: 'Noch nicht ganz.' }
+    ],
+
+    aufgaben: [
+      { titel: 'Aufgabe 1: Die Lampe dimmen', datei: 'Lamp.java, Methode setBrightness', befehl: './gradlew test --tests "*k22.LampTest"',
+        text: '<p>Die Methode <code>setBrightness(int percent)</code> stellt die Helligkeit der Lampe in Prozent ein. Schreib sie in dieser Reihenfolge:</p><ol><li>Prüf zuerst die Vorbedingung (Kapitel 19): Ist <code>percent</code> kleiner als 0 oder größer als 100, wirf eine <code>IllegalArgumentException</code> mit dem Text <code>"Erlaubt sind 0 bis 100 Prozent"</code>. Dann ändert sich nichts.</li><li>Setz <code>brightness</code> auf <code>percent</code>.</li><li>Setz die geerbte Leistung <code>watts</code> passend zur Helligkeit: Höchstleistung <code>MAX_WATTS</code> mal Prozent, geteilt durch 100. Das darfst du, weil <code>watts</code> in <code>Device</code> <code>protected</code> ist.</li><li>Bei 0 Prozent schaltest du die Lampe mit der geerbten Methode <code>switchOff()</code> aus. Sonst gilt: Ist die Lampe aus, schaltest du sie mit <code>switchOn()</code> ein.</li></ol><table><tr><th>Aufruf</th><th>danach</th></tr><tr><td><code>setBrightness(50)</code></td><td>an, 6 Watt, in 60 Minuten 6 Wattstunden</td></tr><tr><td><code>setBrightness(75)</code></td><td>an, 9 Watt</td></tr><tr><td><code>setBrightness(0)</code></td><td>aus, 0 Watt</td></tr><tr><td><code>setBrightness(101)</code></td><td>Exception, alles bleibt, wie es war</td></tr></table><p>Die Zeile <code>public void setBrightness(int percent) {</code> bleibt unverändert.</p>',
+        tipps: ['<code>on</code> kannst du in <code>Lamp</code> nicht lesen, es ist <code>private</code> in <code>Device</code>. Frag mit der geerbten Methode <code>isOn()</code>. „Ist die Lampe aus?“ heißt in Java <code>!isOn()</code>.', 'Erst malnehmen, dann teilen: <code>MAX_WATTS * percent / 100</code>. Andersherum ergibt <code>percent / 100</code> bei ganzen Zahlen fast immer 0 (Kapitel 14). Für den Schluss brauchst du ein <code>if</code> mit <code>else if</code>.'],
+        loesung: ['public void setBrightness(int percent) {', '    if (percent < 0 || percent > 100) {', '        throw new IllegalArgumentException("Erlaubt sind 0 bis 100 Prozent");', '    }',
+          '    brightness = percent;', '    watts = MAX_WATTS * percent / 100;', '    if (percent == 0) {', '        switchOff();', '    } else if (!isOn()) {', '        switchOn();', '    }', '}'] },
+      { titel: 'Aufgabe 2: Ein Kühlschrank läuft immer', datei: 'neue Datei Fridge.java im Ordner k22', befehl: './gradlew test --tests "*k22.FridgeTest"',
+        text: '<p>Diese Datei gibt es noch nicht. Leg im Ordner <code>k22</code> die Klasse <code>Fridge</code> an. Hier verlangt die Aufgabe ausdrücklich einen Klassenkopf mit <code>extends</code>: Ein Kühlschrank ist ein Gerät, also erbt <code>Fridge</code> von <code>Device</code>.</p><ol><li>Konstruktor <code>Fridge(String id, String room)</code>: Er gibt die Kennung, den Raum und die feste Leistung 90 Watt an den Konstruktor von <code>Device</code> weiter. Danach schaltet er den Kühlschrank mit der geerbten Methode <code>switchOn()</code> ein.</li><li>Überschreib <code>switchOff()</code>: Ein Kühlschrank bleibt an. Die Methode wirft eine <code>IllegalStateException</code> mit dem Text <code>"Ein Kühlschrank bleibt an"</code> und ändert nichts.</li><li>Überschreib <code>wattHours(int minutes)</code>: Der Kompressor läuft nur ein Drittel der Zeit. Ruf die geerbte Fassung auf und gib ein Drittel ihres Ergebnisses zurück. Beispiel: In 60 Minuten rechnet <code>Device</code> 90 Wattstunden, <code>Fridge</code> liefert 30.</li></ol><p><code>Fridge</code> bekommt keine eigenen Attribute. Das Neue an ihr ist ihr Verhalten. Der Test prüft auch, dass <code>wattHours</code> in <code>Fridge</code> die geerbte Fassung mit <code>super.wattHours(</code> aufruft. Solange es die Klasse nicht gibt, sind alle Tests von <code>FridgeTest</code> rot.</p>',
+        tipps: ['Rechtsklick im Explorer auf den Ordner <code>k22</code>, dann „New Java File“ und „Class...“. Tippe <code>Fridge</code> und drück <kbd>Enter</kbd>. Ergänze im Klassenkopf <code>extends Device</code>. Bis der Konstruktor mit <code>super(…)</code> dasteht, unterstreicht VS Code den Klassennamen rot. Das ist der erste Fehler aus der Liste oben.', 'Die Köpfe der beiden überschriebenen Methoden schreibst du genau so ab, wie sie in <code>Device</code> stehen. Darüber steht jeweils <code>@Override</code>. In <code>wattHours</code> reicht eine Zeile mit <code>return</code>.'],
+        loesung: [{ datei: 'Fridge.java', code: ['package de.phl.crashkurs.k22;', '', 'public class Fridge extends Device {', '', '    public Fridge(String id, String room) {', '        super(id, room, 90);', '        switchOn();', '    }', '',
+          '    @Override', '    public void switchOff() {', '        throw new IllegalStateException("Ein Kühlschrank bleibt an");', '    }', '',
+          '    @Override', '    public int wattHours(int minutes) {', '        return super.wattHours(minutes) / 3;', '    }', '}'] }] },
+      { titel: 'Aufgabe 3: Gleiche Kennung, gleiches Gerät', datei: 'Device.java, Methoden equals und hashCode', befehl: './gradlew test --tests "*k22.DeviceTest"',
+        text: '<p>Zwei Geräte mit derselben Kennung sind dasselbe Gerät, auch wenn Raum und Leistung verschieden sind. Ganz unten in <code>Device.java</code> stehen <code>equals</code> und <code>hashCode</code> schon mit <code>@Override</code>. In <code>equals</code> sind die ersten Zeilen vorgegeben: <code>instanceof</code> fragt, ob das Objekt ein <code>Device</code> ist, und <code>(Device) o</code> behandelt es danach als <code>Device</code>. Lass das erst einmal so stehen, Kapitel 23 erklärt beides.</p><ol><li>In <code>equals</code>: Ersetz die Zeile mit <code>return super.equals(o);</code>. Vergleich stattdessen die Kennung dieses Geräts mit der Kennung von <code>other</code>. Texte vergleichst du mit <code>equals</code> (Kapitel 14).</li><li>In <code>hashCode</code>: Ersetz die Zeile mit <code>return super.hashCode();</code>. Gib stattdessen die Zahl zurück, die die Kennung selbst liefert.</li></ol><p>Versuch es zuerst, ohne oben nachzuschauen. <code>Lamp</code> erbt beide Methoden. Der Test prüft deshalb auch Lampen und ob ein <code>HashSet</code> zwei Geräte mit derselben Kennung nur einmal aufnimmt. Er baut die Kennungen erst beim Laufen zusammen. Ein Vergleich mit <code>==</code> fällt dann auf.</p><p>Am Anfang unterstreicht VS Code <code>other</code> gelb: <span class="meldung warnung">The value of the local variable other is not used</span>. Das ist nur eine Warnung. Sie verschwindet, sobald du <code>other</code> in der letzten Zeile benutzt.</p>',
+        tipps: ['<code>other.id</code> ist die Kennung des anderen Geräts. Du darfst sie lesen, obwohl <code>id</code> <code>private</code> ist: Dein Code steht in <code>Device</code>.', 'Ein <code>String</code> hat schon ein eigenes <code>hashCode</code>, und gleiche Texte liefern dieselbe Zahl. Gib in <code>hashCode</code> das Ergebnis von <code>id.hashCode()</code> zurück.'],
+        loesung: ['@Override', 'public boolean equals(Object o) {', '    if (!(o instanceof Device)) {', '        return false;', '    }', '    Device other = (Device) o;', '    return id.equals(other.id);', '}', '',
+          '@Override', 'public int hashCode() {', '    return id.hashCode();', '}'] }
+    ]
+  });
+})();
+</script>
+</body>
+</html>
