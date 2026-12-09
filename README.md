@@ -19,8 +19,8 @@ Du arbeitest in deiner eigenen Kopie. Hier kannst du nichts kaputt machen, und n
 
 | Ordner | Inhalt |
 |---|---|
-| `src/main/java/de/phl/crashkurs/k01` … `k24` | Die Aufgaben, ein Ordner je Kapitel. Hier schreibst du deinen Code. |
-| `src/test/java/de/phl/crashkurs/k01` … `k24` | Die Tests, ein Ordner je Kapitel. Diese Dateien änderst du nicht. |
+| `src/main/java/de/phl/crashkurs/k01` … `k31` | Die Aufgaben, ein Ordner je Kapitel. Hier schreibst du deinen Code. |
+| `src/test/java/de/phl/crashkurs/k01` … `k31` | Die Tests, ein Ordner je Kapitel. Diese Dateien änderst du nicht (Ausnahme: In Kapitel 30 und 31 schreibst du eigene Testklassen, die Aufgabe sagt dir, welche). |
 
 Jedes Kapitel hat einen eigenen Ordner: `k01` gehört zu Kapitel 1, `k02` zu Kapitel 2 und so weiter.
 
@@ -50,6 +50,13 @@ Jedes Kapitel hat einen eigenen Ordner: `k01` gehört zu Kapitel 1, `k02` zu Kap
 | 22 | Vererbung |
 | 23 | Abstrakte Klassen und Polymorphie |
 | 24 | Interfaces |
+| 25 | Eigene Generics und Iteratoren |
+| 26 | Lambdas |
+| 27 | Streams |
+| 28 | Klassendiagramme |
+| 29 | Sequenzdiagramme |
+| 30 | Eigene Tests schreiben |
+| 31 | Alles zusammen 2 |
 
 In jeder Aufgabendatei steht ein Hinweis mit `TODO` (ein Kommentar im Code). Genau dort schreibst du deine Lösung hin.
 
@@ -80,5 +87,5 @@ Fahr mit der Maus über die rote Stelle. VS Code zeigt dir dann eine Fehlermeldu
 ## Drei Regeln, die dir Ärger ersparen
 
 1. Ändere nur das, was zwischen den geschweiften Klammern einer Methode (eines benannten Programmteils) steht. Die Zeile mit dem Namen der Methode, zum Beispiel `public String warning() {`, bleibt unverändert. Nur wenn die Aufgabe es ausdrücklich verlangt, etwa „lege die Klasse … neu an“ oder „ergänze `extends …`“, schreibst oder änderst du genau diesen Kopf, genau so wie verlangt (ab Kapitel 22).
-2. Ändere keine Testdateien.
+2. Ändere keine Testdateien. Nur in Kapitel 30 und 31 schreibst du eigene Tests in die Testklasse, die die Aufgabe nennt. Dateien, die mit `Broken` beginnen, sowie `K30Pruefung`, `K31Pruefung` und die Klassen auf `…TestCheck` gehören zu den Prüftests des Kurses: Sie sind absichtlich fehlerhaft oder prüfen deine Tests. Du änderst sie nicht.
 3. Starte den Test nach jeder kleinen Änderung. So siehst du sofort, ob dein letzter Schritt gestimmt hat.

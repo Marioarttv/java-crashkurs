@@ -46,7 +46,14 @@ var Kurs = (function () {
     { nr: 21, titel: 'Unveränderlich und Optional', teil: 'H', aufgaben: 3, sichtbar: true },
     { nr: 22, titel: 'Vererbung', teil: 'I', aufgaben: 3, sichtbar: true },
     { nr: 23, titel: 'Abstrakte Klassen und Polymorphie', teil: 'I', aufgaben: 3, sichtbar: true },
-    { nr: 24, titel: 'Interfaces', teil: 'I', aufgaben: 3, sichtbar: true }
+    { nr: 24, titel: 'Interfaces', teil: 'I', aufgaben: 3, sichtbar: true },
+    { nr: 25, titel: 'Eigene Generics und Iteratoren', teil: 'I', aufgaben: 3, sichtbar: true },
+    { nr: 26, titel: 'Lambdas', teil: 'J', aufgaben: 3, sichtbar: true },
+    { nr: 27, titel: 'Streams', teil: 'J', aufgaben: 3, sichtbar: true },
+    { nr: 28, titel: 'Klassendiagramme', teil: 'K', aufgaben: 3, sichtbar: true },
+    { nr: 29, titel: 'Sequenzdiagramme', teil: 'K', aufgaben: 2, sichtbar: true },
+    { nr: 30, titel: 'Eigene Tests schreiben', teil: 'K', aufgaben: 3, sichtbar: true },
+    { nr: 31, titel: 'Alles zusammen 2', teil: 'L', aufgaben: 5, sichtbar: true }
   ];
   function zwei(n) { return (n < 10 ? '0' : '') + n; }
   // stand: bei neu geschriebenen Aufgaben erhöhen, damit alte Häkchen (localStorage) nicht für die neuen Aufgaben gelten.
@@ -914,7 +921,7 @@ var Kurs = (function () {
         var pruefeR = function () {
           var gut = ord.every(function (_, p) { return passt(p); });
           zeichne(true);
-          melde(gut, gut ? f.richtig : f.falsch);
+          melde(gut, gut ? (f.richtig || 'Richtig. Alle Zeilen stehen am richtigen Platz.') : (f.falsch || 'Die rot markierten Zeilen stehen noch am falschen Platz.'));
         };
         var rr = el('div', 'antworten'); rr.appendChild(knopf('knopf haupt', 'Prüfen', pruefeR)); box.appendChild(rr);
         api.setzeOrdnung = function (o) { ord = o.slice(); zeichne(false); };

@@ -1,0 +1,348 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kapitel 25: Eigene Generics und Iteratoren – Java-Crashkurs</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:ital,wght@0,400;0,700;1,400&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="kurs.css">
+</head>
+<body>
+<main class="kurs">
+
+  <p class="vorwissen">Das solltest du schon kennen: Typparameter wie bei <code>ArrayList&lt;String&gt;</code>, den Iterator mit <code>hasNext()</code> und <code>next()</code> und die <code>NoSuchElementException</code> aus Kapitel 16, die <code>IllegalStateException</code> aus Kapitel 19, Interfaces und <code>implements</code> aus Kapitel 24 und <code>Integer</code> mit Autoboxing aus Kapitel 14.</p>
+
+  <p>Bei einem Umzug kommt alles in Kisten. Auf jede Kiste klebst du einen Zettel, was hineindarf: „Geschirr“, „Bücher“, „Kabel“. Die Kisten selbst sind alle gleich gebaut. Nur der Zettel ist verschieden.</p>
+  <p>Bei diesem Umzug passt in jede Kiste genau ein Ding: ein Teller, eine Lampe, die Notiz mit dem Zählerstand vom Stromzähler. Für Java heißt das: Eine Kiste für einen Text und eine Kiste für eine Zahl sollen nach demselben Bauplan entstehen. Der Bauplan lässt offen, was hineinkommt. Das legt erst fest, wer eine Kiste anlegt.</p>
+
+  <h2>Eine Klasse mit Platzhalter: Box&lt;T&gt;</h2>
+  <p>Eine <strong>generische Klasse</strong> ist eine Klasse mit Typparameter <code>&lt;T&gt;</code>; den echten Typ legt erst fest, wer sie benutzt. Den Typparameter kennst du aus Kapitel 16: <code>ArrayList&lt;String&gt;</code>. Jetzt schreibst du so eine Klasse selbst. So sieht die Kiste aus:</p>
+  <div class="code" data-code='public class «pink:Box»«typ:<T>» {
+    private «typ:T» item;
+
+    public void pack(«typ:T» thing) {
+        item = thing;
+    }
+
+    public «typ:T» unpack() {
+        «typ:T» thing = item;
+        item = null;
+        return thing;
+    }
+}'></div>
+
+  <div class="aufbau">
+    <div class="teil" data-farbe="pink"><span class="stueck">Box</span><span class="heisst"><b>Der Name</b>Die Klasse heißt <code>Box</code>, die Datei <code>Box.java</code>.</span></div>
+    <div class="teil" data-farbe="typ"><span class="stueck">&lt;T&gt;</span><span class="heisst"><b>Der Typparameter</b>Ein Platzhalter für einen Typ. <code>T</code> steht für „Typ“.</span></div>
+    <div class="teil" data-farbe="typ"><span class="stueck">T item</span><span class="heisst"><b>T im Rumpf</b>Überall, wo der Typ des Dings gemeint ist, steht <code>T</code>.</span></div>
+  </div>
+
+  <p class="vorlesen">Eine <span class="t-pink"><code>Box</code></span> für Dinge vom Typ <span class="t-typ"><code>T</code></span>. Was <span class="t-typ"><code>T</code></span> ist, sagt, wer die Kiste anlegt.</p>
+  <p>Wer <code>Box&lt;String&gt;</code> schreibt, bekommt eine Kiste, in der überall <code>String</code> steht, wo im Bauplan <code>T</code> steht: <code>pack</code> nimmt einen <code>String</code>, <code>unpack</code> liefert einen <code>String</code>. Bei <code>Box&lt;Integer&gt;</code> steht überall <code>Integer</code>. Rechts vom <code>=</code> reichen leere spitze Klammern: <code>new Box&lt;&gt;()</code>. Java nimmt den Typ von links.</p>
+  <p>Im Lauf entstehen eine Kiste für Geschirr und eine für den Zählerstand. Die Karten tragen den Typ im Titel. Diese Kiste ist vereinfacht: Sie prüft nicht, ob sie leer oder voll ist. Das ist Aufgabe 1.</p>
+
+  <div id="lauf1"></div>
+
+  <p>Derselbe Code aus <code>Box.java</code> lief für beide Kisten. Bei <code>dishes</code> stand <code>T</code> für <code>String</code>, bei <code>meter</code> für <code>Integer</code>. In Zeile 8 von <code>Main.java</code> kam ein <code>Integer</code> heraus, und Java hat ihn von selbst in ein <code>int</code> ausgepackt (Autoboxing, Kapitel 14).</p>
+
+  <h3>Zwei Typparameter und die Grenzen</h3>
+  <p>Eine Klasse darf auch mehrere Typparameter haben, durch Komma getrennt. Das kennst du schon: <code>HashMap&lt;String, Integer&gt;</code> aus Kapitel 18 hat zwei, einen für den Schlüssel und einen für den Wert. In der Dokumentation heißen sie <code>K</code> und <code>V</code>.</p>
+  <p>Drei Dinge gehen mit Typparametern nicht:</p>
+  <ul>
+    <li>In spitze Klammern kommen keine primitiven Typen: <code>Box&lt;Integer&gt;</code>, nicht <code>Box&lt;int&gt;</code>. Das ist dieselbe Regel wie bei <code>ArrayList&lt;int&gt;</code> in Kapitel 14.</li>
+    <li><code>new T()</code> geht nicht. Beim Laufen weiß Java nicht mehr, wofür <code>T</code> steht.</li>
+    <li>Eine statische Methode kann das <code>T</code> der Klasse nicht benutzen, denn <code>T</code> gehört zu einer einzelnen Kiste. Sie braucht ein eigenes <code>&lt;T&gt;</code>. Wie das aussieht, steht weiter unten.</li>
+  </ul>
+
+  <h2>Ohne spitze Klammern: der Raw Type</h2>
+  <p>Du darfst <code>Box</code> auch ohne spitze Klammern schreiben. Das heißt <strong>Raw Type</strong>: eine generische Klasse, ohne spitze Klammern benutzt; Java warnt, und Fehler zeigen sich erst beim Laufen. „Raw“ heißt „roh“. Ohne Typ steht <code>T</code> für irgendein Objekt, und Java prüft nichts mehr.</p>
+  <p>Im Lauf soll in die Kiste <code>labelBox</code> ein Text für den Aufkleber. Probier beide Schreibweisen. Ohne Klammern legt jemand aus Versehen die Zahl 12 hinein.</p>
+
+  <div id="lauf2"></div>
+
+  <p>Ohne Klammern kompiliert das Programm. VS Code unterstreicht <code>Box</code> und auch <code>pack(12)</code> nur gelb (die Warnungen stehen unten bei den Fehlern). Der Fehler steckt in Zeile 4, aber das Programm bricht erst in Zeile 5 ab, beim Cast. In einem großen Programm liegen diese Zeilen weit auseinander, und du suchst lange.</p>
+  <p>Mit <code>Box&lt;String&gt;</code> kann dir das nicht passieren: <code>labelBox.pack(12)</code> unterstreicht VS Code sofort rot, noch bevor das Programm läuft. Und beim Auspacken brauchst du keinen Cast. Schreib deshalb immer den Typ in spitze Klammern.</p>
+
+  <h2>Eine Methode mit eigenem Typparameter</h2>
+  <p>Auch eine einzelne Methode kann einen Platzhalter haben. Eine <strong>generische Methode</strong> ist eine Methode mit eigenem Typparameter <code>&lt;T&gt;</code> vor dem Rückgabetyp. Diese Hilfsmethode steht in einer Klasse <code>Helper</code>. Sie packt ein Ding in eine neue Kiste und gibt die Kiste zurück:</p>
+  <div class="code" data-code='public static «typ:<T>» «typ:Box<T>» «pink:boxed»(«typ:T» thing) {
+    Box<T> box = new Box<>();
+    box.pack(thing);
+    return box;
+}'></div>
+  <p>Das erste <code>&lt;T&gt;</code> sagt: Diese Methode hat einen Platzhalter <code>T</code>. Danach kommt der Rückgabetyp <code>Box&lt;T&gt;</code>. Was <code>T</code> ist, setzt Java bei jedem Aufruf aus dem Argument ein: <code>Box&lt;String&gt; b = Helper.boxed("Teller");</code> liefert eine <code>Box&lt;String&gt;</code>, <code>Helper.boxed(4711)</code> eine <code>Box&lt;Integer&gt;</code>. Du kannst den Typ auch ausdrücklich davor schreiben, <code>Helper.&lt;String&gt;boxed("Teller")</code>. Nötig ist das fast nie.</p>
+
+  <h2>Wenn dir der Typ egal ist: die Wildcard</h2>
+  <p>Manchmal spielt der Typ keine Rolle. Eine <strong>Wildcard</strong> ist <code>&lt;?&gt;</code>: Das Fragezeichen steht für „irgendein Typ“, wenn dir der Typ egal ist. Diese Methode packt eine Kiste aus und zeigt, was darin war, egal ob Text oder Zahl:</p>
+  <div class="code" data-code='public static void unpackAndShow(«typ:Box<?>» box) {
+    Object thing = box.unpack();
+    System.out.println("Ausgepackt: " + thing);
+}'></div>
+  <p>Aus einer <code>Box&lt;?&gt;</code> kommt nur ein <code>Object</code> heraus, denn Java weiß nicht, welcher Typ dahintersteht. Hineinlegen kannst du in eine <code>Box&lt;?&gt;</code> keinen Wert außer <code>null</code> (Fehler unten). Zum Anschauen, Zählen und Auspacken reicht das.</p>
+  <p>Besonders nützlich ist die Wildcard in einer Liste. In einem Umzugswagen stehen Kisten mit verschiedenen Zetteln: <code>List&lt;Box&lt;?&gt;&gt; truck</code> darf eine <code>Box&lt;String&gt;</code> und eine <code>Box&lt;Integer&gt;</code> zugleich enthalten. Eine <code>List&lt;Box&lt;String&gt;&gt;</code> ist dagegen eine andere Liste, nur für Kisten mit Text. Du kannst sie nicht dort übergeben, wo eine <code>List&lt;Box&lt;?&gt;&gt;</code> verlangt ist. Sonst könnte jemand über diesen Weg eine Kiste mit einer Zahl in die reine Textliste stellen.</p>
+  <div class="tabelle-rahmen"><table class="tabelle">
+    <tr><th>Du willst …</th><th>dann nimm</th></tr>
+    <tr><td>den Typ zurückbekommen, zum Beispiel eine <code>Box&lt;String&gt;</code> als Ergebnis</td><td>eine generische Methode mit <code>&lt;T&gt;</code></td></tr>
+    <tr><td>mit Kisten arbeiten, deren Typ dir egal ist, oder Kisten verschiedener Typen mischen</td><td>die Wildcard <code>&lt;?&gt;</code></td></tr>
+  </table></div>
+  <p>In der Dokumentation der Java-API (Kapitel 15) siehst du auch eine längere Form. Bei <code>List</code> steht zum Beispiel <code>boolean addAll(Collection&lt;? extends E&gt; c)</code>. <code>E</code> ist der Typparameter der Liste. Lies <code>? extends E</code> als „irgendein Typ, der <code>E</code> ist oder von <code>E</code> erbt“. Selbst schreiben musst du das nicht.</p>
+  <p>Jetzt kannst du Aufgabe 1 und 2 lösen. Der Rest des Kapitels gehört zu Aufgabe 3.</p>
+
+  <h2>Eigene Klassen in der for-each-Schleife: Iterable</h2>
+  <p>Beim Einräumen trägst du die Kisten von unten nach oben: Erdgeschoss, erster Stock, zweiter Stock. Eine Klasse <code>Staircase</code> (Treppenhaus) soll in einer for-each-Schleife stehen dürfen: <code>for (int floor : stairs)</code>. Das geht mit jedem Objekt, dessen Klasse ein bestimmtes Interface implementiert. <strong><code>Iterable</code></strong> ist das Interface für alles, was in einer for-each-Schleife stehen darf; es liefert mit <code>iterator()</code> einen Iterator.</p>
+  <p>Auch ein Interface kann einen Typparameter haben. <code>Iterable&lt;Integer&gt;</code> heißt: Die Schleife liefert <code>Integer</code>-Werte. Den Iterator kennst du aus Kapitel 16. Jetzt schreibst du ihn selbst, als Klasse, die <code>Iterator&lt;Integer&gt;</code> implementiert. Dafür braucht die Klasse zwei Methoden: <code>hasNext()</code> (gibt es noch etwas?) und <code>next()</code> (gib mir das Nächste). Weil das Interface <code>Iterator&lt;Integer&gt;</code> heißt, liefert <code>next()</code> einen <code>Integer</code>. Die for-each-Schleife ist nur eine Kurzform. In Wirklichkeit läuft diese <code>while</code>-Schleife aus Kapitel 16:</p>
+  <div class="code" data-code='Iterator<Integer> it = stairs.iterator();
+while (it.hasNext()) {
+    int floor = it.next();
+    System.out.println("Stock " + floor);
+}'></div>
+  <p>Warum zwei Klassen? <code>Staircase</code> ist das Treppenhaus. Der Iterator ist ein Lesezeichen, das sich merkt, bei welchem Stock eine Schleife gerade ist. Jede Schleife holt sich mit <code>iterator()</code> ein neues Lesezeichen. So können zwei Schleifen dasselbe Treppenhaus ablaufen, ohne sich zu stören. Im Lauf siehst du, wann die Schleife welche Methode aufruft. Wähl das oberste Stockwerk.</p>
+
+  <div id="lauf3"></div>
+
+  <p>Die Schleife hat <code>iterator()</code> genau einmal aufgerufen. Danach immer abwechselnd <code>hasNext()</code> und <code>next()</code>, bis <code>hasNext()</code> <code>false</code> lieferte. Ruft jemand <code>next()</code> auf, obwohl <code>hasNext()</code> <code>false</code> sagt, soll ein Iterator eine <code>NoSuchElementException</code> werfen. <code>UpIterator</code> lässt das der Kürze halber weg. In Aufgabe 3 gehört es dazu, nach demselben Muster wie bei <code>unpack</code> auf einer leeren Kiste.</p>
+
+  <div class="merke">
+    <h3>Sieben Regeln zum Merken</h3>
+    <ol>
+      <li><code>public class Box&lt;T&gt;</code>: <code>T</code> ist ein Platzhalter für einen Typ. Im Rumpf steht <code>T</code> überall, wo der Typ des Dings gemeint ist. Wer die Klasse benutzt, setzt den echten Typ ein: <code>Box&lt;String&gt; dishes = new Box&lt;&gt;();</code>.</li>
+      <li>In spitze Klammern kommen keine primitiven Typen: <code>Integer</code> statt <code>int</code>. <code>new T()</code> geht nicht.</li>
+      <li>Eine generische Methode hat ihr eigenes <code>&lt;T&gt;</code> vor dem Rückgabetyp. Java setzt <code>T</code> bei jedem Aufruf aus den Argumenten ein.</li>
+      <li>Die Wildcard <code>&lt;?&gt;</code> heißt „irgendein Typ“. Heraus kommt nur <code>Object</code>, hinein geht kein Wert außer <code>null</code>. Brauchst du den Typ zurück, nimm <code>&lt;T&gt;</code>; ist er dir egal, nimm <code>&lt;?&gt;</code>.</li>
+      <li>Schreib nie einen Raw Type. Ohne spitze Klammern warnt VS Code nur gelb, und der Fehler zeigt sich erst beim Laufen.</li>
+      <li>Eine Klasse, die <code>Iterable&lt;Integer&gt;</code> implementiert, schreibt <code>iterator()</code> und darf dann in einer for-each-Schleife stehen. <code>iterator()</code> liefert für jede Schleife einen neuen Iterator.</li>
+      <li>Ein eigener Iterator schreibt <code>hasNext()</code> und <code>next()</code>. Gibt es kein nächstes Element mehr, wirft <code>next()</code> eine <code>NoSuchElementException</code>.</li>
+    </ol>
+  </div>
+
+  <h2>Fünf häufige Fehler verstehen und beheben</h2>
+  <p>Meldungen zu Generics sind oft lang und enthalten spitze Klammern. Lies sie Stück für Stück: Welcher Typ wurde verlangt, welcher kam an?</p>
+  <div id="fehler"></div>
+
+  <h2>Kurz geprüft: Welcher Typ steht hinter T?</h2>
+  <p>Fünf kurze Aufgaben zum Mitdenken. Frag dich bei jeder: Wofür steht der Platzhalter gerade, und wer legt ihn fest?</p>
+  <div id="fragen"></div>
+
+  <h2>Jetzt schreibst du selbst: drei Aufgaben im Projekt</h2>
+  <p>Die Aufgaben liegen im Ordner <code>src/main/java/de/phl/crashkurs/k25</code>. Dort findest du <code>Box.java</code>, <code>Moving.java</code>, <code>Floors.java</code> und <code>DownIterator.java</code>. Klassenköpfe, Attribute und Methodenköpfe stehen schon da. Geh bei jeder Aufgabe in diesen vier Schritten vor:</p>
+  <ol class="schritte">
+    <li>Lies im Klassenkopf und im Methodenkopf, welche Typparameter es gibt und wofür sie stehen.</li>
+    <li>Benutz im Rumpf dieselben Typen: <code>T</code>, <code>Box&lt;T&gt;</code> oder <code>Box&lt;?&gt;</code>, wie im Kopf.</li>
+    <li>Schreib deinen Code an die Stellen mit <code>TODO</code>. Die Köpfe bleiben unverändert.</li>
+    <li>Starte den Test. Ist er rot, lies die Meldung. Sie sagt dir auf Deutsch, welcher Fall noch nicht stimmt.</li>
+  </ol>
+  <p>So startest du einen Test: Öffne die Testdatei und klick links neben dem Klassennamen auf den grünen Pfeil. Oder tippe den Befehl aus der Aufgabe ins Terminal (unter Windows <code>.\gradlew.bat</code> statt <code>./gradlew</code>). Am Anfang sind alle Tests dieses Kapitels rot. Am Anfang unterstreicht VS Code außerdem einige Zeilen gelb: in <code>Box.java</code>, <code>Moving.java</code> und <code>DownIterator.java</code> die Zeile <code>import java.util.NoSuchElementException;</code> (<span class="meldung warnung">The import java.util.NoSuchElementException is never used</span>) und in <code>Box.java</code>, <code>Floors.java</code> und <code>DownIterator.java</code> das Attribut (<span class="meldung warnung">The value of the field Floors.top is not used</span>). Das sind nur Warnungen. Sie verschwinden, sobald dein Code die Exception und die Attribute benutzt.</p>
+  <div id="aufgaben"></div>
+
+</main>
+
+<script src="kurs.js"></script>
+<script>
+(function () {
+  var urteil = Kurs.urteil, NULL = Kurs.NULL;
+
+  /* ---------- Dateien der Läufe ---------- */
+  var BOX = ['public class «pink:Box»«typ:<T>» {', '    private «typ:T» item;', '', '    public void pack(«typ:T» thing) {', '        item = thing;', '    }', '',
+    '    public «typ:T» unpack() {', '        «typ:T» thing = item;', '        item = null;', '        return thing;', '    }', '}'];
+  var STAIRS = ['import java.util.Iterator;', '', 'public class «pink:Staircase» «violett:implements» «typ:Iterable<Integer>» {', '    private int top;', '',
+    '    public Staircase(int top) {', '        this.top = top;', '    }', '', '    @Override', '    public «typ:Iterator<Integer>» iterator() {', '        return new UpIterator(top);', '    }', '}'];
+  var UP = ['import java.util.Iterator;', '', 'public class «pink:UpIterator» «violett:implements» «typ:Iterator<Integer>» {', '    private int current = 0;', '    private int top;', '',
+    '    public UpIterator(int top) {', '        this.top = top;', '    }', '', '    @Override', '    public boolean hasNext() {', '        return current <= top;', '    }', '',
+    '    @Override', '    public Integer next() {', '        int floor = current;', '        current = current + 1;', '        return floor;', '    }', '}'];
+  var CCE = "Exception in thread \"main\" java.lang.ClassCastException: class java.lang.Integer cannot be cast to class java.lang.String (java.lang.Integer and java.lang.String are in module java.base of loader 'bootstrap')\n\tat Main.main(Main.java:5)";
+
+  Kurs.start({
+    nr: 25,
+    legende: { violett: 'Schlüsselwort', pink: 'Name', typ: 'Typ, auch der Typparameter T', tuerkis: 'Werte, die hineingehen' },
+
+    laeufe: {
+      lauf1: {
+        nebeneinander: true,
+        dateien: [{ name: 'Main.java', code: ['public class Main {', '    public static void main(String[] args) {', '        «typ:Box<String>» dishes = new Box<>();', '        dishes.pack(«tuerkis:"Teller"»);',
+          '        «typ:Box<Integer>» meter = new Box<>();', '        meter.pack(«tuerkis:4711»);', '        String thing = dishes.unpack();', '        int reading = meter.unpack();',
+          '        System.out.println(thing + " und Zählerstand " + reading);', '    }', '}'] }, { name: 'Box.java', code: BOX }],
+        schritte: function () {
+          var a = Kurs.ablauf().datei('Main.java');
+          a.objekt('1', 'Box<String>', [['item', NULL]]).setze('dishes', { ref: '1' })
+            .schritt(3, 'Eine neue Kiste ① für Texte. Der Titel der Karte sagt: In dieser Kiste steht <code>T</code> für <code>String</code>. Noch liegt nichts darin.');
+          a.schritt(4, '<code>dishes.pack("Teller")</code>: Java springt in <code>pack</code>.');
+          a.bereich('pack(…)', 'Box.java').setze('this', { ref: '1' }).setze('thing', '"Teller"').attr('1', 'item', '"Teller"')
+            .schritt(5, 'Für ① steht <code>T</code> für <code>String</code>, also ist <code>thing</code> ein <code>String</code>. Das Attribut <code>item</code> bekommt „Teller“.');
+          a.verlasse().objekt('2', 'Box<Integer>', [['item', NULL]]).setze('meter', { ref: '2' })
+            .schritt(5, 'Eine zweite Kiste ② nach demselben Bauplan. Hier steht <code>T</code> für <code>Integer</code>.');
+          a.bereich('pack(…)', 'Box.java', 6).setze('this', { ref: '2' }).setze('thing', 4711).attr('2', 'item', 4711)
+            .schritt(5, 'Dieselbe Zeile 5 in <code>Box.java</code>, diesmal mit einer Zahl: Für ② ist <code>thing</code> ein <code>Integer</code>. <code>item</code> bekommt 4711.');
+          a.verlasse().schritt(7, '<code>dishes.unpack()</code>: Java springt in <code>unpack</code>.');
+          a.bereich('unpack()', 'Box.java').setze('this', { ref: '1' }).setze('thing', '"Teller"')
+            .schritt(9, 'Die lokale Variable <code>thing</code> vom Typ <code>T</code>, hier <code>String</code>, merkt sich das Ding.');
+          a.attr('1', 'item', NULL).schritt(10, 'Die Kiste ① wird leer: <code>item</code> ist wieder <code>null</code>.');
+          a.schritt(11, '<code>unpack</code> gibt „Teller“ zurück, einen <code>String</code>. Ein Cast ist nicht nötig.', { gibt: '"Teller"' });
+          a.verlasse().setze('thing', '"Teller"').schritt(7, 'Zurück in <code>main</code>: <code>thing</code> ist „Teller“.');
+          a.bereich('unpack()', 'Box.java', 8).setze('this', { ref: '2' }).setze('thing', 4711).attr('2', 'item', NULL)
+            .schritt(11, 'Dieselben Zeilen 9 bis 11 für ②: Das Ding kommt heraus, die Kiste wird leer. Zurück kommt ein <code>Integer</code>.', { gibt: 4711 });
+          a.verlasse().setze('reading', 4711).schritt(8, 'Java packt den <code>Integer</code> von selbst in ein <code>int</code> aus. <code>reading</code> ist 4711.');
+          a.aus('Teller und Zählerstand 4711').schritt(9, 'Ausgabe.');
+          return a.schritte;
+        }
+      },
+
+      lauf2: {
+        nebeneinander: true,
+        eingabe: { art: 'wahl', label: 'Typ von labelBox', werte: ['Box<String>', { text: 'Box (Raw Type)', wert: 'Box' }] },
+        dateien: function (v) {
+          var roh = v === 'Box';
+          return [{ name: 'Main.java', code: ['public class Main {', '    public static void main(String[] args) {',
+            roh ? '        «typ:Box» labelBox = new Box();' : '        «typ:Box<String>» labelBox = new Box<>();',
+            roh ? '        labelBox.pack(«tuerkis:12»);' : '        labelBox.pack(«tuerkis:"Küche"»);',
+            roh ? '        String label = (String) labelBox.unpack();' : '        String label = labelBox.unpack();',
+            '        System.out.println(label);', '    }', '}'] }, { name: 'Box.java', code: BOX }];
+        },
+        schritte: function (v) {
+          var a = Kurs.ablauf().datei('Main.java');
+          if (v === 'Box') {
+            a.objekt('1', 'Box', [['item', NULL]]).setze('labelBox', { ref: '1' })
+              .schritt(3, 'Eine Kiste ohne spitze Klammern: ein Raw Type. VS Code unterstreicht <code>Box</code> gelb. <code>T</code> steht jetzt für irgendein Objekt.');
+            a.attr('1', 'item', 12)
+              .schritt(4, 'Jemand legt aus Versehen die Zahl 12 hinein. VS Code warnt nur gelb, denn die Kiste prüft keinen Typ. Die Sprünge in <code>pack</code> und <code>unpack</code> sind hier weggelassen.');
+            a.attr('1', 'item', NULL).ausRot(CCE)
+              .schritt(5, '<code>unpack()</code> liefert ein <code>Object</code>, deshalb steht ein Cast auf <code>String</code> davor. Das Ding ist aber ein <code>Integer</code>. Hier bricht Java mit einer <code>ClassCastException</code> ab. Zeile 6 läuft nie.', { abbruch: true });
+          } else {
+            a.objekt('1', 'Box<String>', [['item', NULL]]).setze('labelBox', { ref: '1' })
+              .schritt(3, 'Eine Kiste für Texte. Hier steht <code>T</code> für <code>String</code>.');
+            a.attr('1', 'item', '"Küche"')
+              .schritt(4, 'Ein Text kommt hinein. <code>labelBox.pack(12)</code> würde VS Code hier sofort rot unterstreichen. Die Sprünge in <code>pack</code> und <code>unpack</code> sind hier weggelassen.');
+            a.attr('1', 'item', NULL).setze('label', '"Küche"')
+              .schritt(5, '<code>unpack()</code> liefert einen <code>String</code>. Ein Cast ist nicht nötig.');
+            a.aus('Küche').schritt(6, 'Ausgabe „Küche“.');
+          }
+          return a.schritte;
+        }
+      },
+
+      lauf3: {
+        untereinander: true,
+        eingabe: { art: 'zahl', label: 'Oberstes Stockwerk', start: 2, proben: [2, 1, 0], min: 0, max: 4 },
+        dateien: function (v) {
+          return [{ name: 'Main.java', code: ['public class Main {', '    public static void main(String[] args) {', '        Staircase stairs = new Staircase(«tuerkis:' + v + '»);',
+            '        for (int floor : stairs) {', '            System.out.println("Stock " + floor);', '        }', '    }', '}'] },
+            { name: 'Staircase.java', code: STAIRS }, { name: 'UpIterator.java', code: UP }];
+        },
+        schritte: function (v) {
+          var a = Kurs.ablauf().datei('Main.java');
+          a.objekt('1', 'Staircase', [['top', v]], { interfaces: ['Iterable<Integer>'] }).setze('stairs', { ref: '1' })
+            .schritt(3, 'Ein Treppenhaus ① mit dem obersten Stock ' + v + '. Die Klasse implementiert <code>Iterable&lt;Integer&gt;</code>. Der Sprung in den Konstruktor ist hier weggelassen.');
+          a.schritt(4, 'Eine for-each-Schleife über ein Objekt: Als Erstes ruft Java <code>stairs.iterator()</code> auf. Das steht nirgends im Code, die Schleife tut es von selbst.');
+          a.bereich('iterator()', 'Staircase.java').setze('this', { ref: '1' }).methode('1', 'Staircase', 'iterator()')
+            .objekt('2', 'UpIterator', [['current', 0], ['top', v]], { interfaces: ['Iterator<Integer>'] })
+            .schritt(12, '<code>iterator()</code> baut ein neues Lesezeichen ②, einen <code>UpIterator</code>. <code>current</code> beginnt bei 0, <code>top</code> ist ' + v + '. Der Sprung in seinen Konstruktor ist weggelassen.');
+          a.verlasse().methode('1', null).setze('for-each', { ref: '2' }, 'Iterator<Integer>')
+            .schritt(4, 'Die Schleife merkt sich das Lesezeichen ②. Du siehst es hier unter dem Namen „for-each“, im Code hat es keinen Namen.');
+          for (var k = 0; k <= v + 1; k++) {
+            var weiter = k <= v;
+            a.bereich('hasNext()', 'UpIterator.java', 4).setze('this', { ref: '2' }).methode('2', 'UpIterator', 'hasNext()')
+              .schritt(13, (k === 0 ? 'Vor jedem Durchgang fragt die Schleife <code>hasNext()</code>: Gibt es noch einen Stock? ' : '<code>hasNext()</code>: ') + urteil(k + ' <= ' + v, weiter) + '.', { gibt: weiter });
+            if (!weiter) break;
+            a.verlasse().bereich('next()', 'UpIterator.java', 4).setze('this', { ref: '2' }).methode('2', 'UpIterator', 'next()');
+            if (k === 0) {
+              a.setze('floor', 0).schritt(18, '<code>hasNext()</code> hat <code>true</code> geliefert, also ruft die Schleife <code>next()</code> auf. <code>floor</code> merkt sich den Stock 0.');
+              a.attr('2', 'current', 1).schritt(19, 'Das Lesezeichen rückt weiter: <code>current</code> wird 1.');
+              a.schritt(20, '<code>next()</code> gibt 0 zurück.', { gibt: 0 });
+            } else {
+              a.setze('floor', k).attr('2', 'current', k + 1)
+                .schritt(20, '<code>next()</code> merkt sich ' + k + ', setzt <code>current</code> auf ' + (k + 1) + ' und gibt ' + k + ' zurück.', { gibt: k });
+            }
+            a.verlasse().methode('2', null).setze('floor', k).schritt(4, 'Zurück in <code>main</code>: Die Schleifenvariable <code>floor</code> bekommt ' + k + '.');
+            a.aus('Stock ' + k).schritt(5, 'Ausgabe „Stock ' + k + '“.');
+          }
+          a.verlasse().methode('2', null).loesche('floor').loesche('for-each')
+            .schritt(4, '<code>hasNext()</code> hat <code>false</code> geliefert. Die Schleife ist zu Ende, das Lesezeichen wird nicht mehr gebraucht.');
+          return a.schritte;
+        }
+      }
+    },
+
+    fehler: [
+      { titel: 'Ein Raw Type: die gelbe Warnung',
+        code: ['Box labelBox = new Box();', 'labelBox.pack(12);'],
+        meldung: 'Box is a raw type. References to generic type Box<T> should be parameterized', quelle: 'Warnung',
+        text: '<p>Das ist eine Warnung, kein Fehler: Das Programm läuft. Aber „should be parameterized“ heißt: Hier fehlt der Typ in spitzen Klammern. Was dann passieren kann, zeigt Lauf 2. Auch <code>pack(12)</code> unterstreicht VS Code nur gelb: <span class="meldung warnung">Type safety: The method pack(Object) belongs to the raw type Box. References to generic type Box&lt;T&gt; should be parameterized</span>. Im Terminal sagt javac nur: <span class="meldung">Note: Main.java uses unchecked or unsafe operations.</span></p><p>Schreib den Typ dazu: <code>Box&lt;String&gt; labelBox = new Box&lt;&gt;();</code>.</p>' },
+      { titel: 'Ein Ding vom falschen Typ in die Kiste legen',
+        code: ['Box<String> labelBox = new Box<>();', 'labelBox.pack(12);'], rot: [2],
+        meldung: 'The method pack(String) in the type Box<String> is not applicable for the arguments (int)',
+        text: '<p>So liest du die Meldung: In einer <code>Box&lt;String&gt;</code> heißt die Methode <code>pack(String)</code>, denn <code>T</code> steht für <code>String</code>. Sie passt („applicable“) nicht zum Argument <code>int</code>. Genau das ist der Schutz, den die spitzen Klammern bringen: Der Fehler fällt auf, bevor das Programm läuft.</p><p>Leg einen Text hinein, oder nimm für Zahlen eine eigene <code>Box&lt;Integer&gt;</code>.</p>' },
+      { titel: 'Das &lt;T&gt; vor dem Rückgabetyp vergessen',
+        code: ['public static Box<T> boxed(T thing) {', '    Box<T> box = new Box<>();', '    box.pack(thing);', '    return box;', '}'], rot: [1, 2],
+        meldung: 'T cannot be resolved to a type',
+        text: '<p>VS Code meldet das an jeder Stelle mit <code>T</code>, hier dreimal. „Cannot be resolved“ heißt: Java kennt keinen Typ mit dem Namen <code>T</code>. Ohne <code>&lt;T&gt;</code> vor dem Rückgabetyp ist <code>T</code> kein Platzhalter, sondern ein unbekannter Klassenname.</p><p>Schreib den Platzhalter vor den Rückgabetyp: <code>public static &lt;T&gt; Box&lt;T&gt; boxed(T thing) {</code>.</p>' },
+      { titel: 'Etwas in eine Box&lt;?&gt; legen',
+        code: ['Box<?> any = new Box<String>();', 'any.pack("Lampe");'], rot: [2],
+        meldung: 'The method pack(capture#1-of ?) in the type Box<capture#1-of ?> is not applicable for the arguments (String)',
+        text: '<p>„capture#1-of ?“ ist Javas Name für „der unbekannte Typ hinter dem Fragezeichen“. Java weiß nicht, ob in <code>any</code> Texte oder Zahlen gehören. Deshalb lässt es keinen Wert hinein, auch keinen Text. Nur <code>null</code> geht, weil es zu jedem Typ passt.</p><p>Willst du etwas hineinlegen, gib der Variable den echten Typ: <code>Box&lt;String&gt; any = new Box&lt;&gt;();</code>. Die Wildcard nimmst du nur zum Anschauen, Zählen und Auspacken.</p>' },
+      { titel: 'for-each über eine Klasse ohne Iterable',
+        code: ['public class Truck {', '    private List<Box<String>> boxes = new ArrayList<>();', '}', '', 'Truck truck = new Truck();', 'for (Box<String> b : truck) {', '    System.out.println(b.isEmpty());', '}'], rot: [6],
+        meldung: 'Can only iterate over an array or an instance of java.lang.Iterable',
+        text: '<p>„Iterate over“ heißt „ablaufen“. Eine for-each-Schleife geht nur über ein Array oder über ein Objekt, dessen Klasse <code>Iterable</code> implementiert. <code>Truck</code> tut das nicht, auch wenn in ihm eine Liste steckt. Im Terminal: <span class="meldung">for-each not applicable to expression type</span>.</p><p>Entweder läufst du die Liste selbst ab, oder <code>Truck</code> bekommt <code>implements Iterable&lt;Box&lt;String&gt;&gt;</code> und eine Methode <code>iterator()</code>.</p>' }
+    ],
+
+    fragen: [
+      { art: 'luecke', frage: 'Was gehört in die Lücke, damit die Methode kompiliert?',
+        code: ['public static <___> Box<T> boxed(T thing) {', '    Box<T> box = new Box<>();', '    box.pack(thing);', '    return box;', '}'], ok: ['T'], proben: ['T', '?', 'String'],
+        falschBei: { '?': 'Die Wildcard gibt es nur als Typ in spitzen Klammern, etwa <code>Box&lt;?&gt;</code>. Vor dem Rückgabetyp brauchst du einen Namen für den Platzhalter, den du danach als <code>T</code> wieder benutzt.',
+                     'String': 'Dann hieße der Platzhalter <code>String</code>, und <code>T</code> bliebe unbekannt: VS Code meldet „T cannot be resolved to a type“. Der Name in den spitzen Klammern muss der sein, den die Methode danach benutzt.' },
+        richtig: 'Stimmt. <code>&lt;T&gt;</code> vor dem Rückgabetyp macht <code>T</code> zum Platzhalter dieser Methode.',
+        falsch: 'Das passt noch nicht. Gesucht ist der Name des Platzhalters, den die Methode danach benutzt.' },
+      { art: 'wahl', frage: 'Was passiert mit diesem Code?',
+        code: ['Box b = new Box();', 'b.pack("Lampe");', 'Integer n = (Integer) b.unpack();'],
+        optionen: [
+          { t: 'VS Code unterstreicht Zeile 2 rot, weil ein Text keine Zahl ist.', warum: 'Ohne spitze Klammern prüft Java den Typ nicht. <code>pack</code> nimmt dann jedes Objekt. VS Code unterstreicht die Zeile nur bei <code>Box&lt;Integer&gt;</code> rot.' },
+          { t: 'Es kompiliert mit gelber Warnung und bricht in Zeile 3 mit einer ClassCastException ab.', ok: true, warum: 'Richtig. Ein Raw Type: Die Warnung sagt nur, dass der Typ fehlt. Erst der Cast in Zeile 3 merkt, dass ein <code>String</code> kein <code>Integer</code> ist.' },
+          { t: 'Es läuft, und n ist null, weil die Kiste keine Zahl enthält.', warum: '<code>unpack()</code> liefert das Ding, das in der Kiste liegt, den Text „Lampe“. Der Cast auf <code>Integer</code> scheitert daran, und das Programm bricht ab.' }
+        ] },
+      { art: 'wahl', frage: 'Eine Methode soll aus einer Liste von Kisten die letzte liefern, so dass der Aufrufer <code>Box&lt;String&gt; last = lastBox(textBoxes);</code> schreiben kann. Welcher Kopf passt?', mono: true,
+        optionen: [
+          { t: 'public static <T> Box<T> lastBox(List<Box<T>> boxes)', ok: true, warum: 'Richtig. Für eine <code>List&lt;Box&lt;String&gt;&gt;</code> setzt Java <code>T = String</code> ein, und das Ergebnis ist eine <code>Box&lt;String&gt;</code>.' },
+          { t: 'public static Box<?> lastBox(List<Box<?>> boxes)', warum: 'Das Ergebnis wäre nur eine <code>Box&lt;?&gt;</code>, keine <code>Box&lt;String&gt;</code>. Außerdem lässt sich eine <code>List&lt;Box&lt;String&gt;&gt;</code> nicht übergeben, wo eine <code>List&lt;Box&lt;?&gt;&gt;</code> verlangt ist. Brauchst du den Typ zurück, nimm <code>&lt;T&gt;</code>.' },
+          { t: 'public static Box<T> lastBox(List<Box<T>> boxes)', warum: 'Hier fehlt <code>&lt;T&gt;</code> vor dem Rückgabetyp. Dann ist <code>T</code> kein Platzhalter, und VS Code meldet „T cannot be resolved to a type“.' }
+        ] },
+      { art: 'reihenfolge', frage: 'Die for-each-Schleife läuft über new Staircase(1). In welcher Reihenfolge passiert das? Bring die Zeilen in die richtige Reihenfolge.',
+        zeilen: ['stairs.iterator() liefert ein neues Lesezeichen', 'hasNext() liefert true (current ist 0)', 'next() liefert 0', 'hasNext() liefert true (current ist 1)', 'next() liefert 1', 'hasNext() liefert false (current ist 2)'],
+        richtig: 'Richtig. Einmal <code>iterator()</code>, dann abwechselnd <code>hasNext()</code> und <code>next()</code>, bis <code>hasNext()</code> <code>false</code> liefert.',
+        falsch: 'Die rot markierten Zeilen stehen noch am falschen Platz. Denk an Lauf 3: Vor jedem <code>next()</code> kommt ein <code>hasNext()</code>.' },
+      { art: 'zuordnen', frage: 'Was bedeutet welches Wort? Ordne zu.',
+        paare: [
+          ['generische Klasse', 'eine Klasse mit Typparameter; den echten Typ legt fest, wer sie benutzt', 'Zum Beispiel <code>class Box&lt;T&gt;</code>.'],
+          ['generische Methode', 'eine Methode mit eigenem <T> vor dem Rückgabetyp', 'Zum Beispiel <code>static &lt;T&gt; Box&lt;T&gt; boxed(T thing)</code>.'],
+          ['Wildcard', '<?> steht für irgendeinen Typ, wenn er egal ist', 'Das Fragezeichen in spitzen Klammern.'],
+          ['Raw Type', 'eine generische Klasse ohne spitze Klammern benutzt', 'Zum Beispiel <code>Box b = new Box();</code>, mit gelber Warnung.'],
+          ['Iterable', 'das Interface für alles, was in einer for-each-Schleife stehen darf', 'Es verlangt die Methode <code>iterator()</code>.']
+        ],
+        richtig: 'Alles richtig zugeordnet.', falsch: 'Noch nicht ganz.' }
+    ],
+
+    aufgaben: [
+      { titel: 'Aufgabe 1: Eine Kiste für alles', datei: 'Box.java, Methoden isEmpty, pack und unpack', befehl: './gradlew test --tests "*k25.BoxTest"',
+        text: '<p>Mach die Kiste fertig. Anders als die vereinfachte Kiste im Lauf achtet sie darauf, ob sie leer oder voll ist. In eine Kiste passt genau ein Ding. Klassenkopf <code>public class Box&lt;T&gt;</code> und Attribut <code>private T item;</code> stehen schon da. Eine leere Kiste erkennst du daran, dass <code>item</code> <code>null</code> ist.</p><ol><li><code>isEmpty()</code>: liefert <code>true</code>, wenn kein Ding in der Kiste liegt.</li><li><code>pack(T thing)</code>: Ist die Kiste schon voll, wirf eine <code>IllegalStateException</code> (Kapitel 19) mit dem Text <code>"Die Kiste ist schon voll"</code>. Dann bleibt das alte Ding darin. Sonst kommt <code>thing</code> hinein. <code>thing</code> ist nie <code>null</code>.</li><li><code>unpack()</code>: Ist die Kiste leer, wirf eine <code>NoSuchElementException</code> mit dem Text <code>"Die Kiste ist leer"</code>. Sonst gib das Ding zurück. Danach ist die Kiste leer.</li></ol><table><tr><th>Aufrufe</th><th>danach</th></tr><tr><td><code>new Box&lt;String&gt;()</code></td><td><code>isEmpty()</code> ist <code>true</code></td></tr><tr><td><code>pack("Teller")</code></td><td>voll</td></tr><tr><td><code>pack("Tasse")</code></td><td><code>IllegalStateException</code>, „Teller“ bleibt</td></tr><tr><td><code>unpack()</code></td><td>liefert „Teller“, leer</td></tr><tr><td><code>unpack()</code></td><td><code>NoSuchElementException</code></td></tr></table><p>Der Test prüft die Kiste mit zwei Typen: <code>Box&lt;String&gt;</code> und <code>Box&lt;Integer&gt;</code>.</p>',
+        tipps: ['Beide Prüfungen stehen am Anfang ihrer Methode, vor jeder Änderung: in <code>pack</code> „ist <code>item</code> schon gesetzt?“ (<code>item != null</code>), in <code>unpack</code> „ist <code>item</code> leer?“. <code>isEmpty()</code> ist eine Zeile mit <code>return</code>.', 'In <code>unpack</code> musst du dir das Ding zuerst in einer lokalen Variable vom Typ <code>T</code> merken, dann <code>item</code> auf <code>null</code> setzen und zuletzt die Variable zurückgeben. Andersherum wäre das Ding weg, bevor du es zurückgibst.'],
+        loesung: ['public boolean isEmpty() {', '    return item == null;', '}', '', 'public void pack(T thing) {', '    if (item != null) {', '        throw new IllegalStateException("Die Kiste ist schon voll");', '    }', '    item = thing;', '}', '',
+          'public T unpack() {', '    if (item == null) {', '        throw new NoSuchElementException("Die Kiste ist leer");', '    }', '    T thing = item;', '    item = null;', '    return thing;', '}'] },
+      { titel: 'Aufgabe 2: Volle Kisten im Umzugswagen', datei: 'Moving.java, Methoden countFull und firstFull', befehl: './gradlew test --tests "*k25.MovingTest"',
+        text: '<p>Beide Methoden bekommen eine Liste von Kisten als Parameter. Die Liste gehört dem Aufrufer. Diese Aufgabe braucht die fertige Kiste aus Aufgabe 1.</p><ol><li><code>countFull(List&lt;Box&lt;?&gt;&gt; boxes)</code>: Wie viele Kisten sind voll? Die Liste ist ein gemischter Umzugswagen: Kisten mit Text und Kisten mit Zahlen stehen darin zusammen. Deshalb steht im Kopf die Wildcard.</li><li><code>&lt;T&gt; Box&lt;T&gt; firstFull(List&lt;Box&lt;T&gt;&gt; boxes)</code>: die erste volle Kiste der Liste. Pack sie dabei nicht aus, sie bleibt voll. Gibt es keine volle Kiste, wirf eine <code>NoSuchElementException</code> mit dem Text <code>"Keine volle Kiste"</code>. Hier steht im Kopf ein <code>&lt;T&gt;</code>, weil der Aufrufer den Typ zurückbekommt: Aus einer <code>List&lt;Box&lt;String&gt;&gt;</code> wird eine <code>Box&lt;String&gt;</code>.</li></ol><table><tr><th>Liste</th><th>Ergebnis</th></tr><tr><td><code>countFull</code> mit einer <code>List&lt;Box&lt;?&gt;&gt;</code>: „Teller“, leer, 4711, „Lampe“, leer</td><td>3</td></tr><tr><td><code>firstFull</code> mit einer <code>List&lt;Box&lt;String&gt;&gt;</code>: leer, „Lampe“, „Buch“</td><td>die Kiste mit der Lampe</td></tr><tr><td><code>firstFull</code> mit einer <code>List&lt;Box&lt;String&gt;&gt;</code>: leer</td><td><code>NoSuchElementException</code></td></tr></table><p>Jede Zeile ist eine eigene Liste. Die gemischte Liste passt nur zu <code>countFull</code>, die Listen mit Text nur zu <code>firstFull</code>.</p>',
+        tipps: ['Lauf die Listen mit for-each ab. Die Schleifenvariable hat denselben Typ wie die Elemente im Kopf: in <code>countFull</code> <code>Box&lt;?&gt; box</code>, in <code>firstFull</code> <code>Box&lt;T&gt; box</code>.', 'Ob eine Kiste voll ist, sagt dir <code>isEmpty()</code>. In <code>firstFull</code> darfst du mitten in der Schleife <code>return box;</code> schreiben. Das <code>throw</code> steht nach der Schleife: Dort kommt Java nur an, wenn keine Kiste voll war.'],
+        loesung: ['public static int countFull(List<Box<?>> boxes) {', '    int count = 0;', '    for (Box<?> box : boxes) {', '        if (!box.isEmpty()) {', '            count = count + 1;', '        }', '    }', '    return count;', '}', '',
+          'public static <T> Box<T> firstFull(List<Box<T>> boxes) {', '    for (Box<T> box : boxes) {', '        if (!box.isEmpty()) {', '            return box;', '        }', '    }', '    throw new NoSuchElementException("Keine volle Kiste");', '}'] },
+      { titel: 'Aufgabe 3: Treppe hinunter', datei: 'Floors.java, Methode iterator, und DownIterator.java, Methoden hasNext und next', befehl: './gradlew test --tests "*k25.FloorsTest"',
+        text: '<p>Beim Ausräumen trägst du die Kisten von oben nach unten. <code>Floors</code> soll in einer for-each-Schleife die Stockwerke vom obersten bis zum Erdgeschoss 0 liefern: <code>for (int floor : new Floors(3))</code> ergibt 3, 2, 1, 0. Die Klassenköpfe mit <code>implements Iterable&lt;Integer&gt;</code> und <code>implements Iterator&lt;Integer&gt;</code> stehen schon da.</p><ol><li><code>iterator()</code> in <code>Floors</code>: Gib jedes Mal einen neuen <code>DownIterator</code> zurück, der beim obersten Stockwerk <code>top</code> beginnt.</li><li><code>hasNext()</code> in <code>DownIterator</code>: Gibt es noch ein Stockwerk? Das Attribut <code>current</code> ist das Stockwerk, das <code>next()</code> als Nächstes liefert. Das Erdgeschoss 0 zählt mit.</li><li><code>next()</code> in <code>DownIterator</code>: Gibt es kein Stockwerk mehr, wirf eine <code>NoSuchElementException</code> mit dem Text <code>"Unten angekommen"</code>. Sonst gib <code>current</code> zurück und zähl <code>current</code> eins herunter.</li></ol><p>Das ist Lauf 3 andersherum: von oben nach unten und mit der Exception am Ende. Der Test läuft auch zweimal hintereinander über dasselbe <code>Floors</code>-Objekt. Läuft eine Schleife nicht zu Ende, bricht der Test nach 20 Stockwerken ab und sagt es dir.</p>',
+        tipps: ['<code>iterator()</code> ist eine Zeile: <code>return new DownIterator(top);</code>. Ein neues Objekt bei jedem Aufruf ist das neue Lesezeichen für jede Schleife.', '<code>hasNext()</code> fragt, ob <code>current</code> noch mindestens 0 ist. In <code>next()</code> merkst du dir <code>current</code> zuerst in einer lokalen Variable, zählst dann herunter und gibst die Variable zurück, wie <code>UpIterator</code> in Lauf 3 mit <code>- 1</code> statt <code>+ 1</code>.'],
+        loesung: [
+          { datei: 'Floors.java (iterator)', code: ['@Override', 'public Iterator<Integer> iterator() {', '    return new DownIterator(top);', '}'] },
+          { datei: 'DownIterator.java (hasNext, next)', code: ['@Override', 'public boolean hasNext() {', '    return current >= 0;', '}', '', '@Override', 'public Integer next() {', '    if (current < 0) {',
+            '        throw new NoSuchElementException("Unten angekommen");', '    }', '    int floor = current;', '    current = current - 1;', '    return floor;', '}'] }
+        ] }
+    ]
+  });
+})();
+</script>
+</body>
+</html>

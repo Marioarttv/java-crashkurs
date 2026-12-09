@@ -1,0 +1,308 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kapitel 30: Eigene Tests schreiben – Java-Crashkurs</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:ital,wght@0,400;0,700;1,400&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="kurs.css">
+</head>
+<body>
+<main class="kurs">
+
+  <p class="vorwissen">Das solltest du schon kennen: Tests und Testmeldungen aus Kapitel 1 und 12, Arrays aus Kapitel 10, Exceptions und den Stacktrace aus Kapitel 11, <code>double</code> aus Kapitel 14, Javadoc lesen aus Kapitel 15, Interfaces aus Kapitel 24 und Lambdas aus Kapitel 26.</p>
+
+  <p>Ein Waschsalon bekommt eine neue Kasse. Eine Firma hat das Programm geschrieben, das die Preise ausrechnet. Bevor der Waschsalon die Kasse einsetzt, macht die Besitzerin Probewäschen: 3 Kilo hineinlegen, schauen, ob 4 Euro auf der Anzeige stehen. 8 Kilo hineinlegen, schauen, ob 6 Euro dastehen. Stimmt eine Anzeige nicht, ruft sie die Firma an.</p>
+  <p>Genau das macht ein Test. Bisher haben dir die Tests des Kurses gesagt, ob dein Code stimmt. In diesem Kapitel schreibst du die Tests selbst. Die Waschsalon-Klassen sind dabei fertig. Du prüfst sie.</p>
+
+  <h2>Ein Test besteht aus Testfällen</h2>
+  <p>Jede Probewäsche ist ein <strong>Testfall</strong>: ein Aufruf mit bekannter Eingabe und dem Ergebnis, das herauskommen soll. Zu jedem Testfall gehören zwei Werte. Der <strong>Sollwert</strong> ist das erwartete Ergebnis (expected), der <strong>Istwert</strong> das, was der Code wirklich liefert (actual). Stimmen beide überein, ist der Testfall bestanden.</p>
+  <p>In Java vergleichst du die beiden mit einer <strong>Assertion</strong>. Eine Assertion ist eine Prüfanweisung wie <code>assertEquals</code>; stimmt der Wert nicht, wird der Test rot. So sieht ein Test für eine Guthabenkarte des Waschsalons aus. Wer 400 Cent bezahlt, soll von 1000 Cent noch 600 übrig haben. Die Karte <code>card</code> mit 1000 Cent legt eine Methode an, die vor dem Test läuft. Sie steht im nächsten Abschnitt.</p>
+  <div class="code" data-code='«violett:@Test»
+void pay_reduces_balance() {
+    card.pay(400);
+    assertEquals(«tuerkis:600», «pink:card.getBalance()»);
+}'></div>
+  <div class="aufbau">
+    <div class="teil" data-farbe="violett"><span class="stueck">@Test</span><span class="heisst"><b>Die Markierung</b>Sie steht über jeder Testmethode. Nur Methoden mit <code>@Test</code> startet JUnit (das Testwerkzeug für Java) als Test.</span></div>
+    <div class="teil" data-farbe="tuerkis"><span class="stueck">600</span><span class="heisst"><b>Der Sollwert</b>Was herauskommen soll. Er steht in <code>assertEquals</code> immer zuerst.</span></div>
+    <div class="teil" data-farbe="pink"><span class="stueck">card.getBalance()</span><span class="heisst"><b>Der Istwert</b>Was der Code wirklich liefert. Er steht an zweiter Stelle.</span></div>
+  </div>
+  <p class="vorlesen">Dies ist ein <span class="t-violett">Test</span>: Bezahl 400 Cent. Dann muss <span class="t-tuerkis">600</span> herauskommen, wenn du <span class="t-pink">nach dem Guthaben fragst</span>.</p>
+  <p>Ein Test hat fast immer drei Teile: <strong>Vorbereiten</strong> (die Karte mit 1000 Cent anlegen), <strong>Ausführen</strong> (<code>card.pay(400)</code>) und <strong>Prüfen</strong> (<code>assertEquals</code>). Der Name der Testmethode beschreibt den Fall in Wörtern mit Unterstrichen: <code>pay_reduces_balance</code> heißt „bezahlen verringert das Guthaben“. Wird der Test rot, sagt dir schon der Name, welcher Fall nicht stimmt.</p>
+
+  <h2>Die Testklasse: import static und @BeforeEach</h2>
+  <p>Tests stehen in einer <strong>Testklasse</strong>. Das ist eine Klasse im Testordner, deren Methoden mit <code>@Test</code> je einen Testfall prüfen. Am Anfang der Datei stehen drei Zeilen:</p>
+  <div class="code" data-legende="nein" data-code='import static org.junit.jupiter.api.Assertions.*;
+
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;'></div>
+  <p>Die erste Zeile ist neu. <code>import static</code> holt die statischen Methoden einer Klasse herein, sodass du <code>assertEquals</code> ohne Klassennamen schreiben kannst. Ohne diese Zeile müsstest du jedes Mal <code>Assertions.assertEquals(…)</code> schreiben. Der Stern heißt: alle Methoden der Klasse <code>Assertions</code>, also auch <code>assertTrue</code>, <code>assertThrows</code> und die anderen.</p>
+  <p>Die beiden anderen Zeilen holen die Markierungen <code>@BeforeEach</code> und <code>@Test</code>. <code>@BeforeEach</code> steht über einer Methode, die vor jedem Test neu läuft, damit jeder Test mit frischen Objekten beginnt. Jeder Test bekommt so seine eigene Karte mit 1000 Cent. Was ein Test mit der Karte macht, stört keinen anderen.</p>
+  <p>Im Lauf unten spielt <code>Main</code> die Rolle von JUnit, stark vereinfacht: Es baut ein Objekt der Testklasse, ruft die Methode mit <code>@BeforeEach</code> auf und dann den Test. Das echte JUnit legt für jeden Test sogar ein neues Testobjekt an. Probier beide Fassungen aus: einmal ist <code>pay</code> richtig, einmal steckt ein Fehler darin.</p>
+
+  <div id="lauf1"></div>
+
+  <p>Ist der Test rot, lies die Meldung: <span class="meldung">expected: &lt;600&gt; but was: &lt;1400&gt;</span>. „expected“ ist der Sollwert, „but was“ der Istwert. 1400 statt 600: Die Karte hat Geld dazubekommen statt abgezogen. Der Test hat den Fehler gefunden, ohne dass jemand den Code von <code>pay</code> lesen musste.</p>
+  <p>Deshalb kommt der Sollwert in <code>assertEquals</code> zuerst. Vertauschst du die beiden, rechnet Java genauso, aber die Meldung lügt: Sie nennt dann 1400 „expected“ und 600 „but was“. Du suchst den Fehler an der falschen Stelle.</p>
+
+  <h2>Welche Testfälle brauchst du?</h2>
+  <p>Du kannst nicht jede Eingabe testen. Es gibt unendlich viele Kilozahlen. Du brauchst also eine kleine Auswahl, die trotzdem jeden typischen Fehler findet. Dabei helfen zwei Ideen.</p>
+  <p>Die erste: Eine <strong>Äquivalenzklasse</strong> ist eine Gruppe von Eingaben, bei denen sich der Code gleich verhalten soll; aus jeder genügt ein Testfall. Nimm dafür einen Wert aus der Mitte der Gruppe.</p>
+  <p>Die zweite: Fehler sitzen gern an den Rändern, etwa <code>&lt;</code> statt <code>&lt;=</code> wie in Kapitel 7. Ein <strong>Grenzwert</strong> ist eine Eingabe genau an der Grenze zwischen zwei Äquivalenzklassen und direkt daneben. Grenzwerte testest du zusätzlich zu den Werten aus der Mitte, nicht stattdessen.</p>
+  <p>Ein Beispiel aus dem Waschsalon: Am Waschmittel-Automaten steht, wie viele Becher Waschmittel du brauchst. Bis 3 Kilo ein Becher, von 4 bis 7 Kilo zwei Becher, ab 8 Kilo drei Becher. 0 Kilo oder weniger ist keine Wäsche, dann bricht das Programm mit einer Exception ab. Probier im Lauf verschiedene Kilozahlen aus, auch 0 und solche, die die Proben nicht vorschlagen.</p>
+
+  <div id="lauf2"></div>
+
+  <p>Für die Becher gibt es vier Äquivalenzklassen. Aus jeder nimmst du einen Wert aus der Mitte, dazu an jeder Grenze die beiden Nachbarn:</p>
+  <div class="tabelle-rahmen"><table class="tabelle">
+    <tr><th>Äquivalenzklasse</th><th>Becher</th><th>Wert aus der Mitte</th><th>Grenzwerte</th></tr>
+    <tr><td>0 Kilo oder weniger</td><td>Exception</td><td>-5</td><td>0</td></tr>
+    <tr><td>1 bis 3 Kilo</td><td>1</td><td>2</td><td>1 und 3</td></tr>
+    <tr><td>4 bis 7 Kilo</td><td>2</td><td>5</td><td>4 und 7</td></tr>
+    <tr><td>ab 8 Kilo</td><td>3</td><td>12</td><td>8</td></tr>
+  </table></div>
+  <p>Woher du die Testfälle nimmst, hat zwei Namen. Beim <strong>Blackbox-Test</strong> findest du die Testfälle nur aus der Beschreibung, etwa aus dem Schild am Automaten oder einem Javadoc. Beim <strong>Whitebox-Test</strong> findest du sie mit Blick in den Code. Dann achtest du auf Überdeckung: Jede Zeile und jeder Zweig läuft in mindestens einem Testfall einmal. Im Lauf oben ist das jedes <code>if</code> einmal wahr und einmal falsch. In den Aufgaben arbeitest du als Blackbox: Du hast nur die Beschreibung im Javadoc.</p>
+
+  <h2>Mehr Assertions</h2>
+  <p>Nicht jedes Ergebnis ist eine ganze Zahl. Für die anderen Fälle gibt es eigene Assertions:</p>
+  <div class="tabelle-rahmen"><table class="tabelle">
+    <tr><th>Assertion</th><th>prüft</th></tr>
+    <tr><td><code>assertTrue(…)</code>, <code>assertFalse(…)</code></td><td>ob eine Bedingung wahr oder falsch ist, zum Beispiel <code>assertTrue(names.isEmpty())</code></td></tr>
+    <tr><td><code>assertArrayEquals(soll, ist)</code></td><td>ob zwei Arrays an jeder Stelle gleich sind</td></tr>
+    <tr><td><code>assertEquals(soll, ist, delta)</code></td><td>ob eine Kommazahl höchstens <code>delta</code> vom Sollwert abweicht</td></tr>
+    <tr><td><code>assertThrows(Typ.class, () -&gt; …)</code></td><td>ob der Aufruf im Lambda diese Exception wirft</td></tr>
+  </table></div>
+  <p><strong>Arrays:</strong> Für Arrays nimmst du <code>assertArrayEquals</code>. <code>assertEquals</code> vergleicht bei Arrays nur, ob beide Marken auf dasselbe Array zeigen, wie <code>==</code> in Kapitel 14. Zwei verschiedene Arrays mit gleichem Inhalt sind dann nie gleich. Brauchst du ein Array nur für einen Aufruf, schreibst du es direkt hinein: <code>new int[] {900, 400, 600}</code>. Das sind die Werte in geschweiften Klammern wie bei <code>int[] points = {62, 49, 80};</code> in Kapitel 10, nur mit <code>new int[]</code> davor. Ein leeres Array schreibst du <code>new int[] {}</code>.</p>
+  <p><strong>Kommazahlen:</strong> Eine Kommazahl wie 20 geteilt durch 12 geht nicht auf. Der Computer speichert dann nur fast genau 1,666… Darum gibst du als dritten Wert eine <strong>Toleranz</strong> (<code>delta</code>) mit. Die Toleranz sagt, wie weit ein <code>double</code>-Istwert vom Sollwert abweichen darf, damit <code>assertEquals</code> ihn noch gelten lässt. Bei Euro-Beträgen passt 0.005, ein halber Cent: <code>assertEquals(1.67, x, 0.005)</code> ist grün, wenn <code>x</code> zwischen 1,665 und 1,675 liegt.</p>
+  <p><strong>Exceptions:</strong> <code>assertThrows</code> bekommt die Klasse der Exception mit <code>.class</code> dahinter und ein Lambda ohne Parameter wie in Kapitel 26: <code>assertThrows(IllegalArgumentException.class, () -&gt; card.pay(-5));</code>. Den Aufruf steckst du in das Lambda, damit <code>assertThrows</code> ihn selbst startet und die Exception auffangen kann. Wirft der Aufruf nichts, wird der Test rot.</p>
+  <div class="hinweis">
+    <p><strong>Was es noch gibt.</strong> <code>assertNull</code>, <code>assertNotNull</code>, <code>assertSame</code>, <code>assertNotSame</code> und <code>fail</code> sind weitere Assertions. Neben <code>@BeforeEach</code> gibt es <code>@AfterEach</code> (nach jedem Test), <code>@BeforeAll</code> und <code>@AfterAll</code> (einmal vor und nach allen Tests). In anderen Unterlagen siehst du außerdem <code>@Timeout</code>, <code>@Disabled</code>, <code>@ParameterizedTest</code> und <code>@ExtendWith</code>. Für dieses Kapitel brauchst du keins davon.</p>
+  </div>
+
+  <h2>So prüft der Kurs deine Tests</h2>
+  <p>Wie findest du heraus, ob deine Tests gut sind? Ein guter Test ist mit richtigem Code grün und wird rot, sobald der Code einen Fehler hat. Neben deinen eigenen Tests läuft deshalb ein Prüftest des Kurses. Er startet deine Testklasse mit absichtlich fehlerhaften Fassungen und sagt dir, ob deine Tests die Fehler finden.</p>
+  <p>Damit das klappt, holst du die Objekte in deinen Tests immer über die Klasse <code>Laundry</code>: <code>Laundry.create()</code> für die Preise, <code>Laundry.dryer()</code> für den Trockner. Hol sie in der Methode mit <code>@BeforeEach</code>, nicht mit <code>new</code> und nicht in einem <code>static</code>-Attribut. Im Lauf oben war <code>new WashCard(1000)</code> richtig. In den Aufgaben schiebt dir aber der Prüftest über <code>Laundry</code> andere Fassungen unter, und das geht nur, wenn deine Tests dort fragen.</p>
+
+  <div class="merke">
+    <h3>Sechs Regeln zum Merken</h3>
+    <ol>
+      <li>Ein Test ist eine Methode mit <code>@Test</code>. Ihr Name beschreibt den Fall mit Unterstrichen. Sie hat drei Teile: Vorbereiten, Ausführen, Prüfen. Ein Test ohne Assertion ist grün, solange nichts abstürzt, und prüft nichts.</li>
+      <li><code>assertEquals(Sollwert, Istwert)</code>: Der Sollwert steht zuerst. Sonst vertauscht die Meldung „expected“ und „but was“.</li>
+      <li>Testfälle findest du so: aus jeder Äquivalenzklasse ein Wert aus der Mitte, dazu an jeder Grenze die Werte auf beiden Seiten, dazu Randfälle wie ein leeres Array.</li>
+      <li>Kommazahlen mit Toleranz: <code>assertEquals(soll, ist, delta)</code>, bei Euro-Beträgen zum Beispiel <code>0.005</code>. Arrays mit <code>assertArrayEquals</code>. Exceptions mit <code>assertThrows(Typ.class, () -&gt; aufruf)</code>.</li>
+      <li>Nach der <code>package</code>-Zeile stehen in einer Testklasse <code>import static org.junit.jupiter.api.Assertions.*;</code> und die Imports aus <code>org.junit.jupiter.api</code>. Die Methode mit <code>@BeforeEach</code> holt vor jedem Test frische Objekte.</li>
+      <li>Kompiliert eine Testdatei nicht, ist das ganze Projekt rot, auch alle anderen Tests. Behebe zuerst den roten Strich in VS Code.</li>
+    </ol>
+  </div>
+
+  <h2>Fünf häufige Fehler verstehen und beheben</h2>
+  <p>Beim Testen gibt es zwei Arten von Rot: Rot, weil der getestete Code falsch ist, und Rot, weil der Test selbst falsch ist. Diese Fehler gehören zur zweiten Art.</p>
+  <div id="fehler"></div>
+
+  <h2>Kurz geprüft: Testfälle finden und lesen</h2>
+  <p>Sechs kurze Aufgaben zum Mitdenken. Für die Becher gilt die Regel vom Automaten oben.</p>
+  <div id="fragen"></div>
+
+  <h2>Jetzt schreibst du selbst: drei Aufgaben im Projekt</h2>
+  <p>Diesmal schreibst du keinen Code im Ordner <code>src/main</code>, sondern Tests im Ordner <code>src/test/java/de/phl/crashkurs/k30</code>. Was die Methoden tun sollen, steht im Javadoc von <code>WashPrice.java</code> und <code>Dryer.java</code> im Ordner <code>src/main/java/de/phl/crashkurs/k30</code>. Lies es genau: Es ist deine Beschreibung für den Blackbox-Test. Geh bei jeder Aufgabe in diesen vier Schritten vor:</p>
+  <ol class="schritte">
+    <li>Lies das Javadoc und schreib die Äquivalenzklassen und Grenzen auf, mit Stift und Papier.</li>
+    <li>Wähl für jede Klasse einen Wert aus der Mitte und an jeder Grenze die beiden Nachbarn. Schreib zu jedem Testfall den Sollwert auf.</li>
+    <li>Schreib je Testfall eine Methode mit <code>@Test</code> und einem Namen mit Unterstrichen.</li>
+    <li>Starte den Befehl aus der Aufgabe. Er startet deine Tests und den Prüftest. Deine Tests müssen grün sein. Ist ein Prüftest rot, lies seine Meldung: Sie sagt, welche Art Fehler deine Tests noch nicht finden.</li>
+  </ol>
+  <p>Am Anfang sind alle Prüftests rot, denn es gibt noch keine Tests. So startest du: Öffne die Testdatei und klick links neben dem Klassennamen auf den grünen Pfeil (das startet nur deine eigenen Tests). Den Prüftest startest du mit dem Befehl aus der Aufgabe im Terminal (unter Windows <code>.\gradlew.bat</code> statt <code>./gradlew</code>) oder mit dem grünen Pfeil in <code>WashPriceTestCheck.java</code> bzw. <code>DryerTestCheck.java</code>.</p>
+  <div id="aufgaben"></div>
+
+</main>
+
+<script src="kurs.js"></script>
+<script>
+(function () {
+  var urteil = Kurs.urteil, NULL = Kurs.NULL;
+
+  /* ---------- Lauf 1: ein Test läuft ---------- */
+  var MAIN1 = ['public class Main {', '    public static void main(String[] args) {', '        WashCardTest test = new WashCardTest();', '        test.setUp();',
+    '        test.pay_reduces_balance();', '        System.out.println("grün");', '    }', '}'];
+  var TEST1 = ['import static org.junit.jupiter.api.Assertions.*;', '', 'import org.junit.jupiter.api.BeforeEach;', 'import org.junit.jupiter.api.Test;', '',
+    'class WashCardTest {', '    private WashCard card;', '', '    «violett:@BeforeEach»', '    void setUp() {', '        card = new WashCard(1000);', '    }', '',
+    '    «violett:@Test»', '    void pay_reduces_balance() {', '        card.pay(400);', '        assertEquals(«tuerkis:600», «pink:card.getBalance()»);', '    }', '}'];
+  function karte(v) {
+    return ['public class WashCard {', '    private int balance;', '', '    public WashCard(int balance) {', '        this.balance = balance;', '    }', '',
+      '    public int getBalance() {', '        return balance;', '    }', '', '    public void pay(int cents) {',
+      v === 'fehler' ? '        balance = balance + cents;' : '        balance = balance - cents;', '    }', '}'];
+  }
+
+  /* ---------- Lauf 2: Becher Waschmittel ---------- */
+  function becher(k) { return k <= 3 ? 1 : k <= 7 ? 2 : 3; }
+  function klasse(k) { return k <= 0 ? '„0 Kilo oder weniger“' : k <= 3 ? '„1 bis 3 Kilo“' : k <= 7 ? '„4 bis 7 Kilo“' : '„ab 8 Kilo“'; }
+  function grenze(k) {
+    var g = { 0: 'Neben ihm liegt 1, schon in der nächsten Klasse.', 1: 'Direkt daneben liegt 0, eine ungültige Eingabe.', 3: 'Direkt daneben liegt 4, schon zwei Becher.',
+      4: 'Direkt daneben liegt 3, noch ein Becher.', 7: 'Direkt daneben liegt 8, schon drei Becher.', 8: 'Direkt daneben liegt 7, noch zwei Becher.' }[k];
+    return g ? ' ' + k + ' ist ein Grenzwert. ' + g : '';
+  }
+
+  Kurs.start({
+    nr: 30,
+    legende: { violett: 'Schlüsselwort, auch @Test und @BeforeEach', tuerkis: 'Sollwert', pink: 'Istwert', orange: 'Bedingung', typ: 'Typ' },
+
+    laeufe: {
+      lauf1: {
+        untereinander: true,
+        eingabe: { art: 'wahl', label: 'pay', werte: [{ text: 'richtig', wert: 'richtig' }, { text: 'mit Fehler', wert: 'fehler' }] },
+        dateien: function (v) { return [{ name: 'Main.java', code: MAIN1 }, { name: 'WashCardTest.java', code: TEST1 }, { name: 'WashCard.java', code: karte(v) }]; },
+        schritte: function (v) {
+          var a = Kurs.ablauf().datei('Main.java'), ok = v !== 'fehler', ist = ok ? 600 : 1400;
+          a.objekt('1', 'WashCardTest', [['card', NULL]]).setze('test', { ref: '1' })
+            .schritt(3, '<code>Main</code> spielt JUnit. Es baut ein Objekt der Testklasse. Das Attribut <code>card</code> hat noch keine Karte.');
+          a.schritt(4, 'Vor dem Test ruft JUnit die Methode mit <code>@BeforeEach</code> auf.');
+          a.bereich('setUp()', 'WashCardTest.java').setze('this', { ref: '1' })
+            .schritt(10, 'Es läuft <code>setUp()</code>. Das <code>@BeforeEach</code> in Zeile 9 sagt JUnit: vor jedem Test.');
+          a.objekt('2', 'WashCard', [['balance', 1000]]).attr('1', 'card', { ref: '2' })
+            .schritt(11, 'Vorbereiten: eine frische Karte mit 1000 Cent Guthaben. Jeder Test beginnt mit genau so einer Karte.');
+          a.verlasse().schritt(5, 'Jetzt ruft JUnit den Test auf.');
+          a.bereich('pay_reduces_balance()', 'WashCardTest.java').setze('this', { ref: '1' })
+            .schritt(16, 'Ausführen: Der Test bezahlt 400 Cent mit der Karte.');
+          a.bereich('pay(…)', 'WashCard.java').setze('this', { ref: '2' }).setze('cents', 400);
+          a.attr('2', 'balance', ist).schritt(13, ok ? '<code>pay</code> zieht ab: 1000 - 400 = 600.' : 'Hier steckt der Fehler: <code>pay</code> rechnet 1000 + 400 = 1400.');
+          a.verlasse().schritt(17, 'Prüfen: Der Sollwert ist 600. Der Istwert ist das, was <code>card.getBalance()</code> liefert: ' + ist + '.');
+          if (ok) {
+            a.schritt(17, '<code>assertEquals</code> vergleicht: ' + urteil('600 == 600', true) + '. Die Assertion ist erfüllt.');
+            a.verlasse().aus('grün').schritt(6, 'Der Test ist ohne Fehler durchgelaufen. In VS Code siehst du einen grünen Haken. Hier schreibt <code>Main</code> „grün“.');
+          } else {
+            a.schritt(17, '<code>assertEquals</code> vergleicht: ' + urteil('600 == 1400', false) + '. Die Assertion wirft einen <code>AssertionFailedError</code>.');
+            a.verlasse().ausRot('Exception in thread "main" org.opentest4j.AssertionFailedError: expected: <600> but was: <1400>')
+              .schritt(5, 'Niemand fängt den Fehler ab, das Programm bricht ab. Zeile 6 läuft nie. In VS Code siehst du stattdessen ein rotes Kreuz und dieselbe Meldung.', { abbruch: true });
+          }
+          return a.schritte;
+        }
+      },
+
+      lauf2: {
+        eingabe: { art: 'zahl', label: 'Kilo', start: 4, proben: [3, 4, 8], min: -5, max: 20 },
+        code: function (v) {
+          return ['public class Main {', '    static int cups(int kilos) {', '        if (kilos <= 0) {', '            throw new IllegalArgumentException("Mindestens 1 Kilo");', '        }',
+            '        if (kilos <= 3) {', '            return 1;', '        }', '        if (kilos <= 7) {', '            return 2;', '        }', '        return 3;', '    }', '',
+            '    public static void main(String[] args) {', '        System.out.println(cups(' + v + '));', '    }', '}'];
+        },
+        schritte: function (v) {
+          var a = Kurs.ablauf();
+          a.schritt(16, '<code>main</code> ruft <code>cups(' + v + ')</code> auf.');
+          a.bereich('cups(…)').setze('kilos', v)
+            .schritt(3, urteil(v + ' <= 0', v <= 0) + '.' + (v <= 0 ? ' ' + v + ' gehört zur Klasse ' + klasse(v) + '.' : ''), { teil: 'orange' });
+          if (v <= 0) {
+            a.schritt(4, 'Java wirft die Exception.' + grenze(v));
+            a.verlasse().ausRot('Exception in thread "main" java.lang.IllegalArgumentException: Mindestens 1 Kilo')
+              .schritt(16, 'Niemand fängt sie ab, das Programm bricht ab. Ein Test für diese Klasse braucht <code>assertThrows</code> (mehr dazu im nächsten Abschnitt).', { abbruch: true });
+            return a.schritte;
+          }
+          a.schritt(6, urteil(v + ' <= 3', v <= 3) + '.', { teil: 'orange', skip: [4] });
+          if (v <= 3) {
+            a.schritt(7, 'Ein Becher. ' + v + ' gehört zur Klasse ' + klasse(v) + '.' + grenze(v), { gibt: 1, skip: [4] });
+          } else {
+            a.schritt(9, urteil(v + ' <= 7', v <= 7) + '.', { teil: 'orange', skip: [4, 7] });
+            if (v <= 7) a.schritt(10, 'Zwei Becher. ' + v + ' gehört zur Klasse ' + klasse(v) + '.' + grenze(v), { gibt: 2, skip: [4, 7] });
+            else a.schritt(12, 'Drei Becher. ' + v + ' gehört zur Klasse ' + klasse(v) + '.' + grenze(v), { gibt: 3, skip: [4, 7, 10] });
+          }
+          a.verlasse().aus(String(becher(v))).schritt(16, 'Ausgabe ' + becher(v) + '.');
+          return a.schritte;
+        }
+      }
+    },
+
+    fehler: [
+      { titel: 'Der Test-Import aus JUnit 4', code: ['import org.junit.Test;'], rot: [1],
+        meldung: 'The import org.junit.Test cannot be resolved',
+        text: '<p>Es gibt zwei Fassungen von JUnit: das ältere JUnit 4 und JUnit 5. Das Übungsprojekt hat nur JUnit 5. Dessen Klassen liegen im Paket <code>org.junit.jupiter.api</code>. <code>org.junit.Test</code> ist die Markierung aus JUnit 4. VS Code schlägt sie manchmal beim automatischen Ergänzen vor. Mischen darfst du die beiden nicht.</p><p>Schreib <code>import org.junit.jupiter.api.Test;</code>. Unter der Zeile mit <code>@Test</code> steht dann auch die zweite Meldung „Test cannot be resolved to a type“ nicht mehr.</p>' },
+      { titel: '@Test vergessen',
+        code: ['class WashPriceTest {', '    // … setUp wie vorgegeben', '', '    void my_first_test() {', '        // …', '    }', '}'], rot: [4], quelle: 'Test',
+        meldung: 'In WashPriceTest steht noch kein Test. Schreib eine Methode mit @Test darüber. ==> expected: <true> but was: <false>',
+        text: '<p>VS Code unterstreicht nichts. Ohne <code>@Test</code> ist die Methode für JUnit eine gewöhnliche Methode. Sie läuft nie. Links daneben fehlt der grüne Pfeil. Der Prüftest des Kurses zählt deshalb keinen einzigen Test und meldet das. Der Teil hinter „==&gt;“ kommt aus seiner eigenen Assertion: Er hat mit <code>assertTrue</code> gefragt, ob es mindestens einen Test gibt.</p><p>Fehlt <code>@Test</code> nur über einer von mehreren Methoden, meldet das niemand: Dieser eine Test läuft still nie. Schau deshalb, ob links neben jeder Testmethode der grüne Pfeil steht. Schreib <code>@Test</code> in die Zeile über jede Testmethode.</p>' },
+      { titel: 'Zwei Arrays mit assertEquals vergleichen',
+        code: ['int[] numbers = {3, 4};', 'assertEquals(new int[] {3, 4}, numbers);'], rot: [2], quelle: 'Test',
+        meldung: 'expected: [I@4617c264<[3, 4]> but was: [I@36baf30c<[3, 4]>',
+        text: '<p>Die Meldung zeigt zweimal denselben Inhalt <code>[3, 4]</code> und trotzdem ist der Test rot. Davor steht jeweils eine Marke wie <code>[I@4617c264</code>: „ein Array mit <code>int</code> an dieser Stelle im Speicher“. Bei dir stehen dort andere Zahlen. Zwei Arrays, zwei Marken. <code>assertEquals</code> vergleicht bei Arrays nur die Marken, wie <code>==</code> bei Objekten in Kapitel 14.</p><p>Nimm <code>assertArrayEquals(new int[] {3, 4}, numbers);</code>. Es vergleicht Stelle für Stelle. Ist eine Stelle anders, meldet es zum Beispiel <span class="meldung">array contents differ at index [0], expected: &lt;900&gt; but was: &lt;400&gt;</span>.</p>' },
+      { titel: 'Eine Kommazahl ohne Toleranz vergleichen',
+        code: ['assertEquals(1.33, soap.euros(40));'], rot: [1], quelle: 'Test',
+        meldung: 'expected: <1.33> but was: <1.3333333333333333>',
+        text: '<p>Hier rechnet ein Seifenspender 1 Euro je 30 Gramm, 40 Gramm kosten also 40 / 30 Euro. Das geht nicht auf. Der Code ist richtig, der Test ist falsch: 1.33 ist nicht genau gleich 1.3333333333333333. Ohne dritten Wert verlangt <code>assertEquals</code> bei <code>double</code> genau denselben Wert.</p><p>Gib eine Toleranz mit: <code>assertEquals(1.33, soap.euros(40), 0.005);</code>. Dann darf der Istwert einen halben Cent vom Sollwert abweichen.</p>' },
+      { titel: 'assertThrows ohne Lambda',
+        code: ['assertThrows(IllegalArgumentException.class, soap.euros(0));'], rot: [1],
+        meldung: 'The method assertThrows(Class<T>, Executable) in the type Assertions is not applicable for the arguments (Class<IllegalArgumentException>, double)',
+        text: '<p>So, wie es dort steht, ruft Java <code>soap.euros(0)</code> sofort auf, noch bevor <code>assertThrows</code> startet. Das Ergebnis wäre ein <code>double</code>. <code>assertThrows</code> will aber etwas, das es selbst starten kann: ein <code>Executable</code>. Das ist ein funktionales Interface aus JUnit, und ein Lambda ohne Parameter erfüllt es.</p><p>Setz <code>() -&gt;</code> davor: <code>assertThrows(IllegalArgumentException.class, () -&gt; soap.euros(0));</code>.</p>' }
+    ],
+
+    fragen: [
+      { art: 'zuordnen', frage: 'Was bedeutet welcher Begriff? Ordne zu.',
+        paare: [
+          ['Sollwert', 'das erwartete Ergebnis', 'Der Sollwert ist das, was herauskommen soll. Er steht in <code>assertEquals</code> zuerst.'],
+          ['Istwert', 'das, was der Code wirklich liefert', 'Der Istwert kommt aus dem Aufruf, den du testest.'],
+          ['Assertion', 'eine Prüfanweisung wie assertEquals'],
+          ['Äquivalenzklasse', 'eine Gruppe von Eingaben, bei denen sich der Code gleich verhalten soll'],
+          ['Grenzwert', 'eine Eingabe genau an der Grenze zwischen zwei Äquivalenzklassen']
+        ],
+        richtig: 'Alles richtig zugeordnet.', falsch: 'Noch nicht ganz.' },
+      { art: 'wahl', frage: 'Welche zwei Kilozahlen sind die Grenzwerte zwischen „zwei Becher“ und „drei Becher“?',
+        optionen: [
+          { t: '7 und 8', ok: true, warum: 'Richtig. 7 ist der letzte Wert mit zwei Bechern, 8 der erste mit drei. Genau dort würde ein Fehler wie <code>&lt; 7</code> statt <code>&lt;= 7</code> auffallen.' },
+          { t: '5 und 12', warum: 'Das sind gute Werte aus der Mitte der beiden Klassen. Grenzwerte liegen aber direkt an der Grenze: der letzte Wert der einen und der erste der anderen Klasse.' },
+          { t: '8 und 9', warum: '8 und 9 liegen beide in der Klasse „ab 8 Kilo“. Ein Grenzwert-Paar liegt auf beiden Seiten der Grenze: 7 (zwei Becher) und 8 (drei Becher).' }
+        ] },
+      { art: 'reihenfolge', frage: 'Bring die Zeilen des Tests in die richtige Reihenfolge. card kommt wie im Lauf aus setUp, mit 1000 Cent.',
+        zeilen: ['@Test', 'void two_payments_add_up() {', '    card.pay(300);', '    assertEquals(700, card.getBalance());', '    card.pay(200);', '    assertEquals(500, card.getBalance());', '}'],
+        richtig: 'Richtig. Erst <code>@Test</code>, dann der Kopf. Im Rumpf folgt auf jede Zahlung ihre Prüfung: 1000 − 300 = 700, danach 700 − 200 = 500.',
+        falsch: 'Die rot markierten Zeilen stehen noch am falschen Platz. Rechne mit: Die Karte startet mit 1000 Cent. Welches Guthaben hat sie nach der ersten Zahlung?' },
+      { art: 'wahl', frage: 'Du hast nur das Schild am Waschmittel-Automaten gelesen, nicht den Code, und daraus deine Testfälle gefunden. Wie heißt das?',
+        optionen: [
+          { t: 'Blackbox-Test', ok: true, warum: 'Richtig. Beim Blackbox-Test kommen die Testfälle nur aus der Beschreibung. Der Code ist für dich eine schwarze Kiste.' },
+          { t: 'Whitebox-Test', warum: 'Beim Whitebox-Test schaust du in den Code und achtest darauf, dass jede Zeile und jeder Zweig einmal läuft. Hier hast du nur das Schild gelesen.' },
+          { t: 'Äquivalenzklasse', warum: 'Eine Äquivalenzklasse ist eine Gruppe von Eingaben. Gefragt ist der Name dafür, Testfälle nur aus der Beschreibung zu finden.' }
+        ] },
+      { art: 'zeile', frage: 'Ein Seifenspender kostet 1 Euro je 30 Gramm (euros = grams / 30.0) und wirft bei 0 Gramm eine IllegalArgumentException. Der Code ist richtig. Welche Zeile ist trotzdem rot?',
+        code: ['assertEquals(2.0, soap.euros(60));', 'assertEquals(0.33, soap.euros(10), 0.005);', 'assertEquals(0.67, soap.euros(20));', 'assertThrows(IllegalArgumentException.class, () -> soap.euros(0));'],
+        ok: 3,
+        richtig: 'Richtig. 20 / 30 ergibt 0.6666666666666666, nicht genau 0.67. Ohne Toleranz ist die Zeile rot. Mit <code>, 0.005</code> am Ende wäre sie grün.',
+        falsch: 'Diese Zeile ist grün. Such die Zeile, in der eine Kommazahl nicht aufgeht und trotzdem ohne Toleranz verglichen wird.',
+        warum: { 1: 'Diese Zeile ist grün. 60 / 30 geht genau auf: 2.0. Dann braucht <code>assertEquals</code> keine Toleranz.',
+                 2: 'Diese Zeile ist grün. 10 / 30 ist 0.333…, aber die Toleranz 0.005 lässt den Unterschied zu 0.33 gelten.',
+                 4: 'Diese Zeile ist grün. Bei 0 Gramm wirft der Spender die Exception, und das Lambda lässt <code>assertThrows</code> sie auffangen.' } },
+      { art: 'luecke', frage: 'Bei einem negativen Betrag wirft pay eine IllegalArgumentException. Was fehlt in der Lücke?',
+        code: ['assertThrows(IllegalArgumentException.class, ___ card.pay(-5));'], ok: ['() ->'], proben: ['() ->', 'new', 'card ->'],
+        falschBei: { 'new': '<code>new</code> baut ein Objekt. Gesucht ist ein Lambda ohne Parameter, das <code>assertThrows</code> selbst starten kann.',
+                     'card->': 'Das wäre ein Lambda mit einem Parameter. <code>assertThrows</code> gibt seinem Lambda aber nichts mit. Die Klammern bleiben leer.' },
+        richtig: 'Stimmt. <code>() -&gt; card.pay(-5)</code> ist ein Lambda ohne Parameter. <code>assertThrows</code> startet es und fängt die Exception auf.',
+        falsch: 'Das passt noch nicht. Gesucht ist der Anfang eines Lambdas ohne Parameter, wie in Kapitel 26.' }
+    ],
+
+    aufgaben: [
+      { titel: 'Aufgabe 1: Ein Test je Äquivalenzklasse', datei: 'WashPriceTest.java im Ordner src/test/…/k30', befehl: './gradlew test --tests "*k30.WashPrice*"',
+        text: '<p>Lies das Javadoc in <code>WashPrice.java</code>. Schreib in <code>WashPriceTest.java</code> Tests für die Methoden <code>cents</code> und <code>needsLargeMachine</code>:</p><ol><li>Für <code>cents</code>: aus jeder Äquivalenzklasse mit gültigen Kilozahlen ein Wert aus der Mitte, mit <code>assertEquals</code>.</li><li>Für <code>needsLargeMachine</code>: ein Wert aus der Mitte der Klasse, für die die Antwort <code>true</code> ist, und einer, für den sie <code>false</code> ist, mit <code>assertTrue</code> und <code>assertFalse</code>.</li></ol><p>Jeder Testfall bekommt eine eigene Methode mit <code>@Test</code> und einem Namen mit Unterstrichen. Die Methode <code>setUp</code> mit <code>@BeforeEach</code> ist vorgegeben. Sie holt die Preise mit <code>Laundry.create()</code> in das Attribut <code>prices</code>. Grenzwerte kommen in Aufgabe 2 dazu.</p><p>Der Befehl startet deine Tests und den Prüftest <code>WashPriceTestCheck</code>. Für diese Aufgabe müssen die drei Prüftests mit „Aufgabe 1“ grün sein.</p>',
+        tipps: ['Es gibt drei Stufen mit gültigen Kilozahlen. Du brauchst also drei Tests für <code>cents</code>, zum Beispiel <code>assertEquals(400, prices.cents(…));</code> mit einer Kilozahl aus der Mitte der ersten Stufe.', '<code>assertTrue(prices.needsLargeMachine(…));</code> braucht eine Kilozahl, bei der die große Maschine nötig ist. Nimm nicht die erste Zahl dieser Stufe, sondern eine aus der Mitte.'],
+        loesung: [{ datei: 'WashPriceTest.java (Ausschnitt)', code: ['@Test', 'void three_kilos_cost_400_cents() {', '    assertEquals(400, prices.cents(3));', '}', '', '@Test', 'void eight_kilos_cost_600_cents() {', '    assertEquals(600, prices.cents(8));', '}', '',
+          '@Test', 'void fifteen_kilos_cost_900_cents() {', '    assertEquals(900, prices.cents(15));', '}', '', '@Test', 'void fifteen_kilos_need_large_machine() {', '    assertTrue(prices.needsLargeMachine(15));', '}', '',
+          '@Test', 'void eight_kilos_do_not_need_large_machine() {', '    assertFalse(prices.needsLargeMachine(8));', '}'] }] },
+      { titel: 'Aufgabe 2: Grenzen und mehrere Ladungen', datei: 'WashPriceTest.java im Ordner src/test/…/k30', befehl: './gradlew test --tests "*k30.WashPrice*"',
+        text: '<p>Ergänze in derselben Datei weitere Tests:</p><ol><li>Grenzwerte für <code>cents</code>: an jeder Grenze zwischen zwei Stufen der letzte Wert der einen und der erste der nächsten Stufe. Dazu die kleinste gültige Kilozahl.</li><li><code>centsForLoads</code> mit mehreren Ladungen, die verschiedene Preise haben. Vergleich das ganze Array mit <code>assertArrayEquals</code>.</li><li><code>centsForLoads</code> ohne eine einzige Ladung. Das ist ein Grenzfall: ein leeres Array, <code>new int[] {}</code>.</li></ol><p>Jetzt müssen alle sechs Prüftests in <code>WashPriceTestCheck</code> grün sein.</p>',
+        tipps: ['Schreib die Grenzen aus dem Javadoc auf: Wo hört eine Stufe auf, wo fängt die nächste an? Zu jeder Grenze gehören zwei Testfälle. Du darfst zwei <code>assertEquals</code> in einen Test schreiben, wenn der Name beide beschreibt.', 'Bei mehreren Ladungen: Wähl die Kilozahlen so, dass jeder Preis nur einmal vorkommt, zum Beispiel eine Ladung aus jeder Stufe, und nicht der Größe nach geordnet. Dann merkt dein Test, wenn die Reihenfolge nicht stimmt.'],
+        loesung: [{ datei: 'WashPriceTest.java (Ausschnitt)', code: ['@Test', 'void six_and_seven_kilos_are_on_both_sides_of_the_first_border() {', '    assertEquals(400, prices.cents(6));', '    assertEquals(600, prices.cents(7));', '}', '',
+          '@Test', 'void ten_and_eleven_kilos_are_on_both_sides_of_the_second_border() {', '    assertEquals(600, prices.cents(10));', '    assertEquals(900, prices.cents(11));', '}', '',
+          '@Test', 'void one_kilo_is_the_smallest_load() {', '    assertEquals(400, prices.cents(1));', '}', '',
+          '@Test', 'void loads_keep_their_order() {', '    assertArrayEquals(new int[] {900, 400, 600}, prices.centsForLoads(new int[] {12, 2, 9}));', '}', '',
+          '@Test', 'void no_loads_give_empty_array() {', '    assertArrayEquals(new int[] {}, prices.centsForLoads(new int[] {}));', '}'] }] },
+      { titel: 'Aufgabe 3: Eine eigene Testklasse für den Trockner', datei: 'neue Datei DryerTest.java im Ordner src/test/…/k30', befehl: './gradlew test --tests "*k30.Dryer*"',
+        text: '<p>Diese Datei gibt es noch nicht. Leg im Testordner <code>src/test/java/de/phl/crashkurs/k30</code> die Klasse <code>DryerTest</code> an und lies vorher das Javadoc in <code>Dryer.java</code>.</p><ol><li>Oben stehen <code>import static org.junit.jupiter.api.Assertions.*;</code> und die Imports für <code>@BeforeEach</code> und <code>@Test</code>.</li><li>Ein Attribut <code>private Dryer dryer;</code> und eine Methode mit <code>@BeforeEach</code>, die vor jedem Test mit <code>Laundry.dryer()</code> einen frischen Trockner hineinlegt.</li><li>Mindestens ein Test für einen Preis, der nicht aufgeht, zum Beispiel 20 Minuten: <code>assertEquals</code> mit der Toleranz <code>0.005</code>. Nimm längere Zeiten, nicht nur 1 Minute.</li><li>Ein Test, dass 0 Minuten eine <code>IllegalArgumentException</code> werfen: <code>assertThrows</code> mit einem Lambda.</li></ol><p>Der Prüftest <code>DryerTestCheck</code> sucht deine Klasse über ihren Namen und liest auch den Text deiner Datei: Er verlangt <code>import static</code>, <code>@BeforeEach</code> und ein <code>assertEquals</code> mit Toleranz. Solange es die Datei nicht gibt, sind alle drei Prüftests rot. Kompiliert deine neue Datei nicht, werden auch alle anderen Tests im Projekt rot. Behebe dann zuerst die rot unterstrichene Stelle.</p>',
+        tipps: ['Rechtsklick im Explorer auf den Ordner <code>k30</code> unter <code>src/test/java</code>, dann „New Java File“ und „Class...“. Tippe <code>DryerTest</code>. Den Aufbau mit Imports, Attribut und <code>setUp</code> kannst du aus <code>WashPriceTest.java</code> abschauen: Dort holt <code>setUp</code> die Preise, hier holt es den Trockner.', 'Rechne den Sollwert vorher aus: 20 / 12 = 1,666…, gerundet 1,67. Schreib dann <code>assertEquals(1.67, dryer.euros(20), 0.005);</code>. Für die Exception: <code>assertThrows(IllegalArgumentException.class, () -&gt; dryer.euros(0));</code>.'],
+        loesung: [{ datei: 'DryerTest.java', code: ['package de.phl.crashkurs.k30;', '', 'import static org.junit.jupiter.api.Assertions.*;', '', 'import org.junit.jupiter.api.BeforeEach;', 'import org.junit.jupiter.api.Test;', '',
+          'class DryerTest {', '', '    private Dryer dryer;', '', '    @BeforeEach', '    void setUp() {', '        dryer = Laundry.dryer();', '    }', '',
+          '    @Test', '    void thirty_minutes_cost_two_euros_fifty() {', '        assertEquals(2.50, dryer.euros(30), 0.005);', '    }', '',
+          '    @Test', '    void twenty_minutes_cost_about_one_euro_sixty_seven() {', '        assertEquals(1.67, dryer.euros(20), 0.005);', '    }', '',
+          '    @Test', '    void zero_minutes_throw() {', '        assertThrows(IllegalArgumentException.class, () -> dryer.euros(0));', '    }', '}'] }] }
+    ]
+  });
+})();
+</script>
+</body>
+</html>

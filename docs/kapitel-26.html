@@ -1,0 +1,317 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kapitel 26: Lambdas – Java-Crashkurs</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:ital,wght@0,400;0,700;1,400&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="kurs.css">
+</head>
+<body>
+<main class="kurs">
+
+  <p class="vorwissen">Das solltest du schon kennen: Interfaces, <code>implements</code> und die Strategie aus Kapitel 24, Typparameter wie <code>List&lt;Double&gt;</code> aus Kapitel 16 und 25, <code>Double</code> und Kommazahlen aus Kapitel 14 und <code>Arrays.asList</code> aus Kapitel 16.</p>
+
+  <p>Du bist mit Freunden in Schweden unterwegs. Alle Ausgaben kommen in eine gemeinsame Reisekasse, in Euro. An der Kasse im Laden zahlst du aber in Kronen. Für einen Euro bekommst du ungefähr 11 Kronen. Umrechnen ist also eine Regel: „Nimm den Betrag mal 11.“ In der Schweiz wäre es eine andere Regel, mit Franken.</p>
+  <p>Aus Kapitel 24 kennst du so etwas: ein Verhalten als eigenes Objekt, die Strategie. Im Übungsprojekt steht dafür das Interface <code>Converter</code>:</p>
+  <div class="code" data-code='@FunctionalInterface
+public interface «pink:Converter» {
+    «typ:double» convert(«typ:double» amount);
+}' data-legende="pink=Name des Interfaces; typ=Typ"></div>
+  <p><code>Converter</code> hat genau eine Methode ohne Rumpf. So ein Interface heißt <strong>funktionales Interface</strong>: ein Interface mit genau einer abstrakten Methode. Die Zeile <code>@FunctionalInterface</code> darüber ist ein Hinweis: Java prüft, dass es bei einer abstrakten Methode bleibt. Sie darf auch fehlen.</p>
+  <p>Für funktionale Interfaces hat Java eine kurze Schreibweise. Darum geht es in diesem Kapitel.</p>
+
+  <h2>Drei Schreibweisen für dieselbe Regel</h2>
+  <p>Bisher hättest du eine Klasse geschrieben, zum Beispiel <code>class KronorConverter implements Converter</code>, mit eigener Datei. Für eine Regel, die nur an einer Stelle gebraucht wird, geht es kürzer.</p>
+  <p>Die erste kürzere Schreibweise ist eine <strong>anonyme Klasse</strong>: eine Klasse ohne Namen, direkt hinter <code>new Interface()</code> geschrieben. Die zweite ist ein <strong>Lambda</strong>: eine kurze Schreibweise für eine Methode ohne Namen: Parameter, Pfeil <code>-&gt;</code>, Rumpf.</p>
+  <div class="aufbau">
+    <div class="teil" data-farbe="tuerkis"><span class="stueck">amount</span><span class="heisst"><b>Der Parameter</b>Der Wert, der hineingeht. Wie der Parameter von <code>convert</code>.</span></div>
+    <div class="teil" data-farbe="violett"><span class="stueck">-&gt;</span><span class="heisst"><b>Der Pfeil</b>Trennt den Parameter vom Rumpf. Lies ihn als „wird zu“.</span></div>
+    <div class="teil" data-farbe="blau"><span class="stueck">{ return amount * 11; }</span><span class="heisst"><b>Der Rumpf</b>Ein Block wie in jeder Methode: Was die Methode tut und zurückgibt.</span></div>
+  </div>
+  <p class="vorlesen"><span class="t-tuerkis">Ein Betrag <code>amount</code></span> <span class="t-violett">wird zu</span>: <span class="t-blau">gib <code>amount</code> mal 11 zurück</span>.</p>
+  <p>Ganz ausgeschrieben steht vor dem Parameter noch sein Typ: <code>(double amount) -&gt; { return amount * 11; }</code>. Meistens schreibst du es viel kürzer: <code>amount -&gt; amount * 11</code>. Wie das geht, steht nach dem Lauf.</p>
+  <p>Im Lauf unten stehen alle drei Schreibweisen. Probier sie nacheinander aus. Vergleiche die Ausgabe und das, was unter „Im Speicher“ in der Variable <code>toKronor</code> steht.</p>
+
+  <div id="lauf1"></div>
+
+  <p>Die Ausgabe ist bei allen drei Schreibweisen gleich. Der Unterschied liegt im Speicher. Die anonyme Klasse ist eine eigene Klasse mit eigenem Objekt, deshalb hat sie eine Karte, und in ihrer Methode gibt es <code>this</code>. Das Lambda hat keine eigene Klasse und keine Attribute. Darum steht es hier als Wert in der Variable: eine Methode ohne Namen. Weil es keine eigene Klasse ist, hat ein Lambda auch kein eigenes <code>this</code>. <code>this</code> heißt darin dasselbe wie im Code drumherum: Steht das Lambda in einer Methode eines Objekts, meint <code>this</code> dieses Objekt.</p>
+  <p>In beiden Fällen läuft der Rumpf erst, wenn jemand <code>convert</code> aufruft. Woher weiß Java, dass das Lambda die Methode <code>convert</code> ist? Aus dem Typ der Variable: <code>Converter</code> hat nur diese eine Methode.</p>
+
+  <h2>Drei Abkürzungen</h2>
+  <p>Ein Lambda lässt sich lang oder kurz schreiben. Lang heißt es <code>(double amount) -&gt; { return amount * 11; }</code>. Drei Abkürzungen machen es kürzer:</p>
+  <ol>
+    <li>Lass den Typ des Parameters weg: <code>(double amount) -&gt;</code> wird zu <code>(amount) -&gt;</code>.</li>
+    <li>Gibt es genau einen Parameter, lass die runden Klammern weg: <code>(amount) -&gt;</code> wird zu <code>amount -&gt;</code>.</li>
+    <li>Besteht der Rumpf nur aus <code>return</code> und einem Ausdruck, lass die geschweiften Klammern, das <code>return</code> und das Semikolon darin weg, alle drei zusammen: <code>{ return amount * 11; }</code> wird zu <code>amount * 11</code>. Nur einen Teil davon wegzulassen geht nicht: <code>a -&gt; return a * 11;</code> meldet VS Code als Fehler. Dasselbe gilt für einen Rumpf, der nur eine Methode aufruft und nichts zurückgibt: <code>{ System.out.println(a); }</code> wird zu <code>System.out.println(a)</code>.</li>
+  </ol>
+  <p>Ohne Parameter oder mit zwei Parametern bleiben die runden Klammern: <code>() -&gt; 42.0</code> und <code>(a, b) -&gt; a + b</code>. Wie viele es sind, bestimmt die eine Methode des Interfaces.</p>
+
+  <h2>Ein Lambda als Parameter</h2>
+  <p>Ein Lambda ist ein Wert. Also kannst du es einer Methode übergeben, wie eine Zahl. Die Methode <code>sumIf</code> im Lauf unten addiert die Beträge, für die eine Regel gilt. Welche Regel, sagt der Aufrufer.</p>
+  <p>Der Typ des Parameters ist <code>Predicate&lt;Double&gt;</code>. <code>Predicate</code> ist ein fertiges funktionales Interface von Java. Seine eine Methode heißt <code>test</code>: Sie bekommt einen Wert und gibt wahr oder falsch zurück.</p>
+  <p>Probier beide Regeln aus. Achte darauf, wann Java in Zeile 19 springt, wo das Lambda steht. Und schau in den Bereich <code>test(…)</code>: Was steht dort außer <code>a</code>?</p>
+
+  <div id="lauf2"></div>
+
+  <p>Der Rumpf des Lambdas lief dreimal, je einmal für jeden Betrag. Er lief erst, als <code>sumIf</code> in Zeile 9 <code>rule.test(…)</code> aufgerufen hat. Und das Lambda kannte <code>limit</code>, obwohl die Variable in <code>main</code> steht: Das Lambda hat sich <code>limit</code> gemerkt.</p>
+  <p>Eine gemerkte Variable darf das Lambda lesen, aber nicht ändern. Mehr noch: Sie bekommt genau einmal einen Wert und danach nie wieder, weder vor noch nach dem Lambda. Java nennt das „effectively final“: Sie verhält sich, als stünde <code>final</code> davor (Kapitel 21). Stünde vor Zeile 19 noch <code>limit = 30.0;</code>, wäre das Lambda schon ein Fehler.</p>
+  <p><code>assertThrows</code> in Kapitel 30 bekommt genau so ein Lambda.</p>
+  <p>Eine Methode kann auch ein Lambda zurückgeben. Das Lambda merkt sich dann den Parameter der Methode, auch wenn die Methode längst fertig ist:</p>
+  <div class="code" data-code='public static «typ:Converter» plusFlat(double fee) {
+    return «tuerkis:a» «violett:->» a + fee;
+}' data-legende="typ=Rückgabetyp; tuerkis=Parameter des Lambdas; violett=Pfeil"></div>
+  <p><code>plusFlat(3.0)</code> liefert eine Regel, die auf jeden Betrag 3 Euro aufschlägt: <code>plusFlat(3.0).convert(10.0)</code> ergibt 13.0. <code>plusFlat(5.0)</code> liefert eine zweite Regel, die sich 5.0 merkt.</p>
+  <p>Java bringt im Paket <code>java.util.function</code> viele fertige funktionale Interfaces mit. Diese Tabelle ist zum Nachschlagen. Im Kapitel brauchst du nur <code>Predicate</code> und <code>Consumer</code>. <code>T</code>, <code>U</code> und <code>R</code> sind Typparameter wie in Kapitel 25: Beim Benutzen steht dort ein echter Typ, zum Beispiel <code>Predicate&lt;Double&gt;</code>.</p>
+  <div class="tabelle-rahmen"><table class="tabelle">
+    <tr><th>Interface</th><th>Methode</th><th>bekommt</th><th>gibt zurück</th></tr>
+    <tr><td><code>Predicate&lt;T&gt;</code></td><td><code>test</code></td><td>einen Wert</td><td><code>boolean</code></td></tr>
+    <tr><td><code>Consumer&lt;T&gt;</code></td><td><code>accept</code></td><td>einen Wert</td><td>nichts (<code>void</code>)</td></tr>
+    <tr><td><code>Function&lt;T, R&gt;</code></td><td><code>apply</code></td><td>einen Wert</td><td>einen Wert vom Typ <code>R</code></td></tr>
+    <tr><td><code>Supplier&lt;T&gt;</code></td><td><code>get</code></td><td>nichts</td><td>einen Wert</td></tr>
+    <tr><td><code>UnaryOperator&lt;T&gt;</code></td><td><code>apply</code></td><td>einen Wert</td><td>einen Wert vom selben Typ</td></tr>
+    <tr><td><code>BinaryOperator&lt;T&gt;</code></td><td><code>apply</code></td><td>zwei Werte</td><td>einen Wert vom selben Typ</td></tr>
+    <tr><td><code>BiFunction&lt;T, U, R&gt;</code></td><td><code>apply</code></td><td>zwei Werte</td><td>einen Wert vom Typ <code>R</code></td></tr>
+    <tr><td><code>BiConsumer&lt;T, U&gt;</code></td><td><code>accept</code></td><td>zwei Werte</td><td>nichts</td></tr>
+  </table></div>
+
+  <h2>Jedes Element einmal: forEach und Methodenreferenzen</h2>
+  <p>Jede Liste hat eine Methode <code>forEach</code>. Sie bekommt ein Lambda und ruft es für jedes Element einmal auf, in der Reihenfolge der Liste. Ihr Parameter hat den Typ <code>Consumer</code>: Das Lambda bekommt ein Element und gibt nichts zurück.</p>
+  <p>Ruft ein Lambda nur eine einzige vorhandene Methode auf und gibt ihr seinen Parameter unverändert weiter, geht es noch kürzer. Eine <strong>Methodenreferenz</strong> ist ein Verweis auf eine vorhandene Methode mit <code>::</code>, zum Beispiel <code>System.out::println</code>. Klick dich durch beide Zeilen.</p>
+
+  <div id="lauf3"></div>
+
+  <p>Zeile 8 tut dasselbe wie <code>expenses.forEach(e -&gt; System.out.println(e));</code>. In dieser Tabelle steht vor <code>::</code>, wer die Methode ausführt, dahinter ihr Name, ohne Klammern. Die Werte gibt Java selbst weiter. Die erste Zeile mit <code>+ " Euro"</code> lässt sich nicht so schreiben: Dort ändert das Lambda den Wert, bevor es ihn weitergibt.</p>
+  <div class="tabelle-rahmen"><table class="tabelle">
+    <tr><th>Methodenreferenz</th><th>dasselbe als Lambda</th><th>wer führt aus</th></tr>
+    <tr><td><code>System.out::println</code></td><td><code>x -&gt; System.out.println(x)</code></td><td>das Objekt <code>System.out</code></td></tr>
+    <tr><td><code>wallet::isLarge</code></td><td><code>a -&gt; wallet.isLarge(a)</code></td><td>das Objekt in der Variable <code>wallet</code></td></tr>
+    <tr><td><code>this::isLarge</code></td><td><code>a -&gt; this.isLarge(a)</code></td><td>das Objekt, in dessen Methode die Zeile steht</td></tr>
+    <tr><td><code>Math::abs</code></td><td><code>x -&gt; Math.abs(x)</code></td><td>die Klasse <code>Math</code> (statische Methode)</td></tr>
+    <tr><td><code>ArrayList::new</code></td><td><code>() -&gt; new ArrayList&lt;&gt;()</code></td><td>der Konstruktor</td></tr>
+  </table></div>
+
+  <div class="merke">
+    <h3>Sechs Regeln zum Merken</h3>
+    <ol>
+      <li>Ein funktionales Interface hat genau eine abstrakte Methode. Nur dort, wo so ein Interface als Typ erwartet wird, darf ein Lambda stehen.</li>
+      <li>Ein Lambda: Parameter, Pfeil <code>-&gt;</code>, Rumpf. Bei einem Parameter ohne Typ dürfen die runden Klammern weg. Ist der Rumpf nur <code>return</code> und ein Ausdruck, fallen geschweifte Klammern, <code>return</code> und Semikolon zusammen weg. Bei einem einzelnen Methodenaufruf ohne <code>return</code> fallen Klammern und Semikolon weg.</li>
+      <li>Ein Lambda läuft nicht, wenn es gebaut wird. Sein Rumpf läuft erst, wenn jemand die Methode des Interfaces aufruft: <code>convert</code>, <code>test</code>, <code>accept</code>.</li>
+      <li>Ein Lambda darf lokale Variablen von außen lesen. Sie müssen „effectively final“ sein: genau einmal zugewiesen, vor und nach dem Lambda nie wieder. Zeigt so eine Variable auf eine Liste, darf das Lambda die Liste ändern, etwa mit <code>add</code>.</li>
+      <li>Ein Lambda ist keine eigene Klasse und hat kein eigenes <code>this</code>. In einer Methode eines Objekts meint <code>this</code> darin dieses Objekt.</li>
+      <li>Ruft ein Lambda nur eine vorhandene Methode auf und gibt seinen Parameter unverändert weiter, schreib eine Methodenreferenz: <code>System.out::println</code>, <code>wallet::isLarge</code>. Hinter <code>::</code> stehen keine Klammern.</li>
+    </ol>
+  </div>
+
+  <h2>Vier häufige Fehler verstehen und beheben</h2>
+  <p>Die Beispiele benutzen ein Interface <code>Tip</code> für das Trinkgeld unterwegs und eine Liste <code>tickets</code> mit Preisen für Fahrkarten.</p>
+  <div id="fehler"></div>
+
+  <h2>Kurz geprüft: Lambdas lesen</h2>
+  <p>Fünf kurze Aufgaben zum Mitdenken. Frag dich bei jedem Lambda zuerst: Zu welcher Methode welches Interfaces gehört es?</p>
+  <div id="fragen"></div>
+
+  <h2>Jetzt schreibst du selbst: drei Aufgaben im Projekt</h2>
+  <p>Die Aufgaben liegen im Ordner <code>src/main/java/de/phl/crashkurs/k26</code>. Dort findest du <code>Converter.java</code> (fertig), <code>Rates.java</code> mit Umrechnungsregeln und <code>Wallet.java</code>, die Reisekasse. Eine <code>Wallet</code> hält eine Liste von Ausgaben in Euro und eine Grenze, ab der eine Ausgabe groß ist. Beides kommt aus dem Konstruktor. Die fertige Methode <code>isLarge(double amount)</code> sagt, ob ein Betrag größer als diese Grenze ist.</p>
+  <ol class="schritte">
+    <li>Such das funktionale Interface: Welche eine Methode muss dein Lambda erfüllen? Was bekommt sie, was gibt sie zurück?</li>
+    <li>Schreib das Lambda zuerst lang mit Typ, geschweiften Klammern und <code>return</code>, wenn du unsicher bist. Kürzen kannst du danach.</li>
+    <li>Schreib deinen Code an die Stellen mit <code>TODO</code>. Methodenköpfe bleiben, wie sie sind.</li>
+    <li>Starte den Test. Ist er rot, lies die Meldung. Sie sagt dir auf Deutsch, welcher Fall noch nicht stimmt.</li>
+  </ol>
+  <p>So startest du einen Test: Öffne die Testdatei und klick links neben dem Klassennamen auf den grünen Pfeil. Oder tippe den Befehl aus der Aufgabe ins Terminal (unter Windows <code>.\gradlew.bat</code> statt <code>./gradlew</code>). Am Anfang sind alle Tests rot.</p>
+  <div id="aufgaben"></div>
+
+</main>
+
+<script src="kurs.js"></script>
+<script>
+(function () {
+  var urteil = Kurs.urteil;
+
+  /* ---------- Lauf 1: anonyme Klasse, Lambda mit Block, kurzes Lambda ---------- */
+  var CONVERTER = ['@FunctionalInterface', 'public interface «pink:Converter» {', '    double convert(double amount);', '}'];
+  var LAMBDA = {
+    block: '«tuerkis:amount» «violett:->» «blau:{ return amount * 11; }»',
+    kurz: '«tuerkis:amount» «violett:->» amount * 11'
+  };
+  function main1(v) {
+    var z = ['public class Main {', '    public static void main(String[] args) {'];
+    if (v === 'anonym') z = z.concat(['        «typ:Converter» «pink:toKronor» = «violett:new» Converter() {', '            @Override',
+      '            public double convert(double amount) {', '                return amount * 11;', '            }', '        };']);
+    else z.push('        «typ:Converter» «pink:toKronor» = ' + LAMBDA[v] + ';');
+    return z.concat(['        System.out.println(toKronor.convert(20));', '        System.out.println(toKronor.convert(2.5));', '    }', '}']);
+  }
+
+  /* ---------- Lauf 2: Lambda als Parameter, gemerkte Variable ---------- */
+  var REGEL = { ueber: { lambda: '«tuerkis:a» «violett:->» «orange:a > limit»', ja: function (x) { return x > 20; }, zeichen: '>' },
+                unter: { lambda: '«tuerkis:a» «violett:->» «orange:a < limit»', ja: function (x) { return x < 20; }, zeichen: '<' } };
+  var BETRAG = [12.5, 40.0, 7.25], TEXT = ['12.5', '40.0', '7.25'];
+
+  Kurs.start({
+    nr: 26,
+    legende: { tuerkis: 'Parameter des Lambdas', violett: 'Schlüsselwort, auch -> und ::', typ: 'Typ', pink: 'Name', orange: 'Bedingung', blau: 'Block' },
+
+    laeufe: {
+      lauf1: {
+        nebeneinander: true,
+        eingabe: { art: 'wahl', label: 'Schreibweise', werte: [{ text: 'anonyme Klasse', wert: 'anonym' }, { text: 'Lambda mit Block', wert: 'block' }, { text: 'kurzes Lambda', wert: 'kurz' }] },
+        legende: { tuerkis: 'Parameter des Lambdas', violett: 'Schlüsselwort, auch ->', typ: 'Typ', pink: 'Name', blau: 'Rumpf als Block' },
+        dateien: function (v) { return [{ name: 'Main.java', code: main1(v) }, { name: 'Converter.java', code: CONVERTER }]; },
+        schritte: function (v) {
+          var a = Kurs.ablauf().datei('Main.java'), anonym = v === 'anonym';
+          var z1 = anonym ? 9 : 4, rumpf = anonym ? 6 : 3;
+          if (anonym) {
+            a.objekt('1', 'Converter (anonyme Klasse)', []).setze('toKronor', { ref: '1' }, 'Converter')
+              .schritt(3, 'Zeile 3 bis 8 bauen ein Objekt ① einer Klasse ohne Namen. Sie erfüllt das Interface <code>Converter</code> und schreibt seine Methode <code>convert</code>. Noch läuft nichts davon.');
+          } else {
+            a.setze('toKronor', { lambda: LAMBDA[v] }, 'Converter')
+              .schritt(3, 'Die Variable bekommt ein Lambda als Wert: eine Methode ohne Namen, ohne eigene Klasse und ohne Attribute. Darum gibt es keine Karte. Noch läuft nichts davon.');
+          }
+          [[20, '220.0', '20.0'], [2.5, '27.5', '2.5']].forEach(function (p, j) {
+            a.schritt(z1 + j, '<code>toKronor.convert(' + p[0] + ')</code> ruft die eine Methode des Interfaces auf.');
+            a.bereich('convert(…)', 'Main.java');
+            if (anonym) a.setze('this', { ref: '1' });
+            a.setze('amount', p[2]).schritt(rumpf, (anonym ? 'Es läuft <code>convert</code> der anonymen Klasse, für das Objekt ①. ' : 'Jetzt läuft der Rumpf des Lambdas, in Zeile 3. Ein <code>this</code> gibt es hier nicht. ') + '<code>amount</code> ist ' + p[2] + ', das Ergebnis ' + p[1] + '.', { gibt: p[1] });
+            a.verlasse().aus(p[1]).schritt(z1 + j, 'Ausgabe ' + p[1] + '.');
+          });
+          return a.schritte;
+        }
+      },
+
+      lauf2: {
+        eingabe: { art: 'wahl', label: 'Regel', werte: [{ text: 'über 20 Euro', wert: 'ueber' }, { text: 'unter 20 Euro', wert: 'unter' }] },
+        code: function (v) {
+          return ['import java.util.Arrays;', 'import java.util.List;', 'import java.util.function.Predicate;', '', 'public class Main {',
+            '    static double sumIf(List<Double> amounts, «typ:Predicate<Double>» «pink:rule») {', '        double sum = 0.0;', '        for (double amount : amounts) {',
+            '            if (rule.test(amount)) {', '                sum = sum + amount;', '            }', '        }', '        return sum;', '    }', '',
+            '    public static void main(String[] args) {', '        List<Double> amounts = Arrays.asList(12.5, 40.0, 7.25);', '        double limit = 20.0;',
+            '        System.out.println(sumIf(amounts, ' + REGEL[v].lambda + '));', '    }', '}'];
+        },
+        schritte: function (v) {
+          var a = Kurs.ablauf(), r = REGEL[v], sum = 0, aus;
+          a.reihe('1', 'List<Double>', TEXT.slice()).setze('amounts', { ref: '1' }).schritt(17, 'Eine Liste mit drei Beträgen.');
+          a.setze('limit', '20.0').schritt(18, '<code>limit</code> ist 20.0.');
+          a.schritt(19, 'Java baut das Lambda und übergibt es <code>sumIf</code> als Argument. Sein Rumpf läuft jetzt noch nicht.');
+          a.bereich('sumIf(…)').setze('amounts', { ref: '1' }).setze('rule', { lambda: r.lambda }, 'Predicate<Double>')
+            .schritt(6, 'Java springt in <code>sumIf</code>. Der Parameter <code>rule</code> hat das Lambda als Wert.');
+          a.setze('sum', '0.0').schritt(7, '<code>sum</code> beginnt bei 0.0.');
+          BETRAG.forEach(function (x, i) {
+            var ja = r.ja(x);
+            a.setze('amount', TEXT[i]).schritt(8, i === 0 ? 'Erster Betrag: ' + TEXT[i] + '.' : 'Nächster Betrag: ' + TEXT[i] + '.');
+            a.schritt(9, '<code>rule.test(amount)</code>: Die eine Methode von <code>Predicate</code> heißt <code>test</code>. Sie führt den Rumpf des Lambdas aus.');
+            a.bereich('test(…)').setze('a', TEXT[i]).setze('limit', '20.0')
+              .schritt(19, (i === 0 ? 'Jetzt läuft der Rumpf in Zeile 19. Im Bereich steht <code>a</code> und auch <code>limit</code>: Das Lambda hat sich <code>limit</code> gemerkt. ' : '') + urteil(TEXT[i] + ' ' + r.zeichen + ' 20.0', ja) + '.', { gibt: String(ja) });
+            a.verlasse();
+            if (ja) {
+              sum += x;
+              a.setze('sum', Kurs.javaZahl(sum)).schritt(10, 'Die Regel gilt. <code>sum</code> wird ' + Kurs.javaZahl(sum) + '.');
+            } else {
+              a.schritt(9, 'Die Regel gilt nicht. Java überspringt Zeile 10.', { skip: [10] });
+            }
+          });
+          aus = Kurs.javaZahl(sum);
+          a.loesche('amount').schritt(13, 'Alle Beträge sind geprüft. <code>sumIf</code> gibt ' + aus + ' zurück.', { gibt: aus });
+          a.verlasse().aus(aus).schritt(19, 'Ausgabe ' + aus + '.');
+          return a.schritte;
+        }
+      },
+
+      lauf3: {
+        code: ['import java.util.Arrays;', 'import java.util.List;', '', 'public class Main {', '    public static void main(String[] args) {',
+          '        List<Double> expenses = Arrays.asList(12.5, 40.0, 7.25);', '        expenses.«pink:forEach»(«tuerkis:e» «violett:->» System.out.println(e + " Euro"));',
+          '        expenses.«pink:forEach»(System.out«violett:::»«pink:println»);', '    }', '}'],
+        schritte: function () {
+          var a = Kurs.ablauf();
+          a.reihe('1', 'List<Double>', TEXT.slice()).setze('expenses', { ref: '1' }).schritt(6, 'Die Ausgaben der Reise.');
+          a.schritt(7, '<code>forEach</code> bekommt das Lambda. Es ruft seine Methode <code>accept</code> für jedes Element einmal auf.');
+          TEXT.forEach(function (t, i) {
+            a.bereich('accept(…)').setze('e', t).aus(t + ' Euro')
+              .schritt(7, (i === 0 ? 'Erstes Element: ' : 'Nächstes Element: ') + '<code>e</code> ist ' + t + '. Der Rumpf gibt „' + t + ' Euro“ aus.');
+            a.verlasse();
+          });
+          a.schritt(8, 'Jetzt mit Methodenreferenz: <code>forEach</code> ruft für jedes Element <code>System.out.println</code> auf.');
+          TEXT.forEach(function (t) { a.aus(t); });
+          a.schritt(8, 'Ausgabe der drei Beträge, ohne „Euro“: Die Methodenreferenz gibt jedes Element unverändert an <code>println</code> weiter.');
+          return a.schritte;
+        }
+      }
+    },
+
+    fehler: [
+      { titel: 'Ein Lambda für ein Interface mit zwei Methoden',
+        code: ['public interface Tip {', '    double tip(double bill);', '    double round(double bill);', '}', '', 'Tip tenPercent = bill -> bill * 0.1;'], rot: [6],
+        meldung: 'The target type of this expression must be a functional interface',
+        text: '<p>„target type“ ist der Typ, den Java an dieser Stelle erwartet: <code>Tip</code>. <code>Tip</code> hat aber zwei abstrakte Methoden. Java weiß nicht, welche das Lambda sein soll. Ein Lambda geht nur für ein funktionales Interface mit genau einer abstrakten Methode. Schreib hier eine Klasse, die <code>Tip</code> umsetzt, oder teile das Interface. Mit <code>@FunctionalInterface</code> über <code>Tip</code> meldet VS Code den Fehler schon im Interface.</p>' },
+      { titel: 'Im Lambda eine Variable von außen ändern',
+        code: ['double total = 0.0;', 'tickets.forEach(t -> total = total + t);'], rot: [2],
+        meldung: 'Local variable total defined in an enclosing scope must be final or effectively final',
+        text: '<p>„enclosing scope“ heißt: die Methode, in der das Lambda steht. <code>total</code> gehört dorthin. Ein Lambda darf so eine Variable lesen, aber nicht ändern. Zum Zusammenzählen nimm eine for-each-Schleife wie in Kapitel 10.</p><p>Etwas anderes ist <code>cheap.add(t)</code> in einem Lambda, wenn <code>cheap</code> eine Liste ist. Das ist erlaubt: <code>cheap</code> zeigt weiter auf dieselbe Liste. Es ändert sich nur die Liste, nicht die Variable.</p>' },
+      { titel: 'Zu viele Parameter für die Methode des Interfaces',
+        code: ['public interface Tip {', '    double tip(double bill);', '}', '', 'Tip tip = (bill, percent) -> bill * percent / 100;'], rot: [5],
+        meldung: "Lambda expression's signature does not match the signature of the functional interface method tip(double)",
+        text: '<p>„signature“ heißt hier: Zahl und Typen der Parameter. <code>tip</code> bekommt genau einen <code>double</code>, das Lambda hat zwei Parameter. Ein Lambda hat immer genau so viele Parameter wie die eine Methode des Interfaces. Den Prozentsatz merkt sich das Lambda stattdessen aus einer Variable: <code>double percent = 10;</code> und dann <code>Tip tip = bill -&gt; bill * percent / 100;</code>.</p>' },
+      { titel: 'Klammern hinter der Methodenreferenz',
+        code: ['tickets.forEach(System.out::println());'], rot: [1],
+        meldung: 'Syntax error on token "::", . expected',
+        text: '<p>Die Meldung ist verwirrend: Sie schlägt einen Punkt vor. Gemeint ist etwas anderes. Hinter <code>::</code> steht nur der Name der Methode, ohne Klammern. Du rufst die Methode nicht selbst auf, <code>forEach</code> macht das für jedes Element. Richtig ist <code>tickets.forEach(System.out::println);</code>.</p>' }
+    ],
+
+    fragen: [
+      { art: 'wahl', frage: 'Was gibt dieser Code aus?',
+        code: ['Converter c = a -> a * 11;', 'System.out.println("fertig");'],
+        optionen: [
+          { t: 'fertig', ok: true, warum: 'Richtig. Zeile 1 baut das Lambda nur. Sein Rumpf läuft erst, wenn jemand <code>c.convert(…)</code> aufruft. Das passiert hier nie.' },
+          { t: 'eine Zahl und dann fertig', warum: 'Welche Zahl sollte es sein? Zeile 1 bekommt keinen Betrag. Das Lambda wird nur gebaut. Sein Rumpf läuft erst, wenn jemand <code>c.convert(…)</code> aufruft.' },
+          { t: 'nichts, VS Code meldet einen Fehler', warum: 'Der Code ist in Ordnung. <code>Converter</code> ist ein funktionales Interface, das Lambda passt zu seiner Methode <code>convert</code>.' }
+        ] },
+      { art: 'wahl', frage: 'Was gibt dieser Code aus?',
+        code: ['Converter half = a -> a / 2;', 'System.out.println(half.convert(9));'],
+        optionen: [
+          { t: '4', warum: '<code>convert</code> bekommt einen <code>double</code>. Aus der 9 wird also 9.0, und 9.0 / 2 ist eine Kommadivision (Kapitel 14).' },
+          { t: '4.5', ok: true, warum: 'Richtig. Der Parameter <code>a</code> hat den Typ <code>double</code>, weil die Methode <code>convert</code> es so festlegt. 9.0 / 2 ergibt 4.5.' },
+          { t: '4.0', warum: 'Abgeschnitten wird nur bei einer Division zwischen zwei ganzen Zahlen. <code>a</code> ist ein <code>double</code>, also kommt 4.5 heraus.' }
+        ] },
+      { art: 'luecke', frage: 'Was fehlt zwischen Parameter und Rumpf?',
+        code: ['Converter twice = a ___ a * 2;'], ok: ['->'], proben: ['->', '=>', '='],
+        falschBei: { '=>': 'So sieht der Pfeil in JavaScript aus. In Java besteht er aus Minus und Größer-Zeichen.', '=': 'Ein einzelnes <code>=</code> ist eine Zuweisung. Zwischen Parameter und Rumpf eines Lambdas steht der Pfeil.' },
+        richtig: 'Stimmt. Der Pfeil <code>-&gt;</code> trennt den Parameter vom Rumpf.',
+        falsch: 'Das passt noch nicht. Gesucht ist der Pfeil eines Lambdas.' },
+      { art: 'wahl', frage: 'Eine Methode soll eine Regel bekommen, die zu einem Betrag ja oder nein sagt, zum Beispiel a -> a > 50. Welcher Typ passt für den Parameter?', mono: true,
+        optionen: [
+          { t: 'Predicate<Double>', ok: true, warum: 'Richtig. <code>test</code> bekommt einen Wert und gibt <code>boolean</code> zurück: ja oder nein.' },
+          { t: 'Consumer<Double>', warum: '<code>accept</code> gibt nichts zurück (<code>void</code>). Die Regel soll aber ja oder nein sagen.' },
+          { t: 'Supplier<Double>', warum: '<code>get</code> bekommt gar nichts. Die Regel braucht aber den Betrag als Parameter.' }
+        ] },
+      { art: 'zuordnen', frage: 'Welche Methodenreferenz tut dasselbe wie welches Lambda? Ordne zu.',
+        paare: [
+          ['System.out::println', 'x -> System.out.println(x)', 'Vor <code>::</code> steht das Objekt <code>System.out</code>, dahinter die Methode <code>println</code>.'],
+          ['wallet::isLarge', 'a -> wallet.isLarge(a)', 'Vor <code>::</code> steht die Variable <code>wallet</code>: Ihr Objekt führt <code>isLarge</code> aus.'],
+          ['this::isLarge', 'a -> this.isLarge(a)', '<code>this</code> ist das Objekt, in dessen Methode die Zeile steht.'],
+          ['Math::abs', 'x -> Math.abs(x)', 'Vor <code>::</code> steht die Klasse <code>Math</code>: <code>abs</code> ist eine statische Methode.'],
+          ['ArrayList::new', '() -> new ArrayList<>()', 'Hinter <code>::</code> steht <code>new</code>: gemeint ist der Konstruktor, der eine neue Liste baut.']
+        ],
+        richtig: 'Alles richtig zugeordnet.', falsch: 'Noch nicht ganz.' }
+    ],
+
+    aufgaben: [
+      { titel: 'Aufgabe 1: Kurse als Lambdas', datei: 'Rates.java, Methoden toFrancs und withFee', befehl: './gradlew test --tests "*k26.RatesTest"',
+        text: '<p>Beide Methoden geben eine Regel zurück, also ein Lambda vom Typ <code>Converter</code>. Ersetz jeweils die Zeile <code>return null;</code>.</p><ol><li><code>toFrancs()</code>: Die Regel rechnet Euro in Schweizer Franken um: Betrag mal <code>FRANCS_PER_EURO</code> (die Konstante steht schon da, 0.94). Aus 100 Euro werden 94 Franken.</li><li><code>withFee(double percent)</code>: Die Regel schlägt eine Gebühr in Prozent auf: Betrag mal (1 + <code>percent</code> / 100). Mit <code>withFee(2)</code> werden aus 100 Euro 102 Euro, mit <code>withFee(1.5)</code> aus 200 Euro 203 Euro.</li></ol><p>Der Test ruft <code>convert</code> an den Regeln auf, die deine Methoden zurückgeben, und vergleicht die Ergebnisse.</p>',
+        tipps: ['Nach <code>return</code> steht das Lambda selbst, zum Beispiel <code>return a -&gt; …;</code>. <code>a</code> ist der Betrag, den <code>convert</code> später bekommt.', 'In <code>withFee</code> merkt sich das Lambda den Parameter <code>percent</code>. Du kannst ihn im Rumpf direkt benutzen. Achte auf die Klammern: erst 1 plus <code>percent</code> / 100, dann mal.'],
+        loesung: ['public static Converter toFrancs() {', '    return a -> a * FRANCS_PER_EURO;', '}', '', 'public static Converter withFee(double percent) {', '    return a -> a * (1 + percent / 100);', '}'] },
+      { titel: 'Aufgabe 2: Alles umrechnen', datei: 'Wallet.java, Methode convertAll', befehl: './gradlew test --tests "*k26.WalletConvertTest"',
+        text: '<p><code>convertAll(Converter c)</code> rechnet alle Ausgaben mit der Regel <code>c</code> um und gibt die Ergebnisse in einer neuen Liste zurück, in derselben Reihenfolge. Die Ausgaben in der Kasse bleiben, wie sie sind.</p><ol><li>Leg eine neue, leere Liste vom Typ <code>List&lt;Double&gt;</code> an.</li><li>Lass die Ausgaben mit <code>forEach</code> und einem Lambda durchlaufen. Das Lambda rechnet jede Ausgabe mit <code>c</code> um und fügt das Ergebnis in die neue Liste ein.</li><li>Gib die neue Liste zurück. Ersetz dafür <code>return new ArrayList&lt;&gt;();</code>.</li></ol><p>Beispiel: Ausgaben 10.0, 40.0 und 2.5, Regel <code>a -&gt; a * 11</code>, Ergebnis <code>[110.0, 440.0, 27.5]</code>. Der Test prüft auch, dass <code>convertAll</code> <code>forEach</code> mit einem Lambda benutzt.</p>',
+        tipps: ['Das Lambda für <code>forEach</code> bekommt eine Ausgabe und gibt nichts zurück (ein <code>Consumer</code>). Im Rumpf rufst du <code>c.convert(…)</code> für diese Ausgabe auf und gibst das Ergebnis an <code>add</code> der neuen Liste.', 'Dass das Lambda <code>add</code> an deiner neuen Liste aufruft, ist erlaubt: Die Variable zeigt weiter auf dieselbe Liste. Nur eine neue Zuweisung an die Variable wäre verboten (siehe Fehlerkasten 2).'],
+        loesung: ['public List<Double> convertAll(Converter c) {', '    List<Double> result = new ArrayList<>();', '    expenses.forEach(e -> result.add(c.convert(e)));', '    return result;', '}'] },
+      { titel: 'Aufgabe 3: Ausgaben prüfen', datei: 'Wallet.java, Methoden countIf und countLarge', befehl: './gradlew test --tests "*k26.WalletCountTest"',
+        text: '<p><strong>Teil 1: <code>countIf(Predicate&lt;Double&gt; rule)</code></strong> zählt, für wie viele Ausgaben die Regel gilt. Geh mit einer for-each-Schleife (Kapitel 10) durch die Ausgaben und frag für jede die Regel mit <code>rule.test(…)</code>. Gibt sie <code>true</code> zurück, zählst du eins weiter. Ersetz <code>return -1;</code>.</p><table><tr><th>Ausgaben</th><th>Aufruf</th><th>Ergebnis</th></tr><tr><td>12.5, 40.0, 7.25, 60.0, 20.0</td><td><code>countIf(a -&gt; a &gt; 30)</code></td><td>2</td></tr><tr><td>12.5, 40.0, 7.25, 60.0, 20.0</td><td><code>countIf(a -&gt; a &gt; 100)</code></td><td>0</td></tr></table><p><strong>Teil 2: <code>countLarge()</code></strong> zählt die großen Ausgaben. Schreib dafür keine eigene Schleife. Ruf <code>countIf</code> auf und gib ihr als Regel die fertige Methode <code>isLarge</code> dieser Kasse mit, als Methodenreferenz. Ersetz auch hier <code>return -1;</code>. Der Test prüft, dass <code>countLarge</code> die Methodenreferenz mit <code>this</code> benutzt.</p>',
+        tipps: ['Zum Zählen nimmst du eine for-each-Schleife und eine Zählvariable, nicht <code>forEach</code>: In einem Lambda darfst du die Zählvariable nicht erhöhen (Fehlerkasten 2).', 'Die Methodenreferenz auf eine Methode dieses Objekts schreibst du mit <code>this</code> vor <code>::</code>. Schau in die Tabelle der Methodenreferenzen.'],
+        loesung: ['public int countIf(Predicate<Double> rule) {', '    int count = 0;', '    for (double e : expenses) {', '        if (rule.test(e)) {', '            count++;', '        }', '    }', '    return count;', '}', '', 'public int countLarge() {', '    return countIf(this::isLarge);', '}'] }
+    ]
+  });
+})();
+</script>
+</body>
+</html>

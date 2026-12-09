@@ -1,0 +1,358 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kapitel 31: Alles zusammen 2 – Java-Crashkurs</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:ital,wght@0,400;0,700;1,400&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="kurs.css">
+<style>
+/* Nur in diesem Kapitel: die Uhr und die Übersicht über das Projekt. */
+.k31-uhr { border: 2px solid var(--k-ink); border-radius: var(--k-radius); padding: 16px 18px; margin: 16px 0 24px; display: flex; flex-wrap: wrap; gap: 12px 24px; align-items: center; }
+.k31-zeit { font-family: var(--k-mono); font-size: 52px; font-weight: 700; line-height: 1; font-variant-numeric: tabular-nums; min-width: 5ch; }
+.k31-uhr.k31-knapp .k31-zeit { color: var(--k-orange); }
+.k31-uhr.k31-aus .k31-zeit { color: var(--k-stop); }
+.k31-uhr .k31-rechts { flex: 1 1 240px; }
+.k31-uhr .k31-stand { margin: 0 0 10px; }
+.k31-uhr .k31-knoepfe { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.k31-uhr .k31-dauer { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 0 0 10px; }
+.k31-tab { width: 100%; border-collapse: collapse; margin: 6px 0 22px; font-size: 16px; }
+.k31-tab th, .k31-tab td { text-align: left; vertical-align: top; padding: 8px 12px 8px 0; border-bottom: 1px solid var(--k-line); }
+.k31-tab th { font-size: 14px; color: var(--k-muted); }
+.k31-tab code { overflow-wrap: anywhere; }
+.k31-rahmen { overflow-x: auto; }
+@media (max-width: 600px) {
+  .k31-tab tr { display: block; border-bottom: 1px solid var(--k-line); padding: 8px 0; }
+  .k31-tab th { display: none; }
+  .k31-tab td { display: block; border: 0; padding: 2px 0; }
+  .k31-tab td:first-child { font-weight: 700; }
+}
+@media (max-width: 480px) { .k31-zeit { font-size: 40px; } }
+</style>
+</head>
+<body>
+<main class="kurs">
+
+  <p class="vorwissen">Das solltest du schon kennen: alles aus den Kapiteln 1 bis 30. Am meisten brauchst du Zeichen und Text aus den Kapiteln 14 und 15, die Map aus Kapitel 18, <code>Optional</code> aus Kapitel 21, Vererbung und Interfaces aus den Kapiteln 22 bis 24, Streams aus Kapitel 27 und eigene Tests aus Kapitel 30.</p>
+
+  <p>In einem Escape Room ist ein Team eingeschlossen und hat 60 Minuten Zeit. Es liest Hinweise, sammelt Gegenstände und löst Rätsel, bis sich die letzte Tür öffnet. Für fünf Teile dieses Spiels wartet im Übungsprojekt je eine Aufgabe auf dich: ein Zahlenschloss, das Inventar des Teams, ein Rätsel an einer Waage (als neue Klasse), die Tafel mit den besten Zeiten und Tests für den Takt, in dem die Spielleitung Hinweise gibt. Jede braucht noch ein Stück Code von dir.</p>
+  <p>Wie in Kapitel 13 ist in diesem Kapitel fast nichts neu. Neu ist, dass du die Bausteine aus den Kapiteln 14 bis 30 zusammensetzt, zusammen mit allem, was du vorher gelernt hast. In jeder Aufgabe stecken mehrere davon, zum Beispiel eine Map und <code>Optional</code> oder eine Unterklasse mit <code>try</code> und <code>catch</code>. Du entscheidest selbst, welchen Baustein du an welcher Stelle brauchst.</p>
+  <p>Die fünf Aufgaben hängen nicht voneinander ab. Jede hat ihre eigene Datei und ihren eigenen Test. Du kannst sie in jeder Reihenfolge lösen.</p>
+
+  <h2>So arbeitest du in diesem Kapitel</h2>
+  <p>Arbeite allein und ohne die anderen Kapitel dieses Kurses. Wenn du nicht weiterkommst, öffne zuerst einen Tipp und erst danach die Lösung. Geh bei jeder Aufgabe so vor wie in Kapitel 12:</p>
+  <ol class="schritte">
+    <li><strong>Lies die ganze Aufgabe und die Beschreibung über der Methode.</strong> Die Beschreibung ist der Javadoc-Kommentar zwischen <code>/**</code> und <code>*/</code> (Kapitel 15). Sie sagt genau, was die Methode tun soll und was sie in Sonderfällen zurückgibt.</li>
+    <li><strong>Frag dich: Welche Bausteine brauche ich?</strong> Gibt es eine Sammlung, brauchst du eine Schleife oder einen Stream. Kann eine Suche ohne Ergebnis enden, brauchst du <code>Optional</code>. Kann ein Aufruf eine Exception werfen, brauchst du <code>try</code> und <code>catch</code>.</li>
+    <li><strong>Schreib einen kleinen Schritt, speichere und starte den Test.</strong> Lies bei einem roten Test die Meldung: Welches Beispiel hat der Test geprüft? Was hat er erwartet, und was hat dein Code geliefert?</li>
+    <li><strong>Halte das Projekt kompilierbar.</strong> Ist etwas rot unterstrichen, läuft mit <code>./gradlew</code> kein einziger Test. Was du nicht fertig bekommst, kommentierst du aus.</li>
+    <li><strong>Committe nach jeder fertigen Aufgabe</strong>, wie in Kapitel 12 beschrieben. Das Hochladen (Sync) klappt im Übungsprojekt nicht, in deinem eigenen Repository aber schon.</li>
+  </ol>
+  <p>Vorgegebene Zeilen änderst du nicht: keinen Methodenkopf, keinen Klassennamen und keine fertige Datei. Schreib deinen Code an die Stellen mit <code>TODO</code>. In Aufgabe 3 legst du eine neue Datei an. In Aufgabe 5 schreibst du keinen Code für das Spiel, sondern Tests.</p>
+
+  <h2>Die Uhr: teil dir die Zeit ein</h2>
+  <p>Mit der Uhr übst du, dir die Zeit einzuteilen. Such dir eine Dauer aus und starte die Uhr, wenn du mit der ersten Aufgabe anfängst. Rechne mit etwa einem Fünftel der Zeit pro Aufgabe, bei 50 Minuten also mit 10 Minuten. Hängst du länger an einer Stelle, geh zur nächsten Aufgabe und komm später zurück. Die Uhr läuft weiter, auch wenn du die Seite neu lädst. Zehn Minuten vor Schluss wird sie orange.</p>
+  <div class="k31-uhr" id="uhr"></div>
+
+  <h2>Das Projekt im Überblick</h2>
+  <p>Alle Dateien liegen im Ordner <code>src/main/java/de/phl/crashkurs/k31</code>, nur die Testklasse aus Aufgabe 5 liegt im Testordner <code>src/test/java/de/phl/crashkurs/k31</code>. Fertig sind <code>Solvable</code>, <code>Puzzle</code>, <code>CandlePuzzle</code>, <code>TeamResult</code>, <code>HintTimer</code> und <code>GameMaster</code>. Du liest sie nur.</p>
+  <div class="k31-rahmen">
+  <table class="k31-tab">
+    <tr><th>Aufgabe</th><th>Worum es geht</th><th>Bausteine</th></tr>
+    <tr><td>1: <code>CodeLock.java</code></td><td>Ziffern aus einem Hinweis holen und mit dem Code vergleichen</td><td><code>char</code>, <code>charAt</code>, <code>null</code> und leer, <code>equals</code></td></tr>
+    <tr><td>2: <code>Inventory.java</code></td><td>den Raum eines Gegenstands suchen und die Funde eines Raums zählen</td><td>Map, <code>Optional</code>, for-each über <code>keySet()</code></td></tr>
+    <tr><td>3: neue Datei <code>ScalePuzzle.java</code></td><td>eine neue Rätselart als Unterklasse von <code>Puzzle</code></td><td><code>extends</code>, <code>super(…)</code>, <code>@Override</code>, <code>split</code>, <code>try</code> und <code>catch</code></td></tr>
+    <tr><td>4: <code>Scoreboard.java</code></td><td>die besten Zeiten aller Teams auswerten</td><td>Stream mit <code>filter</code>, <code>map</code>, <code>sorted</code>, <code>toList</code></td></tr>
+    <tr><td>5: <code>HintTimerTest.java</code></td><td>Tests für den Takt der Hinweise schreiben</td><td>Äquivalenzklassen, Grenzwerte, <code>assertThrows</code></td></tr>
+  </table>
+  </div>
+
+  <h2>Ein Rätsel auf drei Ebenen</h2>
+  <p>Hier setzt du zwei bekannte Bausteine neu zusammen: ein Interface und eine abstrakte Klasse. Das Interface <code>Solvable</code> legt fest, was jedes Rätsel im Escape Room kann. Das Team probiert eine Antwort, und das Rätsel zählt die Versuche:</p>
+  <div class="code" data-code='public «violett:interface» «pink:Solvable» {
+    boolean tryAnswer(String answer);
+    int attempts();
+}' data-legende="violett=Schlüsselwort; pink=Name"></div>
+  <p>Die abstrakte Klasse <code>Puzzle</code> implementiert <code>Solvable</code>. Sie hält die Zahl, um die es im Rätsel geht, und schreibt <code>tryAnswer</code> und <code>attempts</code> aus. Nur eins lässt sie offen: die abstrakte Methode <code>check</code>. Wie eine Antwort geprüft wird, schreibt jede Rätselart selbst, als Unterklasse von <code>Puzzle</code>.</p>
+  <p><code>CandlePuzzle</code> ist eine fertige Rätselart: Im Raum brennen Kerzen, und gesucht ist ein Wort mit so vielen Buchstaben, wie Kerzen brennen. Klick dich durch den Lauf und stell danach die andere Antwort ein. Die Zeile „läuft: … aus …“ an der Karte zeigt wie in Kapitel 22, aus welcher Klasse die Methode gerade kommt.</p>
+
+  <div id="lauf1"></div>
+
+  <p>Der Konstruktor von <code>CandlePuzzle</code> gibt die Zahl der Kerzen mit <code>super(candles)</code> an <code>Puzzle</code> weiter. <code>tryAnswer</code> steht nur in <code>Puzzle</code>. Es zählt den Versuch und ruft <code>check</code> auf. Welches <code>check</code> dann läuft, entscheidet Java erst beim Laufen, nach dem dynamischen Typ des Objekts (Kapitel 23). Dieses Zusammenspiel nutzt du in Aufgabe 3: Du schreibst nur einen Konstruktor und <code>check</code>, alles andere erbt deine Klasse.</p>
+
+  <div class="merke">
+    <h3>Sechs Regeln zum Merken</h3>
+    <ol>
+      <li>Texte vergleichst du mit <code>equals</code>. <code>==</code> prüft bei Texten nur, ob beide Marken auf dasselbe Objekt zeigen (Kapitel 14).</li>
+      <li>Prüf einen Text zuerst auf <code>null</code> und erst danach auf leer: <code>text == null || text.isEmpty()</code>. In der anderen Reihenfolge bricht Java bei <code>null</code> ab (Kapitel 15).</li>
+      <li>Kann eine Suche ohne Ergebnis enden, gibt sie ein <code>Optional</code> zurück: <code>Optional.of(wert)</code> mit Wert, <code>Optional.empty()</code> ohne. Nie <code>null</code>, und nie <code>Optional.of(null)</code>.</li>
+      <li>Eine Unterklasse gibt die Werte für die Oberklasse mit <code>super(…)</code> weiter, als erste Zeile im Konstruktor. In der Unterklasse schreibst du die abstrakte Methode mit demselben Kopf, aber ohne <code>abstract</code>, und mit <code>@Override</code> darüber.</li>
+      <li>Ein Stream beginnt mit <code>liste.stream()</code> und endet mit einer Endoperation wie <code>toList()</code> oder <code>count()</code>. Die Liste selbst bleibt dabei unverändert.</li>
+      <li>Gute Testfälle: ein Wert aus jeder Äquivalenzklasse, beide Seiten jeder Grenze und <code>assertThrows</code> für ungültige Werte. Der Sollwert steht in <code>assertEquals</code> zuerst.</li>
+    </ol>
+  </div>
+
+  <h2>Vier Fehler beim Zusammensetzen</h2>
+  <p>Diese Fehler passieren oft, wenn Bausteine aus verschiedenen Kapiteln zusammenkommen. Drei unterstreicht VS Code rot. Den zweiten findest du erst, wenn das Programm läuft.</p>
+  <div id="fehler"></div>
+
+  <h2>Die fünf Aufgaben</h2>
+  <p>Öffne das Übungsprojekt in VS Code und geh in den Ordner <code>src/main/java/de/phl/crashkurs/k31</code>. Zu jeder Aufgabe gehört ein Test. Du startest ihn in der Testdatei mit dem grünen Pfeil links neben dem Klassennamen. Oder du tippst den Befehl aus der Aufgabe ins Terminal (unter Windows <code>.\gradlew.bat</code> statt <code>./gradlew</code>).</p>
+  <p>Am Anfang sind alle Tests rot. Hak jede Aufgabe ab, sobald ihr Test grün ist. Die Häkchen sind deine Checkliste.</p>
+  <div id="aufgaben"></div>
+
+  <h2>Am Ende: alles prüfen</h2>
+  <p>Wenn du fertig bist oder die Zeit um ist, speichere alle Dateien. Starte dann alle Tests dieses Kapitels auf einmal. In VS Code findest du sie in der Ansicht „Testing“ (das Reagenzglas links) unter <code>de.phl.crashkurs.k31</code>. Im Terminal startest du sie mit diesem Befehl:</p>
+  <div class="code" data-code='./gradlew test --tests "*k31*"' data-legende="nein"></div>
+  <p>Geh danach diese Liste durch:</p>
+  <ol class="schritte">
+    <li>Im ganzen Projekt ist nichts rot unterstrichen. Sonst läuft mit <code>./gradlew</code> kein einziger Test.</li>
+    <li>Jede Aufgabe, deren Test grün ist, hat ihr Häkchen.</li>
+    <li>Code, der nicht fertig wurde, hast du auskommentiert. Methoden mit Rückgabewert behalten einen Platzhalter wie <code>return false;</code> oder <code>return null;</code> (Kapitel 12).</li>
+    <li>Du hast deinen letzten Stand committet.</li>
+  </ol>
+
+  <h2>Wie geht es weiter?</h2>
+  <p>Ist eine Aufgabe rot geblieben, wiederhole die Kapitel aus der Tabelle. Danach löst du die Aufgabe noch einmal. Willst du von vorn anfangen, setzt du die Dateien zurück: Öffne in VS Code die Ansicht „Source Control“ (Quellcodeverwaltung). Klick dort bei jeder geänderten Datei auf den gebogenen Pfeil „Discard Changes“ (Änderungen verwerfen). Das klappt nur für Änderungen, die du noch nicht committet hast. Die neue Datei aus Aufgabe 3 löschst du von Hand.</p>
+  <div class="k31-rahmen">
+  <table class="k31-tab">
+    <tr><th>Aufgabe</th><th>Thema</th><th>Kapitel</th></tr>
+    <tr><td>1</td><td><code>char</code> als Zahl, <code>charAt</code>, <code>null</code> und leer, <code>equals</code></td><td>14 und 15</td></tr>
+    <tr><td>2</td><td>Map mit <code>containsKey</code>, <code>get</code> und <code>keySet</code>, <code>Optional</code>, for-each-Schleife</td><td>10, 18 und 21</td></tr>
+    <tr><td>3</td><td>Unterklasse mit <code>super(…)</code>, abstrakte Methode, Interface, <code>split</code> und <code>parseInt</code>, <code>try</code> und <code>catch</code></td><td>11, 15, 22, 23 und 24</td></tr>
+    <tr><td>4</td><td>Stream mit <code>filter</code>, <code>map</code>, <code>sorted</code> und <code>toList</code>, Lambda mit <code>&amp;&amp;</code></td><td>26 und 27</td></tr>
+    <tr><td>5</td><td>Äquivalenzklassen, Grenzwerte, <code>assertThrows</code>, <code>@BeforeEach</code></td><td>30</td></tr>
+  </table>
+  </div>
+
+</main>
+
+<script src="kurs.js"></script>
+<script>
+(function () {
+  var el = Kurs.el, knopf = Kurs.knopf, urteil = Kurs.urteil;
+
+  /* ---------- Die Uhr (nur in diesem Kapitel) ----------
+     Zustand im Browserspeicher unter crashkurs-k31-uhr: { laeuft, start (ms), verbraucht (ms), dauer (Minuten) }. */
+  var DAUERN = [30, 50, 75], STANDARD = 50, KNAPP = 10 * 60 * 1000, SCHLUESSEL = 'crashkurs-k31-uhr';
+  var uhrBox = document.getElementById('uhr'), zeitEl, standEl, startK, pauseK, nullK, dauerK = [], takt = null, titel = document.title, letzterStand = '';
+  function lies() {
+    try {
+      var z = JSON.parse(Kurs.holen(SCHLUESSEL));
+      if (z && typeof z.verbraucht === 'number') { if (DAUERN.indexOf(z.dauer) < 0) z.dauer = STANDARD; return z; }
+    } catch (e) {}
+    return { laeuft: false, start: 0, verbraucht: 0, dauer: STANDARD };
+  }
+  function schreib(z) { Kurs.merken(SCHLUESSEL, JSON.stringify(z)); }
+  function rest(z, jetzt) { return Math.max(0, z.dauer * 60 * 1000 - z.verbraucht - (z.laeuft ? jetzt - z.start : 0)); }
+  function format(ms) { var s = Math.ceil(ms / 1000), m = Math.floor(s / 60); s = s % 60; return (m < 10 ? '0' : '') + m + ':' + (s < 10 ? '0' : '') + s; }
+  function zeigeUhr(jetzt) {
+    var z = lies(), r = rest(z, jetzt == null ? Date.now() : jetzt), stand, begonnen = z.laeuft || z.verbraucht > 0 || z.start > 0;
+    zeitEl.textContent = format(r);
+    uhrBox.classList.toggle('k31-knapp', r > 0 && r <= KNAPP);
+    uhrBox.classList.toggle('k31-aus', r === 0);
+    if (r === 0) stand = 'Die Zeit ist um. Speichere alle Dateien und geh die Liste unter „Am Ende: alles prüfen“ durch.';
+    else if (z.laeuft && r <= KNAPP) stand = 'Noch höchstens zehn Minuten. Speichere jetzt. Was nicht kompiliert, kommentierst du aus. Committe deinen Stand.';
+    else if (z.laeuft) stand = 'Die Uhr läuft. Rechne mit etwa ' + (z.dauer / 5) + ' Minuten pro Aufgabe.';
+    else if (begonnen) stand = 'Die Uhr ist angehalten.';
+    else stand = 'Die Uhr steht auf ' + z.dauer + ' Minuten. Starte sie, wenn du mit der ersten Aufgabe anfängst.';
+    if (stand !== letzterStand) { standEl.textContent = stand; letzterStand = stand; }
+    startK.disabled = z.laeuft || r === 0;
+    pauseK.disabled = !z.laeuft || r === 0;
+    startK.textContent = begonnen && !z.laeuft ? 'Weiter' : 'Start';
+    dauerK.forEach(function (k) {
+      var an = k._minuten === z.dauer;
+      k.classList.toggle('an', an); k.setAttribute('aria-pressed', an ? 'true' : 'false'); k.disabled = begonnen;
+    });
+    document.title = z.laeuft && r > 0 ? format(r) + ' – ' + titel : titel;
+    if (z.laeuft && r > 0 && !takt) takt = setInterval(function () { zeigeUhr(); }, 1000);
+    if ((!z.laeuft || r === 0) && takt) { clearInterval(takt); takt = null; }
+  }
+  function uhr() {
+    zeitEl = el('div', 'k31-zeit'); zeitEl.setAttribute('role', 'timer'); zeitEl.setAttribute('aria-label', 'Restzeit in Minuten und Sekunden');
+    var rechts = el('div', 'k31-rechts');
+    var dauer = el('div', 'k31-dauer'); dauer.appendChild(el('span', null, 'Dauer:'));
+    DAUERN.forEach(function (m) {
+      var k = knopf('chip', m + ' Minuten', function () { var z = lies(); if (z.laeuft || z.verbraucht > 0 || z.start > 0) return; z.dauer = m; schreib(z); zeigeUhr(); });
+      k._minuten = m; dauerK.push(k); dauer.appendChild(k);
+    });
+    standEl = el('p', 'k31-stand'); standEl.setAttribute('aria-live', 'polite');
+    var reihe = el('div', 'k31-knoepfe');
+    startK = knopf('knopf haupt', 'Start', function () { var z = lies(); z.laeuft = true; z.start = Date.now(); schreib(z); zeigeUhr(); });
+    pauseK = knopf('knopf', 'Pause', function () { var z = lies(), j = Date.now(); z.verbraucht = Math.min(z.dauer * 60 * 1000, z.verbraucht + j - z.start); z.laeuft = false; schreib(z); zeigeUhr(); });
+    nullK = knopf('knopf', 'Zurücksetzen', function () { var z = lies(); schreib({ laeuft: false, start: 0, verbraucht: 0, dauer: z.dauer }); zeigeUhr(); });
+    [startK, pauseK, nullK].forEach(function (k) { reihe.appendChild(k); });
+    rechts.appendChild(dauer); rechts.appendChild(standEl); rechts.appendChild(reihe);
+    uhrBox.appendChild(zeitEl); uhrBox.appendChild(rechts);
+    zeigeUhr();
+  }
+
+  /* ---------- Der Lauf: ein Rätsel auf drei Ebenen ---------- */
+  var MAIN = function (antwort) {
+    return ['public class Main {', '    public static void main(String[] args) {', '        «typ:Solvable» riddle = new CandlePuzzle(«tuerkis:5»);',
+      '        System.out.println(riddle.tryAnswer(«tuerkis:"' + antwort + '"»));', '        System.out.println(riddle.attempts());', '    }', '}'];
+  };
+  /* Zeilen in Puzzle.java: Konstruktor 5, Zuweisung 6, tryAnswer 14, attempts++ 15, return check 16, attempts() 20/21, check 24 */
+  var PUZZLE = ['public «violett:abstract» class «pink:Puzzle» «violett:implements» «typ:Solvable» {', '    private final int solution;', '    private int attempts;', '',
+    '    public Puzzle(int solution) {', '        this.solution = solution;', '    }', '',
+    '    public int getSolution() {', '        return solution;', '    }', '',
+    '    @Override', '    public boolean tryAnswer(String answer) {', '        attempts++;', '        return check(answer);', '    }', '',
+    '    @Override', '    public int attempts() {', '        return attempts;', '    }', '',
+    '    public «violett:abstract» boolean check(String answer);', '}'];
+  /* Zeilen in CandlePuzzle.java: Konstruktor 2, super 3, check 7, return 8 */
+  var CANDLE = ['public class «pink:CandlePuzzle» «violett:extends» «typ:Puzzle» {', '    public CandlePuzzle(int candles) {', '        «violett:super»(«tuerkis:candles»);', '    }', '',
+    '    @Override', '    public boolean check(String answer) {', '        return answer.length() == getSolution();', '    }', '}'];
+  var SOLVABLE = 'public interface Solvable {\n    boolean tryAnswer(String answer);\n    int attempts();\n}\n';
+
+  Kurs.start({
+    nr: 31,
+    legende: { violett: 'Schlüsselwort', pink: 'Name', typ: 'Typ, auch hinter extends und implements', tuerkis: 'Werte, die hineingehen' },
+
+    laeufe: {
+      lauf1: {
+        eingabe: { art: 'wahl', label: 'Antwort', werte: [{ text: '"Kerze" (5 Buchstaben)', wert: 'Kerze' }, { text: '"Tür" (3 Buchstaben)', wert: 'Tür' }] },
+        untereinander: true,
+        dateien: function (v) { return [{ name: 'Main.java', code: MAIN(v) }, { name: 'Puzzle.java', code: PUZZLE }, { name: 'CandlePuzzle.java', code: CANDLE }]; },
+        java: { dazu: { 'Solvable.java': SOLVABLE } },
+        schritte: function (v) {
+          var a = Kurs.ablauf().datei('Main.java'), n = v.length, ok = n === 5;
+          a.objekt('1', 'CandlePuzzle', [['solution', 0, 'Puzzle'], ['attempts', 0, 'Puzzle']], { oben: ['Puzzle'], interfaces: ['Solvable'] })
+            .schritt(3, '<code>new CandlePuzzle(5)</code>: Ein Objekt ① entsteht. Seine beiden Attribute stehen in <code>Puzzle</code> und haben erst die Standardwerte 0.');
+          a.bereich('CandlePuzzle(…)', 'CandlePuzzle.java').setze('this', { ref: '1' }).setze('candles', 5).methode('1', 'CandlePuzzle', 'CandlePuzzle(…)')
+            .schritt(2, 'Der Konstruktor von <code>CandlePuzzle</code> läuft. Sein Parameter <code>candles</code> ist 5.');
+          a.schritt(3, '<code>super(candles)</code> ruft zuerst den Konstruktor von <code>Puzzle</code> auf und gibt ihm die 5 mit.');
+          a.bereich('Puzzle(…)', 'Puzzle.java').setze('this', { ref: '1' }).setze('solution', 5).methode('1', 'Puzzle', 'Puzzle(…)')
+            .schritt(5, 'Jetzt läuft der Konstruktor von <code>Puzzle</code>, für dasselbe Objekt ①. Sein Parameter <code>solution</code> ist 5.');
+          a.attr('1', 'solution', 5).schritt(6, 'Das Attribut <code>solution</code> im Abschnitt „aus Puzzle“ wird 5.');
+          a.verlasse().methode('1', 'CandlePuzzle', 'CandlePuzzle(…)').schritt(3, 'Zurück in <code>CandlePuzzle</code>. Mehr hat dieser Konstruktor nicht zu tun.');
+          a.verlasse().methode('1', null).setze('riddle', { ref: '1' }, 'Solvable')
+            .schritt(3, 'Zurück in <code>main</code>: <code>riddle</code> zeigt auf ①. Der statische Typ ist das Interface <code>Solvable</code>. Das geht, weil <code>CandlePuzzle</code> von <code>Puzzle</code> erbt und <code>Puzzle</code> das Interface implementiert.');
+          a.schritt(4, '<code>riddle.tryAnswer("' + v + '")</code>: <code>CandlePuzzle</code> hat kein eigenes <code>tryAnswer</code>. Also läuft die geerbte Fassung aus <code>Puzzle</code>.');
+          a.bereich('tryAnswer(…)', 'Puzzle.java').setze('this', { ref: '1' }).setze('answer', '"' + v + '"').methode('1', 'Puzzle', 'tryAnswer(…)')
+            .schritt(14, 'Es läuft <code>tryAnswer</code> aus <code>Puzzle</code>. Der Parameter <code>answer</code> ist „' + v + '“.');
+          a.attr('1', 'attempts', 1).schritt(15, '<code>tryAnswer</code> zählt den Versuch mit: <code>attempts</code> ist jetzt 1.');
+          a.schritt(16, '<code>check(answer)</code>: In <code>Puzzle</code> hat <code>check</code> keinen Rumpf. Java nimmt die Fassung des dynamischen Typs von ①, also aus <code>CandlePuzzle</code>.');
+          a.bereich('check(…)', 'CandlePuzzle.java').setze('this', { ref: '1' }).setze('answer', '"' + v + '"').methode('1', 'CandlePuzzle', 'check(…)')
+            .schritt(8, '„' + v + '“ hat ' + n + ' Buchstaben. <code>getSolution()</code> ist geerbt und liefert 5. ' + urteil(n + ' == 5', ok) + '.', { gibt: ok });
+          a.verlasse().methode('1', 'Puzzle', 'tryAnswer(…)').schritt(16, 'Zurück in <code>tryAnswer</code>. Die Antwort von <code>check</code> ist auch die Antwort von <code>tryAnswer</code>.', { gibt: ok });
+          a.verlasse().methode('1', null).aus(String(ok)).schritt(4, 'Ausgabe <code>' + ok + '</code>. ' + (ok ? 'Die Antwort stimmt.' : 'Die Antwort stimmt nicht.'));
+          a.schritt(5, '<code>riddle.attempts()</code>: Auch diese Methode steht in <code>Puzzle</code>.');
+          a.bereich('attempts()', 'Puzzle.java').setze('this', { ref: '1' }).methode('1', 'Puzzle', 'attempts()')
+            .schritt(21, 'Die Methode gibt das Attribut <code>attempts</code> zurück.', { gibt: 1 });
+          a.verlasse().methode('1', null).aus('1').schritt(5, 'Ausgabe 1: Das Team hat eine Antwort probiert, ' + (ok ? 'eine richtige' : 'eine falsche') + '.');
+          return a.schritte;
+        }
+      }
+    },
+
+    fehler: [
+      { titel: 'Unterklasse ohne super(…)', code: ['public class CandlePuzzle extends Puzzle {', '    public CandlePuzzle(int candles) {', '    }'], rot: [2],
+        meldung: 'Implicit super constructor Puzzle() is undefined. Must explicitly invoke another constructor',
+        text: '<p>Das heißt: Fehlt <code>super(…)</code>, setzt Java selbst <code>super()</code> ohne Werte ein (Kapitel 22). <code>Puzzle</code> hat aber keinen Konstruktor ohne Parameter, nur einen mit einem <code>int</code>. Schreib als erste Zeile in den Konstruktor <code>super(candles);</code>. Dann bekommt <code>Puzzle</code> seine Zahl.</p>' },
+      { titel: 'Optional.of mit einem Wert, den es nicht gibt', code: ['Map<String, String> codes = new HashMap<>();', 'codes.put("Tresor", "4711");', 'Optional<String> code = Optional.of(codes.get("Truhe"));'], start: 7, rot: [9], quelle: 'Programm',
+        meldung: 'Exception in thread "main" java.lang.NullPointerException\n\tat java.base/java.util.Objects.requireNonNull(Objects.java:233)\n\tat java.base/java.util.Optional.of(Optional.java:113)\n\tat Main.main(Main.java:9)',
+        text: '<p>VS Code unterstreicht nichts. Erst beim Laufen bricht das Programm ab. Den Schlüssel „Truhe“ gibt es in der Map nicht, also liefert <code>codes.get("Truhe")</code> den Wert <code>null</code>. <code>Optional.of</code> verlangt aber einen echten Wert. Die letzte Zeile des Stacktrace zeigt auf Zeile 9.</p><p>Prüf zuerst mit <code>containsKey</code>, ob der Schlüssel in der Map steht (Kapitel 18). Nur dann baust du die Hülle mit <code>Optional.of</code>, sonst gibst du <code>Optional.empty()</code> zurück.</p>' },
+      { titel: 'Ein Stream ohne Endoperation', code: ['public static List<String> longNames(List<String> names) {', '    return names.stream().filter(n -> n.length() > 5);', '}'], rot: [2],
+        meldung: 'Type mismatch: cannot convert from Stream<String> to List<String>',
+        text: '<p>„Type mismatch“ heißt „Die Typen passen nicht“. <code>filter</code> ist eine Zwischenoperation. Sie liefert wieder einen Stream, also ein Band, keine Liste (Kapitel 27). Die Methode verspricht aber eine <code>List&lt;String&gt;</code>. Häng die Endoperation an: <code>.filter(n -&gt; n.length() &gt; 5).toList();</code>.</p>' },
+      { titel: 'assertThrows ohne Lambda', code: ['assertThrows(NumberFormatException.class, Integer.parseInt("acht"));'], rot: [1],
+        meldung: 'The method assertThrows(Class<T>, Executable) in the type Assertions is not applicable for the arguments (Class<NumberFormatException>, int)',
+        text: '<p>Das heißt: Als zweiten Wert erwartet <code>assertThrows</code> ein Stück Code, das es selbst starten kann (ein <code>Executable</code>). <code>Integer.parseInt("acht")</code> ist aber ein Aufruf, dessen Ergebnis ein <code>int</code> wäre. Schreib ein Lambda daraus: <code>assertThrows(NumberFormatException.class, () -&gt; Integer.parseInt("acht"));</code> (Kapitel 26 und 30). Dann ruft erst <code>assertThrows</code> den Code auf und fängt die Exception.</p>' }
+    ],
+
+    aufgaben: [
+      { titel: 'Aufgabe 1: Das Zahlenschloss', datei: 'CodeLock.java, Methoden digitsOf und opens', befehl: './gradlew test --tests "*k31.CodeLockTest"',
+        text: '<p>Die Tür des ersten Raums hat ein Zahlenschloss. Sein Code steht im Attribut <code>code</code>, zum Beispiel <code>"7305"</code>. Im Raum hängt ein Zettel: „Uhr 7, Tür 3, Kiste 0 und Bild 5“. Liest das Team die Ziffern darauf der Reihe nach, hat es den Code.</p>' +
+          '<ol><li><code>digitsOf(clue)</code>: Geh den Text Zeichen für Zeichen durch und hol alle Ziffern heraus, in ihrer Reihenfolge. Gib sie als Text zurück. Steht keine Ziffer im Text, gib <code>""</code> zurück (einen leeren Text, nicht <code>null</code>).</li>' +
+          '<li><code>opens(clue)</code>: Gib <code>true</code> zurück, wenn die Ziffern aus dem Hinweis genau gleich dem Code sind. Ist <code>clue</code> <code>null</code> oder leer, gib <code>false</code> zurück.</li></ol>' +
+          '<p>Aus „Zimmer 12“ holt <code>digitsOf</code> also <code>"12"</code>. Die Ziffern „5730“ öffnen ein Schloss mit dem Code 7305 nicht, denn die Reihenfolge zählt.</p>',
+        tipps: ['Für Java ist jedes Zeichen eine Zahl (Kapitel 14), und die Ziffern <code>\'0\'</code> bis <code>\'9\'</code> folgen direkt aufeinander. Ob ein Zeichen <code>c</code> eine Ziffer ist, fragst du deshalb mit <code>c &gt;= \'0\' &amp;&amp; c &lt;= \'9\'</code>, mit einfachen Anführungszeichen. Das Zeichen an der Stelle <code>i</code> liefert <code>clue.charAt(i)</code> (Kapitel 15).',
+          'Fang in <code>digitsOf</code> mit <code>String digits = "";</code> an und häng jede Ziffer mit <code>+</code> hinten an. In <code>opens</code> prüfst du zuerst <code>null</code>, dann leer. Danach vergleichst du <code>digitsOf(clue)</code> mit <code>code</code>, und zwar mit <code>equals</code>.'],
+        loesung: [{ datei: 'CodeLock.java', code: ['public static String digitsOf(String clue) {', '    String digits = "";', '    for (int i = 0; i < clue.length(); i++) {', '        char c = clue.charAt(i);', "        if (c >= '0' && c <= '9') {", '            digits = digits + c;', '        }', '    }', '    return digits;', '}', '',
+          'public boolean opens(String clue) {', '    if (clue == null || clue.isEmpty()) {', '        return false;', '    }', '    return digitsOf(clue).equals(code);', '}'] }],
+        erklaerung: '<ul><li><strong>Zeichen als Zahl</strong> (Kapitel 14): <code>\'0\'</code> ist für Java die Zahl 48, <code>\'9\'</code> die Zahl 57. Alles dazwischen ist eine Ziffer. Ohne einfache Anführungszeichen, also mit <code>c &gt;= 0 &amp;&amp; c &lt;= 9</code>, fragst du nach den Zahlen 0 bis 9. Das sind keine Ziffern, sondern unsichtbare Steuerzeichen.</li>' +
+          '<li><strong>Anhängen</strong> (Kapitel 2 und 15): <code>digits + c</code> hängt das Zeichen an den Text an, weil links ein <code>String</code> steht.</li>' +
+          '<li><strong>Die Reihenfolge der Prüfungen</strong> (Kapitel 15): Ist <code>clue</code> <code>null</code>, ist die Bedingung links von <code>||</code> schon wahr. Java prüft die rechte Seite dann nicht mehr, und <code>clue.isEmpty()</code> bricht nicht ab.</li>' +
+          '<li><strong><code>equals</code> statt <code>==</code></strong> (Kapitel 14): <code>digitsOf</code> baut beim Laufen einen neuen Text. Er hat denselben Inhalt wie <code>code</code>, ist aber ein anderes Objekt. <code>==</code> würde hier <code>false</code> liefern.</li></ul>' },
+      { titel: 'Aufgabe 2: Das Inventar', datei: 'Inventory.java, Methoden roomOf und countIn', befehl: './gradlew test --tests "*k31.InventoryTest"',
+        text: '<p>Das Team sammelt Gegenstände. Das Inventar merkt sich in der Map <code>places</code>, in welchem Raum jeder Gegenstand lag. Der Schlüssel ist der Gegenstand, der Wert der Raum. Die Methode <code>found</code>, die einen Fund einträgt, ist fertig.</p>' +
+          '<ol><li><code>roomOf(item)</code>: Gib eine Hülle mit dem Raum zurück, in dem der Gegenstand lag. Steht er nicht im Inventar, gib eine leere Hülle zurück. Die Methode gibt nie <code>null</code> zurück.</li>' +
+          '<li><code>countIn(room)</code>: Zähl, wie viele Gegenstände in diesem Raum lagen. Gib die Zahl zurück, 0 bei einem Raum ohne Fund.</li></ol>' +
+          '<p>Beispiel: Nach <code>found("Lupe", "Labor")</code>, <code>found("Schlüssel", "Dachboden")</code> und <code>found("Kompass", "Labor")</code> liefert <code>roomOf("Kompass")</code> eine Hülle mit <code>"Labor"</code> und <code>roomOf("Seil")</code> eine leere Hülle. <code>countIn("Labor")</code> ist 2.</p>',
+        tipps: ['Ob ein Schlüssel in der Map steht, sagt <code>containsKey</code> (Kapitel 18). Eine Hülle mit Wert baust du mit <code>Optional.of(…)</code>, eine leere mit <code>Optional.empty()</code> (Kapitel 21).',
+          'Für <code>countIn</code> gehst du mit einer for-each-Schleife über <code>places.keySet()</code>, also über alle Gegenstände. Zu jedem Gegenstand liefert <code>places.get(item)</code> den Raum. Vergleich ihn mit <code>equals</code> mit <code>room</code> und zähl bei Gleichheit hoch.'],
+        loesung: [{ datei: 'Inventory.java', code: ['public Optional<String> roomOf(String item) {', '    if (places.containsKey(item)) {', '        return Optional.of(places.get(item));', '    }', '    return Optional.empty();', '}', '',
+          'public int countIn(String room) {', '    int count = 0;', '    for (String item : places.keySet()) {', '        if (places.get(item).equals(room)) {', '            count++;', '        }', '    }', '    return count;', '}'] }],
+        erklaerung: '<ul><li><strong>Die Hülle</strong> (Kapitel 21): Wer <code>roomOf</code> aufruft, sieht schon am Rückgabetyp, dass es kein Ergebnis geben kann. Er fragt die Hülle mit <code>isPresent()</code> oder <code>orElse(…)</code>, statt auf <code>null</code> zu prüfen.</li>' +
+          '<li><strong>Erst prüfen, dann holen</strong> (Kapitel 18): Ohne <code>containsKey</code> liefert <code>places.get</code> für einen fehlenden Gegenstand <code>null</code>, und <code>Optional.of(null)</code> bricht ab (siehe die Fehler oben).</li>' +
+          '<li><strong>Zählen über die Schlüssel</strong> (Kapitel 10 und 18): Die Map ist nach Gegenständen geordnet, nicht nach Räumen. Deshalb gehst du alle Gegenstände durch und schaust bei jedem nach seinem Raum. In welcher Reihenfolge <code>keySet()</code> sie liefert, spielt fürs Zählen keine Rolle.</li></ul>' },
+      { titel: 'Aufgabe 3: Das Rätsel an der Waage', datei: 'neue Datei ScalePuzzle.java (dazu Puzzle.java und CandlePuzzle.java lesen)', befehl: './gradlew test --tests "*k31.ScalePuzzleTest"',
+        text: '<p>In einem Raum steht eine Truhe mit einer Zahl darauf, zum Beispiel 15. Daneben liegen Gewichte. Die Truhe öffnet sich, wenn das Team Gewichte nennt, die zusammen genau diese Zahl ergeben. Die Antwort ist ein Text mit den Gewichten, getrennt durch Kommas und ohne Leerzeichen, zum Beispiel <code>"7,8"</code> oder <code>"4,5,6"</code>.</p>' +
+          '<p>Leg im Ordner <code>k31</code> die neue Klasse <code>ScalePuzzle</code> an. Sie erbt von <code>Puzzle</code>. Lies vorher <code>Puzzle.java</code> und als Vorbild <code>CandlePuzzle.java</code> aus dem Lauf oben.</p>' +
+          '<ol><li>Konstruktor <code>public ScalePuzzle(int target)</code>: Er gibt <code>target</code> mit <code>super(…)</code> an <code>Puzzle</code> weiter. Mehr tut er nicht. <code>ScalePuzzle</code> braucht keine eigenen Attribute.</li>' +
+          '<li><code>check(String answer)</code>: Zerleg die Antwort an den Kommas, mach aus jedem Teil eine Zahl und zähl alle zusammen. Gib <code>true</code> zurück, wenn die Summe gleich der Zahl auf der Truhe ist (<code>getSolution()</code>), sonst <code>false</code>.</li></ol>' +
+          '<p>Ist ein Teil der Antwort keine ganze Zahl, etwa bei <code>"7,acht"</code> oder einer leeren Antwort, ist sie falsch. <code>check</code> gibt dann <code>false</code> zurück und bricht nie mit einer Exception ab. <code>tryAnswer</code> und <code>attempts</code> schreibst du nicht, die erbt deine Klasse.</p>',
+        tipps: ['Klassenkopf und Konstruktor sehen aus wie bei <code>CandlePuzzle</code>, nur mit anderen Namen. Der Methodenkopf von <code>check</code> lautet genau wie in <code>Puzzle</code>, ohne <code>abstract</code>, dafür mit <code>@Override</code> darüber und einem Rumpf.',
+          '<code>answer.split(",")</code> liefert ein Array mit den Teilen, <code>Integer.parseInt</code> macht aus einem Teil eine Zahl (Kapitel 15). Geht das nicht, wirft es eine <code>NumberFormatException</code>. Setz die Schleife, die zusammenzählt, in einen <code>try</code>-Block und gib im <code>catch</code>-Block <code>false</code> zurück (Kapitel 11).'],
+        loesung: [{ datei: 'ScalePuzzle.java', code: ['package de.phl.crashkurs.k31;', '', 'public class ScalePuzzle extends Puzzle {', '', '    public ScalePuzzle(int target) {', '        super(target);', '    }', '',
+          '    @Override', '    public boolean check(String answer) {', '        String[] parts = answer.split(",");', '        int sum = 0;', '        try {', '            for (String part : parts) {', '                sum = sum + Integer.parseInt(part);', '            }',
+          '        } catch (NumberFormatException e) {', '            return false;', '        }', '        return sum == getSolution();', '    }', '}'] }],
+        erklaerung: '<ul><li><strong>Der Konstruktor</strong> (Kapitel 22): <code>Puzzle</code> hat nur einen Konstruktor mit einem <code>int</code>. Deshalb muss <code>super(target)</code> die erste Zeile sein. Das Attribut <code>solution</code> bleibt <code>private</code> in <code>Puzzle</code>. Du liest es mit dem geerbten Getter <code>getSolution()</code>.</li>' +
+          '<li><strong>Die abstrakte Methode</strong> (Kapitel 23 und 24): <code>ScalePuzzle</code> ist keine abstrakte Klasse. Sie muss <code>check</code> deshalb schreiben, sonst unterstreicht VS Code den Klassenkopf rot. <code>tryAnswer</code> aus <code>Puzzle</code> ruft dein <code>check</code> auf, auch über eine Variable vom Typ <code>Solvable</code>.</li>' +
+          '<li><strong>Zerlegen und umwandeln</strong> (Kapitel 15): Aus <code>"4,5,6"</code> macht <code>split</code> das Array <code>{"4", "5", "6"}</code>. Erst <code>Integer.parseInt</code> macht aus dem Text <code>"4"</code> die Zahl 4.</li>' +
+          '<li><strong>Die Exception abfangen</strong> (Kapitel 11): Bei <code>"7,acht"</code> wirft <code>parseInt("acht")</code> eine <code>NumberFormatException</code>. Java springt sofort in den <code>catch</code>-Block, und <code>check</code> gibt <code>false</code> zurück. Bei einer leeren Antwort liefert <code>split</code> ein Array mit einem leeren Text, und <code>parseInt("")</code> wirft genauso.</li></ul>' },
+      { titel: 'Aufgabe 4: Die Tafel mit den besten Zeiten', datei: 'Scoreboard.java, Methoden bestTimes und teamsWithin', befehl: './gradlew test --tests "*k31.ScoreboardTest"',
+        text: '<p>Nach jedem Spiel trägt die Spielleitung das Ergebnis des Teams ein: ein <code>TeamResult</code> mit dem Namen des Teams (<code>getTeam()</code>), seinen Minuten (<code>getMinutes()</code>) und ob es herausgekommen ist (<code>isEscaped()</code>). Auch Teams, die nicht herausgekommen sind, haben Minuten: die Zeit, bis sie aufgegeben haben oder die Zeit abgelaufen ist. Die Liste <code>results</code> enthält alle Ergebnisse.</p>' +
+          '<p>Löse beide Methoden mit einem Stream über <code>results</code>:</p>' +
+          '<ol><li><code>bestTimes()</code>: die Minuten aller Teams, die herausgekommen sind, aufsteigend sortiert. Die beste Zeit steht vorn.</li>' +
+          '<li><code>teamsWithin(maxMinutes)</code>: die Namen der Teams, die herausgekommen sind und dafür höchstens <code>maxMinutes</code> Minuten gebraucht haben, in der Reihenfolge der Liste.</li></ol>' +
+          '<p>Beispiel: Bei den Ergebnissen „Komet, 48 Minuten, draußen“, „Anker, 60 Minuten, nicht draußen“ und „Pixel, 35 Minuten, draußen“ liefert <code>bestTimes()</code> die Liste <code>[35, 48]</code> und <code>teamsWithin(40)</code> die Liste <code>[Pixel]</code>.</p>',
+        tipps: ['Beide Methoden beginnen mit <code>results.stream()</code> und enden mit <code>.toList()</code> (Kapitel 27). Dazwischen behält <code>filter</code> nur passende Ergebnisse, und <code>map</code> macht aus einem <code>TeamResult</code> seine Minuten oder seinen Namen.',
+          'In <code>bestTimes</code> steht <code>sorted()</code> hinter <code>map</code>. Dann sortiert Java Zahlen. In <code>teamsWithin</code> müssen zwei Dinge gelten: Verbinde sie im Lambda des <code>filter</code> mit <code>&amp;&amp;</code> (Kapitel 26). „Höchstens“ heißt <code>&lt;=</code>.'],
+        loesung: [{ datei: 'Scoreboard.java', code: ['public List<Integer> bestTimes() {', '    return results.stream()', '            .filter(r -> r.isEscaped())', '            .map(r -> r.getMinutes())', '            .sorted()', '            .toList();', '}', '',
+          'public List<String> teamsWithin(int maxMinutes) {', '    return results.stream()', '            .filter(r -> r.isEscaped() && r.getMinutes() <= maxMinutes)', '            .map(r -> r.getTeam())', '            .toList();', '}'] }],
+        erklaerung: '<ul><li><strong>Erst filtern, dann umwandeln</strong> (Kapitel 27): <code>isEscaped()</code> gibt es nur an einem <code>TeamResult</code>. Nach <code>map(r -&gt; r.getMinutes())</code> laufen nur noch Zahlen über das Band. Deshalb steht <code>filter</code> vor <code>map</code>.</li>' +
+          '<li><strong><code>sorted()</code></strong> (Kapitel 27): Es sammelt erst alle Minuten, dann gibt es sie der Größe nach weiter. Die Liste <code>results</code> selbst bleibt in ihrer Reihenfolge.</li>' +
+          '<li><strong>Zwei Bedingungen</strong> (Kapitel 7 und 26): Der Rumpf des Lambdas ist eine Bedingung. Mit <code>&amp;&amp;</code> kommt nur durch, wer herausgekommen ist <em>und</em> schnell genug war. Ein Team, das nach 25 Minuten aufgegeben hat, fällt heraus.</li>' +
+          '<li><code>r -&gt; r.getMinutes()</code> darfst du auch als Methodenreferenz schreiben: <code>TeamResult::getMinutes</code> (Kapitel 26 und 27).</li></ul>' },
+      { titel: 'Aufgabe 5: Tests für den Takt der Hinweise', datei: 'HintTimerTest.java im Testordner src/test/java/de/phl/crashkurs/k31', befehl: './gradlew test --tests "*k31.HintTimer*"',
+        text: '<p>Hier schreibst du keinen Code für das Spiel, sondern Tests wie in Kapitel 30. Die Spielleitung gibt Hinweise nach einem festen Takt. Die Beschreibung steht in <code>HintTimer.java</code>: Ein Spiel dauert 60 Minuten. <code>hintsAvailable(minutes)</code> sagt, wie viele Hinweise das Team bis zu dieser Minute bekommen darf.</p>' +
+          '<table><tr><th>Minuten</th><th>Hinweise</th></tr><tr><td>0 bis 9</td><td>0</td></tr><tr><td>10 bis 24</td><td>1</td></tr><tr><td>25 bis 39</td><td>2</td></tr><tr><td>40 bis 54</td><td>3</td></tr><tr><td>55 bis 60</td><td>4</td></tr></table>' +
+          '<p>Bei weniger als 0 oder mehr als 60 Minuten wirft die Methode eine <code>IllegalArgumentException</code>.</p>' +
+          '<p>Schreib in <code>HintTimerTest</code> Testfälle, die diese Beschreibung prüfen. Die Methode mit <code>@BeforeEach</code> holt das Objekt schon mit <code>GameMaster.hintTimer()</code>. Neben deinen eigenen Tests läuft ein Prüftest des Kurses, <code>HintTimerTestCheck</code>. Er startet deine Testklasse mit absichtlich fehlerhaften Fassungen des Takts und sagt dir, ob deine Tests die Fehler finden. Grün wird er, wenn deine Tests mit der richtigen Fassung alle grün sind und jede fehlerhafte Fassung erwischen.</p>',
+        tipps: ['Die fünf Zeilen der Tabelle sind fünf Äquivalenzklassen. Nimm aus jeder einen Wert aus der Mitte. Dazu kommen die Grenzwerte: bei jeder Grenze der letzte Wert der einen und der erste Wert der nächsten Zeile (Kapitel 30).',
+          'Ungültige Werte prüfst du mit <code>assertThrows</code>. Der zweite Wert darin ist ein Lambda, das die Methode aufruft (siehe die Fehler oben). Prüf beide Seiten: einen Wert unter 0 und einen über 60.'],
+        loesung: [{ datei: 'HintTimerTest.java, Tests unter setUp (Auszug)', code: ['@Test', 'void seventeen_minutes_give_one_hint() {', '    assertEquals(1, timer.hintsAvailable(17));', '}', '',
+          '@Test', 'void second_hint_comes_at_minute_twenty_five() {', '    assertEquals(1, timer.hintsAvailable(24));', '    assertEquals(2, timer.hintsAvailable(25));', '}', '',
+          '@Test', 'void sixty_one_minutes_are_not_allowed() {', '    assertThrows(IllegalArgumentException.class, () -> timer.hintsAvailable(61));', '}', '',
+          '// genauso: 5, 30, 47 und 58 Minuten (Mitte jeder Klasse),', '// 9/10, 39/40 und 54/55 (Grenzen), 0 und 60, und -1 mit assertThrows.', '// Der Auszug allein ist zu wenig: Kein Wert darin liefert 3 Hinweise.', '// Erst mit einem Wert von 40 bis 54, etwa 47, wird der Prüftest grün.'] }],
+        erklaerung: '<ul><li><strong>Äquivalenzklassen</strong> (Kapitel 30): Aus jeder Zeile der Tabelle genügt ein Wert aus der Mitte. Er findet eine Fassung, die in einer ganzen Stufe falsch rechnet.</li>' +
+          '<li><strong>Grenzwerte</strong> (Kapitel 30): Ein Fehler wie <code>&lt;=</code> statt <code>&lt;</code> verschiebt eine Grenze um eine Minute. Den findet nur ein Test genau an der Grenze, etwa 24 und 25.</li>' +
+          '<li><strong><code>assertThrows</code></strong> (Kapitel 26 und 30): Das Lambda <code>() -&gt; timer.hintsAvailable(61)</code> läuft erst in <code>assertThrows</code>. Wirft es keine <code>IllegalArgumentException</code>, wird der Test rot.</li>' +
+          '<li><strong>Der Sollwert zuerst</strong>: In <code>assertEquals(1, timer.hintsAvailable(17))</code> steht der Wert aus der Beschreibung links. Stimmt er nicht mit der richtigen Fassung überein, meldet der Prüftest deinen Test als rot.</li></ul>' }
+    ],
+
+    selbsttest: function (log) {
+      var vorher = Kurs.holen(SCHLUESSEL);
+      function stand(was) { log('UHR ' + was + ': ' + zeitEl.textContent + ' | ' + standEl.textContent + ' | Start ' + (startK.disabled ? 'aus' : 'an') + ', Pause ' + (pauseK.disabled ? 'aus' : 'an') + ' | Dauer ' + dauerK.map(function (k) { return k._minuten + (k.classList.contains('an') ? '*' : '') + (k.disabled ? '-' : ''); }).join(' ') + ' | ' + uhrBox.className); }
+      schreib({ laeuft: false, start: 0, verbraucht: 0, dauer: STANDARD }); zeigeUhr(); stand('zurückgesetzt');
+      dauerK[0].click(); stand('30 gewählt');
+      dauerK[2].click(); stand('75 gewählt');
+      startK.click(); log('UHR gestartet: ' + standEl.textContent + ' | Start ' + (startK.disabled ? 'aus' : 'an') + ', Pause ' + (pauseK.disabled ? 'aus' : 'an') + ' | Titel beginnt mit Zeit: ' + /^\d\d:\d\d – /.test(document.title));
+      dauerK[1].click(); log('UHR Dauer während des Laufs gesperrt: ' + (lies().dauer === 75));
+      pauseK.click(); log('UHR angehalten: ' + standEl.textContent + ' | Knopf heißt ' + startK.textContent);
+      var j = Date.now();
+      schreib({ laeuft: true, start: j - 65.5 * 60 * 1000, verbraucht: 0, dauer: 75 }); zeigeUhr(j); stand('nach 65,5 von 75 Minuten');
+      schreib({ laeuft: true, start: j - 76 * 60 * 1000, verbraucht: 0, dauer: 75 }); zeigeUhr(j); stand('nach 76 von 75 Minuten');
+      nullK.click(); stand('wieder zurückgesetzt');
+      if (vorher == null) { try { localStorage.removeItem(SCHLUESSEL); } catch (e) {} } else Kurs.merken(SCHLUESSEL, vorher);
+      zeigeUhr();
+    }
+  });
+  uhr();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,393 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kapitel 27: Streams – Java-Crashkurs</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:ital,wght@0,400;0,700;1,400&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="kurs.css">
+</head>
+<body>
+<main class="kurs">
+
+  <p class="vorwissen">Das solltest du schon kennen: Listen und <code>Arrays.asList</code> aus Kapitel 10 und 16, <code>long</code>, <code>Integer</code> und <code>equals</code> aus Kapitel 14, <code>String.format</code> aus Kapitel 15, <code>toString</code> aus Kapitel 20, unveränderliche Klassen aus Kapitel 21, Interfaces aus Kapitel 24 und Lambdas mit <code>forEach</code> aus Kapitel 26. Den Stacktrace aus Kapitel 11 brauchst du bei den Fehlern.</p>
+
+  <p>Eine Hobby-Fußballliga hat ihre Saison gespielt. Zu jedem Spiel gibt es einen Spielbericht: wer zu Hause gespielt hat, wer zu Gast war und wie es ausging. Jetzt will die Liga die Saison auswerten. Welche Heimteams haben zu Hause mindestens zwei Tore geschossen? Wie viele Spiele endeten unentschieden?</p>
+  <p>Stell dir die Spielberichte als Zettel vor, die über ein Fließband laufen. An der ersten Station nimmt jemand alle Zettel vom Band, auf denen das Heimteam weniger als zwei Tore hat. An der zweiten Station schreibt jemand von jedem übrigen Zettel nur den Namen des Heimteams ab. Am Ende des Bands liegt ein Stapel mit Namen. Die Zettel selbst bleiben dabei, wie sie sind.</p>
+
+  <h2>Ein Spiel und eine Saison</h2>
+  <p>Ein Spiel ist ein fester Datensatz. Das Ergebnis steht fest und ändert sich nie. Die Klasse <code>Match</code> ist deshalb unveränderlich wie in Kapitel 21: alle Attribute <code>private final</code>, nur Getter. Dazu kommen <code>totalGoals()</code> (die Tore beider Teams zusammen) und <code>toString()</code>, die ein Spiel als Text wie „Union 2:1 Dynamo“ schreibt.</p>
+  <div class="code" data-legende="nein" data-code='public class Match {
+    private final String home;
+    private final String away;
+    private final int homeGoals;
+    private final int awayGoals;
+
+    public Match(String home, String away, int homeGoals, int awayGoals) { … }
+
+    public String getHome() { … }
+    public String getAway() { … }
+    public int getHomeGoals() { … }
+    public int getAwayGoals() { … }
+    public int totalGoals() { … }
+    public String toString() { … }
+}'></div>
+  <p>Die Saison ist eine Liste von Spielen. Mit dem, was du schon kennst, sammelst du die Heimteams mit mindestens zwei Toren so: eine neue Liste anlegen, mit for-each durch alle Spiele gehen, mit <code>if</code> prüfen, mit <code>add</code> einfügen.</p>
+  <div class="code" data-legende="nein" data-code='List<String> teams = new ArrayList<>();
+for (Match m : matches) {
+    if (m.getHomeGoals() >= 2) {
+        teams.add(m.getHome());
+    }
+}'></div>
+
+  <h2>Dasselbe als Stream</h2>
+  <p>Java hat für solche Auswertungen ein eigenes Werkzeug: den <strong>Stream</strong>. Ein Stream ist ein Fließband, über das die Elemente einer Sammlung einzeln laufen; die Sammlung selbst bleibt unverändert, und jedes Band läuft nur einmal. Dieselbe Auswertung sieht als Stream so aus:</p>
+  <div class="code" data-code='«typ:List<String>» teams = matches.«pink:stream»()
+        .«pink:filter»(«tuerkis:m» «violett:->» «orange:m.getHomeGoals() >= 2»)
+        .«pink:map»(«tuerkis:m» «violett:->» m.getHome())
+        .«pink:toList»();'></div>
+  <p>Lies den Stream von oben nach unten. Jede Zeile mit einem Punkt davor ist eine Station am Band:</p>
+  <div class="tabelle-rahmen"><table class="tabelle">
+    <tr><th>Zeile</th><th>Was dort passiert</th></tr>
+    <tr><td><code>matches.stream()</code></td><td><b>Quelle:</b> baut das Band; die Spiele der Liste liegen an seinem Anfang</td></tr>
+    <tr><td><code>.filter(m -&gt; …)</code></td><td><b>Zwischenoperation:</b> lässt nur die Spiele durch, für die die Bedingung wahr ist</td></tr>
+    <tr><td><code>.map(m -&gt; …)</code></td><td><b>Zwischenoperation:</b> macht aus jedem Spiel etwas Neues, hier den Namen des Heimteams</td></tr>
+    <tr><td><code>.toList()</code></td><td><b>Endoperation:</b> sammelt alles, was ankommt, in einer neuen Liste</td></tr>
+  </table></div>
+  <p>Die Stationen haben zwei Arten. Eine <strong>Zwischenoperation</strong> ist eine Station auf dem Band, die wieder einen Stream liefert (<code>filter</code>, <code>map</code>, <code>sorted</code>). Deshalb kannst du hinter ihr mit einem Punkt die nächste Station anhängen. Eine <strong>Endoperation</strong> ist die letzte Station; sie liefert ein Ergebnis und setzt das Band erst in Gang (<code>toList</code>, <code>count</code>, <code>forEach</code>). Vorher läuft kein einziges Element. Java wartet also, bis feststeht, was am Ende herauskommen soll (in anderen Unterlagen heißt das „lazy“, auf Deutsch faul).</p>
+  <p>In Kapitel 26 hast du mit <code>forEach</code> und <code>add</code> eine neue Liste gefüllt. <code>toList()</code> erledigt das in einem Schritt.</p>
+
+  <h2>Eine Station genau angesehen</h2>
+  <p>In den Klammern jeder Station steht ein Lambda aus Kapitel 26. Hier siehst du die Station <code>filter</code> und die drei Teile ihres Lambdas:</p>
+  <div class="aufbau">
+    <div class="teil" data-farbe="pink"><span class="stueck">filter</span><span class="heisst"><b>Die Station</b>Eine Methode des Streams. Sie sagt, was mit jedem Element passiert.</span></div>
+    <div class="teil" data-farbe="tuerkis"><span class="stueck">m</span><span class="heisst"><b>Das Element</b>Das Spiel, das gerade an der Station ankommt. Es geht als Parameter in das Lambda hinein.</span></div>
+    <div class="teil" data-farbe="violett"><span class="stueck">-&gt;</span><span class="heisst"><b>Der Pfeil</b>Trennt den Parameter vom Rumpf des Lambdas.</span></div>
+    <div class="teil" data-farbe="orange"><span class="stueck">m.getHomeGoals() &gt;= 2</span><span class="heisst"><b>Die Bedingung</b>Ist sie wahr, darf das Spiel weiter. Ist sie falsch, fällt es heraus.</span></div>
+  </div>
+  <p class="vorlesen"><span class="t-pink">Filtere</span>: Für jedes Spiel <span class="t-tuerkis"><code>m</code></span> <span class="t-violett">prüfe</span>, <span class="t-orange">ob das Heimteam mindestens zwei Tore hat</span>.</p>
+  <p><code>filter</code> braucht ein Lambda mit einer Bedingung (ein <code>Predicate</code> aus Kapitel 26). Das Lambda von <code>map</code> liefert dagegen irgendeinen Wert, hier einen <code>String</code>. Darum ist der Rumpf von <code>map</code> nicht orange: Er ist keine Frage mit wahr oder falsch.</p>
+
+  <h2>Das Band läuft: Element für Element</h2>
+  <p>Im Lauf unten stehen in den Lambdas zusätzlich <code>println</code>-Zeilen. Sie schreiben mit, welches Spiel gerade an welcher Station ist. Dafür braucht ein Lambda einen Block in geschweiften Klammern mit <code>return</code>, wie in Kapitel 26.</p>
+  <p>Unter „Objekte“ siehst du die Liste und das Band. Jedes Spiel ist ein Objekt der Klasse <code>Match</code>. Der Übersicht halber steht es hier als kurzer Text ohne Anführungszeichen, so wie <code>toString</code> es schreibt. Neben jeder Station steht im grauen Rahmen, welcher Typ dort liegt. Achte auf die Frage: Läuft erst jedes Spiel durch <code>filter</code> und danach jedes durch <code>map</code>? Oder anders?</p>
+
+  <div id="lauf1"></div>
+
+  <p>Java schickt immer ein Element durch alle Stationen, bevor das nächste startet. „Union 2:1 Dynamo“ war schon bei <code>toList</code>, bevor „Kickers 0:0 Union“ überhaupt an <code>filter</code> kam. Ein Spiel, das an <code>filter</code> herausfällt, sieht <code>map</code> nie.</p>
+  <p>Hinter <code>map</code> liegen keine Spiele mehr am Band, sondern Texte: Aus <code>Match</code> ist <code>String</code> geworden. Die Liste <code>matches</code> hat am Ende immer noch alle drei Spiele. <code>toList()</code> hat eine neue Liste gebaut. Diese Liste ist unveränderlich: <code>add</code> oder <code>remove</code> brechen mit einer Exception ab (unten bei den Fehlern).</p>
+  <div class="hinweis">
+    <p><strong>Andere Schreibweise.</strong> Statt <code>m -&gt; m.getHome()</code> liest du manchmal <code>Match::getHome</code>. Das heißt dasselbe: Ruf an jedem Spiel <code>getHome()</code> auf. In diesem Kapitel stehen die Lambdas ausgeschrieben.</p>
+  </div>
+
+  <h2>sorted wartet auf alle</h2>
+  <p>Die Station <code>sorted()</code> bringt die Elemente in eine Reihenfolge: Zahlen der Größe nach, Texte nach dem Alphabet. Dafür muss sie erst alle Elemente kennen. Sie hält jedes fest, bis die Quelle leer ist. Erst dann gibt sie die Elemente sortiert weiter.</p>
+  <p>Ohne etwas in den Klammern sortiert <code>sorted()</code> nur Objekte, die <code>Comparable</code> implementieren (Kapitel 24), zum Beispiel Zahlen und Texte, aber keine Spiele. Willst du etwas aus den Spielen sortieren, machst du zuerst mit <code>map</code> Zahlen oder Texte daraus und sortierst danach.</p>
+  <p>Der Lauf zeigt noch eine Endoperation: <code>forEach</code>. Sie liefert kein Ergebnis, sondern macht mit jedem Element etwas, hier ausgeben. In Kapitel 26 stand <code>forEach</code> direkt an einer Liste. Hier steht es am Ende eines Bands. Beide gehen alle Elemente durch. Probier beide Fassungen aus und vergleiche, wann „Gast: …“ erscheint.</p>
+
+  <div id="lauf2"></div>
+
+  <p>Ohne <code>sorted</code> wechseln sich „nimm“ und „Gast“ ab: Jeder Name läuft sofort bis zu <code>forEach</code>. Mit <code>sorted</code> kommen erst alle drei „nimm“-Zeilen. Danach gibt <code>sorted</code> die Namen nach dem Alphabet weiter.</p>
+
+  <h2>Ohne Endoperation läuft nichts, und anyMatch hört früh auf</h2>
+  <p>Jetzt geht es um Unentschieden: Spiele, in denen beide Teams gleich viele Tore haben. Der Lauf hat drei Fassungen.</p>
+  <ul>
+    <li><strong>Ohne Endoperation:</strong> Das Band bekommt nur die Station <code>filter</code>. Die Variable hat dann den Typ <code>Stream&lt;Match&gt;</code>. <code>Stream</code> ist ein Interface wie <code>List</code>. Dafür steht oben <code>import java.util.stream.Stream;</code>.</li>
+    <li><strong><code>count()</code>:</strong> zählt die Elemente, die bei ihr ankommen. Das Ergebnis hat den Typ <code>long</code> aus Kapitel 14.</li>
+    <li><strong><code>anyMatch(…)</code>:</strong> fragt, ob es mindestens ein Element gibt, für das die Bedingung wahr ist. Das Ergebnis ist ein <code>boolean</code>.</li>
+  </ul>
+
+  <div id="lauf3"></div>
+
+  <p>Ohne Endoperation hat das Programm kein einziges Spiel geprüft. Bei <code>count()</code> laufen alle drei durch. <code>anyMatch</code> hört beim ersten Treffer auf: Das dritte Spiel wird nie geprüft, denn das Ergebnis steht schon fest.</p>
+  <p>Das Gegenstück heißt <code>allMatch(…)</code>. Es fragt, ob die Bedingung für alle Elemente wahr ist, und hört beim ersten Element auf, für das sie falsch ist. Bei einer leeren Liste liefert <code>allMatch</code> <code>true</code>: Es gibt kein Element, für das die Bedingung falsch wäre.</p>
+
+  <div class="hinweis">
+    <p><strong>Was du in anderen Unterlagen siehst.</strong> Statt <code>.toList()</code> steht dort oft <code>.collect(Collectors.toList())</code>, mit <code>import java.util.stream.Collectors;</code>. Das ist die ältere Schreibweise. Sie liefert in der Praxis eine <code>ArrayList</code>, zugesichert ist das aber nicht. In diesem Kurs schreibst du <code>toList()</code>.</p>
+    <p>Zwei weitere Bausteine: <code>distinct()</code> ist eine Zwischenoperation, die Doppelte herausnimmt (gleich heißt dabei: <code>equals</code> liefert <code>true</code>). <code>Stream.of("Union", "Dynamo")</code> baut ein Band direkt aus einzelnen Werten, ganz ohne Liste.</p>
+  </div>
+
+  <div class="merke">
+    <h3>Sechs Regeln zum Merken</h3>
+    <ol>
+      <li>Ein Stream ist ein Fließband über eine Sammlung: <code>liste.stream()</code>, dann die Stationen mit Punkt, am Ende eine Endoperation. Die Sammlung selbst bleibt unverändert.</li>
+      <li>Zwischenoperationen (<code>filter</code>, <code>map</code>, <code>sorted</code>) liefern wieder einen Stream. Endoperationen (<code>toList</code>, <code>count</code>, <code>forEach</code>, <code>anyMatch</code>, <code>allMatch</code>) liefern ein Ergebnis oder tun etwas mit jedem Element. Ohne Endoperation läuft nichts.</li>
+      <li>Element für Element: Jedes Element läuft durch alle Stationen, bevor das nächste startet. Nur <code>sorted()</code> hält alle fest, bis die Quelle leer ist.</li>
+      <li><code>filter</code> braucht eine Bedingung. <code>map</code> macht aus jedem Element ein neues, auch von einem anderen Typ. <code>sorted()</code> ohne Argument sortiert nur Objekte, die <code>Comparable</code> implementieren, zum Beispiel Zahlen und Texte, aber keine <code>Match</code>-Objekte: erst <code>map</code>, dann <code>sorted</code>.</li>
+      <li><code>toList()</code> liefert eine neue, unveränderliche Liste. Brauchst du eine veränderliche, kopier sie: <code>new ArrayList&lt;&gt;(…)</code>. <code>count()</code> liefert ein <code>long</code>.</li>
+      <li>Jedes Band läuft nur einmal. Ruf für jede Auswertung neu <code>stream()</code> auf. <code>anyMatch</code> hört beim ersten Treffer auf, <code>allMatch</code> beim ersten Element, für das die Bedingung falsch ist.</li>
+    </ol>
+  </div>
+
+  <h2>Vier häufige Fehler verstehen und beheben</h2>
+  <p>Drei dieser Fehler unterstreicht VS Code nicht. Das Programm bricht erst beim Laufen ab. Lies dann den Stacktrace aus Kapitel 11 von unten: Die Zeile mit <code>Main.main</code> ist deine.</p>
+  <div id="fehler"></div>
+
+  <h2>Kurz geprüft: Was läuft wann über das Band?</h2>
+  <p>Sechs kurze Aufgaben zum Mitdenken. Geh bei jeder das Band Element für Element durch, wie in den Läufen.</p>
+  <div id="fragen"></div>
+
+  <h2>Jetzt schreibst du selbst: drei Aufgaben im Projekt</h2>
+  <p>Die Aufgaben liegen im Ordner <code>src/main/java/de/phl/crashkurs/k27</code>. <code>Match.java</code> ist fertig. In <code>Season.java</code> steht die Liste <code>matches</code> mit allen Spielen einer Saison, und darunter warten die Methoden mit <code>TODO</code>. Geh bei jeder Aufgabe in diesen vier Schritten vor:</p>
+  <ol class="schritte">
+    <li>Lies die Beschreibung über der Methode. Was soll am Ende herauskommen: eine Zahl, eine Liste, wahr oder falsch?</li>
+    <li>Wähl danach die Endoperation: <code>count()</code>, <code>toList()</code>, <code>anyMatch</code> oder <code>allMatch</code>.</li>
+    <li>Überleg, welche Stationen davor nötig sind: Was muss heraus (<code>filter</code>)? Was muss umgewandelt werden (<code>map</code>)? Muss etwas sortiert werden (<code>sorted</code>)?</li>
+    <li>Schreib den Stream mit <code>return matches.stream()</code> am Anfang und starte den Test. Ist er rot, lies die Meldung.</li>
+  </ol>
+  <p>Die Tests prüfen auch, dass jede Methode mit <code>matches.stream()</code> arbeitet. Eine Schleife würde zwar richtig rechnen, aber hier übst du Streams. Am Anfang sind alle Tests rot. So startest du einen Test: Öffne die Testdatei und klick links neben dem Klassennamen auf den grünen Pfeil. Oder tippe den Befehl aus der Aufgabe ins Terminal (unter Windows <code>.\gradlew.bat</code> statt <code>./gradlew</code>).</p>
+  <div id="aufgaben"></div>
+
+</main>
+
+<script src="kurs.js"></script>
+<script>
+(function () {
+  var urteil = Kurs.urteil;
+
+  /* ---------- Daten der Läufe: drei Spiele, in jedem Lauf dieselben ---------- */
+  var U = 'Union 2:1 Dynamo', K = 'Kickers 0:0 Union', D = 'Dynamo 3:1 Kickers';
+  var KOPF = ['import java.util.Arrays;', 'import java.util.List;', '', 'public class Main {', '    public static void main(String[] args) {',
+    '        «typ:List<Match>» matches = Arrays.asList(', '                new Match("Union", "Dynamo", 2, 1),', '                new Match("Kickers", "Union", 0, 0),',
+    '                new Match("Dynamo", "Kickers", 3, 1));'];
+  var ENDE = ['    }', '}'];
+  /* Match.java gehört zu jedem Lauf, steht aber nur oben im Text. lauf-java.py bekommt sie über java: dazu. */
+  var MATCH = ['public class Match {', '    private final String home;', '    private final String away;', '    private final int homeGoals;', '    private final int awayGoals;', '',
+    '    public Match(String home, String away, int homeGoals, int awayGoals) {', '        this.home = home;', '        this.away = away;', '        this.homeGoals = homeGoals;', '        this.awayGoals = awayGoals;', '    }', '',
+    '    public String getHome() { return home; }', '    public String getAway() { return away; }', '    public int getHomeGoals() { return homeGoals; }', '    public int getAwayGoals() { return awayGoals; }',
+    '    public int totalGoals() { return homeGoals + awayGoals; }', '', '    @Override', '    public String toString() { return home + " " + homeGoals + ":" + awayGoals + " " + away; }', '}'].join('\n') + '\n';
+  function java(zeilen) {
+    return { dateien: { 'Main.java': zeilen.map(function (z) { return z.replace(/«(?:violett|orange|blau|pink|tuerkis|typ):([^»]*)»/g, '$1'); }).join('\n') + '\n', 'Match.java': MATCH }, main: 'Main' };
+  }
+  /* Name einer Station mit dem Typ der Elemente, die dort liegen */
+  function st(name, typ) { return name + ' «typ:' + typ + '»'; }
+
+  function code1() {
+    return KOPF.concat(['        «typ:List<String>» teams = matches.«pink:stream»()', '                .«pink:filter»(«tuerkis:m» «violett:->» {', '                    System.out.println("prüfe " + m);',
+      '                    return «orange:m.getHomeGoals() >= 2»;', '                })', '                .«pink:map»(«tuerkis:m» «violett:->» {', '                    System.out.println("nimm " + m);',
+      '                    return m.getHome();', '                })', '                .«pink:toList»();', '        System.out.println(teams);'], ENDE);
+  }
+  function code2(v) {
+    var z = KOPF.concat(['        matches.«pink:stream»()', '                .«pink:map»(«tuerkis:m» «violett:->» {', '                    System.out.println("nimm " + m);',
+      '                    return m.getAway();', '                })']);
+    if (v === 'mit') z.push('                .«pink:sorted»()');
+    return z.concat(['                .«pink:forEach»(«tuerkis:t» «violett:->» System.out.println("Gast: " + t));'], ENDE);
+  }
+  var FILTER3 = ['                    System.out.println("prüfe " + m);', '                    return «orange:m.getHomeGoals() == m.getAwayGoals()»;'];
+  function code3(v) {
+    if (v === 'ohne') {
+      var k = KOPF.slice(0, 2).concat(['import java.util.stream.Stream;'], KOPF.slice(2));
+      return k.concat(['        «typ:Stream<Match>» draws = matches.«pink:stream»()', '                .«pink:filter»(«tuerkis:m» «violett:->» {'], FILTER3,
+        ['                });', '        System.out.println("fertig");'], ENDE);
+    }
+    if (v === 'count') {
+      return KOPF.concat(['        «typ:long» draws = matches.«pink:stream»()', '                .«pink:filter»(«tuerkis:m» «violett:->» {'], FILTER3,
+        ['                })', '                .«pink:count»();', '        System.out.println(draws);'], ENDE);
+    }
+    return KOPF.concat(['        «typ:boolean» anyDraw = matches.«pink:stream»()', '                .«pink:anyMatch»(«tuerkis:m» «violett:->» {'], FILTER3,
+      ['                });', '        System.out.println(anyDraw);'], ENDE);
+  }
+
+  Kurs.start({
+    nr: 27,
+    legende: { pink: 'Methode des Streams (Station)', tuerkis: 'Element, das ins Lambda hineingeht', violett: 'Pfeil des Lambdas', orange: 'Bedingung', typ: 'Typ' },
+
+    laeufe: {
+      lauf1: {
+        code: function () { return code1(); },
+        java: function () { return java(code1()); },
+        schritte: function () {
+          var a = Kurs.ablauf();
+          a.reihe('A', 'List<Match>', [U, K, D]).setze('matches', { ref: 'A' }, 'List<Match>')
+            .schritt(6, 'Die Quelle: eine Liste mit drei Spielen. Jedes Spiel ist ein Objekt; hier steht es als kurzer Text.');
+          a.band('B', 'Stream', [st('matches.stream()', 'Match'), st('«pink:filter»(…)', 'Match'), st('«pink:map»(…)', 'Match'), st('«pink:toList»()', 'String')], [U, K, D])
+            .schritt(10, 'Java baut das Band: Quelle, <code>filter</code>, <code>map</code>, <code>toList</code>. Die drei Spiele liegen an der Quelle. Noch läuft keines.');
+          a.schritt(19, '<code>toList()</code> ist die Endoperation. Erst sie setzt das Band in Gang.');
+          a.schiebe('B', 0, 1, U).aus('prüfe ' + U)
+            .schritt(12, 'Das erste Spiel kommt an <code>filter</code>. Das Lambda bekommt es als <code>m</code> und schreibt „prüfe Union 2:1 Dynamo“.');
+          a.schritt(13, 'Die Bedingung: ' + urteil('2 >= 2', true) + '. Das Spiel darf weiter.', { teil: 'orange' });
+          a.schiebe('B', 1, 2, U).aus('nimm ' + U)
+            .schritt(16, 'Es kommt sofort an <code>map</code>. Das zweite Spiel liegt noch an der Quelle.');
+          a.schiebe('B', 2, 3, U, '"Union"')
+            .schritt(17, '<code>map</code> macht aus dem Spiel den Namen des Heimteams. Der Text „Union“ kommt bei <code>toList</code> an.');
+          a.schiebe('B', 0, 1, K).aus('prüfe ' + K)
+            .schritt(12, 'Erst jetzt startet das zweite Spiel und kommt an <code>filter</code>.');
+          a.raus('B', 1, K)
+            .schritt(13, 'Die Bedingung: ' + urteil('0 >= 2', false) + '. Das Spiel fällt heraus. <code>map</code> sieht es nie.', { teil: 'orange' });
+          a.schiebe('B', 0, 1, D).aus('prüfe ' + D)
+            .schritt(12, 'Das dritte Spiel kommt an <code>filter</code>.');
+          a.schritt(13, 'Die Bedingung: ' + urteil('3 >= 2', true) + '. Das Spiel darf weiter.', { teil: 'orange' });
+          a.schiebe('B', 1, 2, D).aus('nimm ' + D).schritt(16, 'Es kommt an <code>map</code>.');
+          a.schiebe('B', 2, 3, D, '"Dynamo"').schritt(17, '<code>map</code> macht daraus „Dynamo“. Der Text kommt bei <code>toList</code> an.');
+          a.reihe('L', 'List<String>', ['"Union"', '"Dynamo"']).setze('teams', { ref: 'L' }, 'List<String>')
+            .schritt(10, 'An der Quelle liegt nichts mehr. <code>toList()</code> baut aus den angekommenen Texten eine neue Liste, und <code>teams</code> zeigt auf sie. <code>matches</code> hat weiter alle drei Spiele.');
+          a.aus('[Union, Dynamo]').schritt(20, 'Ausgabe der neuen Liste.');
+          return a.schritte;
+        }
+      },
+
+      lauf2: {
+        eingabe: { art: 'wahl', label: 'Fassung', werte: [{ text: 'ohne sorted', wert: 'ohne' }, { text: 'mit sorted', wert: 'mit' }] },
+        code: function (v) { return code2(v); },
+        java: function (v) { return java(code2(v)); },
+        schritte: function (v) {
+          var a = Kurs.ablauf(), mit = v === 'mit', zE = mit ? 16 : 15;
+          var spiele = [[U, '"Dynamo"', 'Dynamo'], [K, '"Union"', 'Union'], [D, '"Kickers"', 'Kickers']];
+          var stationen = [st('matches.stream()', 'Match'), st('«pink:map»(…)', 'Match')];
+          if (mit) stationen.push(st('«pink:sorted»()', 'String'));
+          stationen.push(st('«pink:forEach»(…)', 'String'));
+          var E = stationen.length - 1;
+          a.reihe('A', 'List<Match>', [U, K, D]).setze('matches', { ref: 'A' }, 'List<Match>').schritt(6, 'Die Quelle: dieselben drei Spiele wie in Lauf 1.');
+          a.band('B', 'Stream', stationen, [U, K, D]).schritt(10, 'Java baut das Band' + (mit ? ', diesmal mit <code>sorted</code> zwischen <code>map</code> und <code>forEach</code>.' : '.'));
+          a.schritt(zE, '<code>forEach</code> ist die Endoperation. Sie setzt das Band in Gang.');
+          spiele.forEach(function (s, i) {
+            a.schiebe('B', 0, 1, s[0]).aus('nimm ' + s[0]).schritt(12, (i === 0 ? 'Das erste' : i === 1 ? 'Das zweite' : 'Das dritte') + ' Spiel kommt an <code>map</code> und schreibt „nimm …“.');
+            if (mit) {
+              a.schiebe('B', 1, 2, s[0], s[1]).schritt(15, '<code>map</code> macht daraus „' + s[2] + '“. <code>sorted</code> hält den Namen fest. Es muss erst alle kennen, bevor es sortieren kann.');
+            } else {
+              a.schiebe('B', 1, 2, s[0], s[1]).schritt(13, '<code>map</code> gibt den Namen des Gastteams weiter: „' + s[2] + '“.');
+              a.aus('Gast: ' + s[2]).schritt(zE, '<code>forEach</code> schreibt ihn sofort hin.' + (i < 2 ? ' Erst danach startet das nächste Spiel.' : ''));
+            }
+          });
+          if (mit) {
+            a.schritt(15, 'An der Quelle liegt nichts mehr. Jetzt sortiert <code>sorted</code> die drei Namen nach dem Alphabet und gibt sie der Reihe nach weiter.');
+            ['Dynamo', 'Kickers', 'Union'].forEach(function (n) {
+              a.schiebe('B', 2, E, '"' + n + '"').aus('Gast: ' + n).schritt(zE, '„' + n + '“ kommt an <code>forEach</code> und wird ausgegeben.');
+            });
+          }
+          return a.schritte;
+        }
+      },
+
+      lauf3: {
+        eingabe: { art: 'wahl', label: 'Endoperation', werte: [{ text: 'ohne Endoperation', wert: 'ohne' }, { text: 'count()', wert: 'count' }, { text: 'anyMatch(…)', wert: 'anyMatch' }] },
+        code: function (v) { return code3(v); },
+        java: function (v) { return java(code3(v)); },
+        schritte: function (v) {
+          var a = Kurs.ablauf(), o = v === 'ohne' ? 1 : 0;  /* die Fassung ohne Endoperation hat eine import-Zeile mehr */
+          var tore = [[U, 2, 1], [K, 0, 0], [D, 3, 1]];
+          a.reihe('A', 'List<Match>', [U, K, D]).setze('matches', { ref: 'A' }, 'List<Match>').schritt(6 + o, 'Die Quelle: dieselben drei Spiele.');
+          if (v === 'ohne') {
+            a.band('B', 'Stream', [st('matches.stream()', 'Match'), st('«pink:filter»(…)', 'Match')], [U, K, D]).setze('draws', { ref: 'B' }, 'Stream<Match>')
+              .schritt(11, 'Java baut ein Band mit der Station <code>filter</code>, und <code>draws</code> zeigt darauf. Eine Endoperation fehlt.');
+            a.aus('fertig').schritt(16, 'Kein Spiel wurde geprüft, keine Zeile „prüfe“ steht in der Ausgabe. Ohne Endoperation läuft das Band nie an.');
+            return a.schritte;
+          }
+          if (v === 'count') {
+            a.band('B', 'Stream', [st('matches.stream()', 'Match'), st('«pink:filter»(…)', 'Match'), st('«pink:count»()', 'Match')], [U, K, D])
+              .schritt(10, 'Java baut das Band mit <code>filter</code> und <code>count</code>.');
+            a.schritt(15, '<code>count()</code> ist die Endoperation und setzt das Band in Gang.');
+            tore.forEach(function (t) {
+              a.schiebe('B', 0, 1, t[0]).aus('prüfe ' + t[0]).schritt(12, '„' + t[0] + '“ kommt an <code>filter</code>.');
+              if (t[1] === t[2]) a.schiebe('B', 1, 2, t[0]).schritt(13, urteil(t[1] + ' == ' + t[2], true) + '. Das Spiel kommt an <code>count</code>.', { teil: 'orange' });
+              else a.raus('B', 1, t[0]).schritt(13, urteil(t[1] + ' == ' + t[2], false) + '. Das Spiel fällt heraus.', { teil: 'orange' });
+            });
+            a.station('B', 2, [1]).setze('draws', 1, 'long').schritt(10, '<code>count()</code> liefert die Zahl der Spiele, die angekommen sind: 1.');
+            a.aus('1').schritt(16, 'Ausgabe 1: ein Unentschieden.');
+            return a.schritte;
+          }
+          a.band('B', 'Stream', [st('matches.stream()', 'Match'), st('«pink:anyMatch»(…)', 'Match')], [U, K, D])
+            .schritt(10, '<code>anyMatch</code> ist die Endoperation. Sie setzt das Band in Gang und fragt: Gibt es mindestens ein Unentschieden?');
+          a.schiebe('B', 0, 1, U).aus('prüfe ' + U).schritt(12, 'Das erste Spiel kommt an <code>anyMatch</code>.');
+          a.schritt(13, urteil('2 == 1', false) + '. Weiter mit dem nächsten Spiel.', { teil: 'orange' });
+          a.raus('B', 1, U).schiebe('B', 0, 1, K).aus('prüfe ' + K).schritt(12, 'Das zweite Spiel kommt an.');
+          a.schritt(13, urteil('0 == 0', true) + '. Ein Treffer reicht.', { teil: 'orange' });
+          a.station('B', 1, [true]).setze('anyDraw', true, 'boolean')
+            .schritt(10, '<code>anyMatch</code> hört sofort auf. „' + D + '“ liegt noch an der Quelle und wird nie geprüft. Das Ergebnis ist <code>true</code>.');
+          a.aus('true').schritt(15, 'Ausgabe <code>true</code>.');
+          return a.schritte;
+        }
+      }
+    },
+
+    fehler: [
+      { titel: 'Ein Band zweimal benutzt',
+        code: ['Stream<Match> s = matches.stream();', 'long n = s.count();', 'List<Match> all = s.toList();'], rot: [3], quelle: 'Programm',
+        meldung: 'Exception in thread "main" java.lang.IllegalStateException: stream has already been operated upon or closed',
+        text: '<p>„stream has already been operated upon or closed“ heißt: Mit diesem Band wurde schon gearbeitet, oder es ist geschlossen. VS Code unterstreicht nichts, das Programm bricht erst beim Laufen ab. Darunter steht der Stacktrace:</p><div class="konsole">at java.base/java.util.stream.AbstractPipeline.evaluateToArrayNode(AbstractPipeline.java:246)\nat java.base/java.util.stream.ReferencePipeline.toArray(ReferencePipeline.java:616)\nat java.base/java.util.stream.ReferencePipeline.toArray(ReferencePipeline.java:622)\nat java.base/java.util.stream.ReferencePipeline.toList(ReferencePipeline.java:627)\nat Main.main(Main.java:10)</div><p>Lies ihn von unten. Die Zeile mit <code>Main.main</code> nennt Zeile 10 der ganzen Datei, im Kasten ist es Zeile 3 mit <code>toList</code>. Darüber stehen nur Zeilen aus Javas eigenem Stream-Code. <code>count()</code> in Zeile 2 hat das Band schon einmal laufen lassen. Jedes Band läuft nur einmal.</p><p>Ruf für jede Auswertung neu <code>matches.stream()</code> auf, statt das Band in einer Variable aufzuheben: <code>long n = matches.stream().count();</code> und <code>List&lt;Match&gt; all = matches.stream().toList();</code>. Für den Typ <code>Stream</code> brauchst du <code>import java.util.stream.Stream;</code>.</p>' },
+      { titel: 'Die Liste aus toList() ändern',
+        code: ['List<String> teams = matches.stream()', '        .map(m -> m.getHome())', '        .toList();', 'teams.add("Kickers");'], rot: [4], quelle: 'Programm',
+        meldung: 'Exception in thread "main" java.lang.UnsupportedOperationException',
+        text: '<p>„Unsupported operation“ heißt: Diese Operation wird nicht unterstützt. <code>toList()</code> liefert eine unveränderliche Liste. Lesen geht, <code>add</code> und <code>remove</code> brechen ab. Der Stacktrace zeigt es:</p><div class="konsole">at java.base/java.util.ImmutableCollections.uoe(ImmutableCollections.java:142)\nat java.base/java.util.ImmutableCollections$AbstractImmutableCollection.add(ImmutableCollections.java:147)\nat Main.main(Main.java:10)</div><p>„Immutable“ heißt unveränderlich. Die Zeile darunter nennt die Methode, die abgebrochen hat: <code>add</code>.</p><p>Brauchst du eine Liste, die du ändern kannst, kopier das Ergebnis in eine neue: <code>List&lt;String&gt; teams = new ArrayList&lt;&gt;(matches.stream().map(m -&gt; m.getHome()).toList());</code>. Danach geht <code>teams.add("Kickers");</code>.</p>' },
+      { titel: 'Die Endoperation vergessen',
+        code: ['List<Match> draws = matches.stream()', '        .filter(m -> m.getHomeGoals() == m.getAwayGoals());'], rot: [1],
+        meldung: 'Type mismatch: cannot convert from Stream<Match> to List<Match>',
+        text: '<p>Das heißt: Rechts vom <code>=</code> steht ein <code>Stream&lt;Match&gt;</code>, ein Band. Links steht eine Liste. Ein Band ist keine Liste. <code>filter</code> ist eine Zwischenoperation und liefert wieder einen Stream. Erst eine Endoperation macht eine Liste daraus.</p><p>Häng <code>.toList()</code> an: <code>.filter(m -&gt; m.getHomeGoals() == m.getAwayGoals()).toList();</code>. Steht vorher ein <code>map</code>, sagt die Meldung manchmal <code>Stream&lt;Object&gt;</code>. Gemeint ist dasselbe.</p>' },
+      { titel: 'sorted() vor map, an Spielen',
+        code: ['List<String> guests = matches.stream()', '        .sorted()', '        .map(m -> m.getAway())', '        .toList();'], rot: [2], quelle: 'Programm',
+        meldung: "Exception in thread \"main\" java.lang.ClassCastException: class Match cannot be cast to class java.lang.Comparable (Match is in unnamed module of loader 'app'; java.lang.Comparable is in module java.base of loader 'bootstrap')",
+        text: '<p>VS Code unterstreicht nichts. Beim Laufen bricht das Programm ab. Der wichtige Teil der Meldung ist der Anfang: „class Match cannot be cast to class java.lang.Comparable“. <code>Comparable</code> kennst du aus Kapitel 24: Nur Objekte, die <code>compareTo</code> haben, lassen sich ohne weitere Angabe sortieren. <code>Match</code> hat das nicht. Woher soll <code>sorted()</code> wissen, ob ein Spiel vor einem anderen kommt?</p><p>Der Stacktrace darunter endet mit <code>at Main.main(Main.java:10)</code>. Das ist in der ganzen Datei die Zeile mit <code>toList</code>, im Kasten Zeile 4: Das Band läuft erst dort an. Die Ursache ist aber <code>sorted()</code> zwei Zeilen darüber. Zahlen und Texte haben <code>compareTo</code>, deshalb sortiert <code>sorted()</code> sie ohne weitere Angabe.</p><p>Der Rest der Meldung in Klammern sagt nur, woher die beiden Klassen kommen. Den überliest du. Dreh die Stationen um: zuerst <code>map(m -&gt; m.getAway())</code>, dann <code>sorted()</code>. Dann liegen Texte am Band, und die sortiert <code>sorted()</code> nach dem Alphabet.</p>' }
+    ],
+
+    fragen: [
+      { art: 'wahl', frage: 'In welcher Reihenfolge erscheinen die Zeilen? (Ein Schrägstrich trennt die Zeilen.)', mono: true,
+        code: ['List<Integer> goals = Arrays.asList(4, 1, 3);', 'List<Integer> big = goals.stream()', '        .filter(n -> {', '            System.out.println("prüfe " + n);', '            return n >= 2;', '        })',
+          '        .map(n -> {', '            System.out.println("nimm " + n);', '            return n * 10;', '        })', '        .toList();'],
+        optionen: [
+          { t: 'prüfe 4 / prüfe 1 / prüfe 3 / nimm 4 / nimm 3', warum: 'So wäre es, wenn erst alle Elemente durch <code>filter</code> liefen und danach alle durch <code>map</code>. Java arbeitet aber Element für Element: Die 4 läuft durch <code>filter</code> und sofort durch <code>map</code>, erst dann kommt die 1.' },
+          { t: 'prüfe 4 / nimm 4 / prüfe 1 / prüfe 3 / nimm 3', ok: true, warum: 'Richtig. Die 4 läuft durch beide Stationen. Die 1 fällt an <code>filter</code> heraus und kommt nie an <code>map</code>. Dann läuft die 3 durch beide.' },
+          { t: 'prüfe 4 / nimm 4 / prüfe 1 / nimm 1 / prüfe 3 / nimm 3', warum: 'Die 1 erfüllt die Bedingung <code>n &gt;= 2</code> nicht. Sie fällt an <code>filter</code> heraus. <code>map</code> sieht sie nie, also gibt es kein „nimm 1“.' }
+        ] },
+      { art: 'wahl', frage: 'Wie oft erscheint „prüfe“ in der Ausgabe?',
+        code: ['List<Integer> goals = Arrays.asList(3, 0, 2, 5);', 'boolean all = goals.stream()', '        .allMatch(n -> {', '            System.out.println("prüfe " + n);', '            return n > 0;', '        });'],
+        optionen: [
+          { t: 'einmal', warum: 'Für die 3 ist die Bedingung wahr. Damit steht noch nicht fest, ob sie für alle gilt. <code>allMatch</code> muss weiterprüfen.' },
+          { t: 'zweimal', ok: true, warum: 'Richtig. Bei der 0 ist <code>0 &gt; 0</code> falsch. Damit steht fest: nicht alle. <code>allMatch</code> hört auf und liefert <code>false</code>. Die 2 und die 5 werden nie geprüft.' },
+          { t: 'viermal', warum: '<code>allMatch</code> hört beim ersten Element auf, für das die Bedingung falsch ist. Das ist die 0, das zweite Element. Danach steht das Ergebnis <code>false</code> schon fest.' }
+        ] },
+      { art: 'luecke', frage: 'Aus jedem Spiel soll der Name des Heimteams werden. Welche Station fehlt?',
+        code: ['List<String> homes = matches.stream()', '        .___(m -> m.getHome())', '        .toList();'], ok: ['map'], proben: ['filter', 'map', 'sorted'],
+        falschBei: { 'filter': '<code>filter</code> braucht eine Bedingung mit wahr oder falsch. <code>m.getHome()</code> ist aber ein Text. VS Code würde die Zeile rot unterstreichen.',
+                     'sorted': '<code>sorted()</code> bringt die Elemente nur in eine Reihenfolge. Es macht aus einem Spiel keinen Namen. Gesucht ist die Station, die jedes Element in etwas Neues umwandelt.' },
+        richtig: 'Stimmt. <code>map</code> macht aus jedem Element ein neues, hier aus einem <code>Match</code> einen <code>String</code>.',
+        falsch: 'Das passt noch nicht. Gesucht ist die Station, die aus jedem Element etwas Neues macht.' },
+      { art: 'zuordnen', frage: 'Was tut welche Station? Ordne zu.',
+        paare: [
+          ['filter(…)', 'Zwischenoperation: lässt nur Elemente durch, für die die Bedingung wahr ist', 'Bei <code>filter</code> fallen Elemente heraus. Am Ende kommen höchstens so viele an, wie hineingingen.'],
+          ['map(…)', 'Zwischenoperation: macht aus jedem Element ein neues', 'Bei <code>map</code> fällt nichts heraus. Jedes Element wird umgewandelt, auch in einen anderen Typ.'],
+          ['sorted()', 'Zwischenoperation: hält alle fest und gibt sie geordnet weiter', '<code>sorted</code> wartet, bis die Quelle leer ist.'],
+          ['toList()', 'Endoperation: sammelt alles in einer neuen, unveränderlichen Liste'],
+          ['count()', 'Endoperation: liefert die Zahl der Elemente, die ankommen'],
+          ['anyMatch(…)', 'Endoperation: hört beim ersten Element auf, für das die Bedingung wahr ist']
+        ],
+        richtig: 'Alles richtig zugeordnet.', falsch: 'Noch nicht ganz.' },
+      { art: 'zeile', frage: 'matches enthält die drei Spiele aus den Läufen. Dieses Programm bricht beim Laufen ab. Klick auf die Zeile, in der es abbricht.',
+        code: ['Stream<Match> s = matches.stream()', '        .filter(m -> m.totalGoals() > 2);', 's.forEach(m -> System.out.println(m));', 'long n = s.count();', 'System.out.println(n);'],
+        ok: 4,
+        richtig: 'Richtig. <code>forEach</code> in Zeile 3 hat das Band schon einmal laufen lassen. <code>count()</code> will es ein zweites Mal starten. Java bricht ab: „IllegalStateException: stream has already been operated upon or closed“.',
+        falsch: 'Diese Zeile läuft noch ohne Fehler. Überleg, wie oft das Band in <code>s</code> laufen darf und welche Zeilen es starten.',
+        warum: { 3: 'Hier läuft das Band zum ersten Mal: <code>forEach</code> ist die Endoperation. Das ist erlaubt. Die beiden Spiele mit mehr als 2 Toren werden ausgegeben.',
+                 1: 'Hier wird das Band nur gebaut. Ohne Endoperation läuft noch nichts, also kann auch nichts schiefgehen.' } },
+      { art: 'wahl', frage: 'matches enthält die drei Spiele aus den Läufen (3, 0 und 4 Tore). Was gibt das Programm aus?', mono: true,
+        code: ['List<Match> big = matches.stream()', '        .filter(m -> m.totalGoals() >= 3)', '        .toList();', 'System.out.println(matches.size() + " " + big.size());'],
+        optionen: [
+          { t: '3 2', ok: true, warum: 'Richtig. Ein Stream lässt seine Quelle unverändert: <code>matches</code> hat weiter drei Spiele. <code>big</code> ist eine neue Liste mit den zwei Spielen, die durch <code>filter</code> kamen.' },
+          { t: '2 2', warum: '<code>filter</code> nimmt nichts aus der Liste <code>matches</code> heraus. Das Spiel mit 0 Toren fällt nur vom Band. Die Quelle bleibt unverändert, also ist <code>matches.size()</code> weiter 3.' },
+          { t: '3 3', warum: 'Das Spiel „Kickers 0:0 Union“ hat 0 Tore. <code>0 &gt;= 3</code> ist falsch, es fällt an <code>filter</code> heraus. In <code>big</code> stehen nur zwei Spiele.' }
+        ] }
+    ],
+
+    aufgaben: [
+      { titel: 'Aufgabe 1: Heimsiege zählen', datei: 'Season.java, Methode homeWins', befehl: './gradlew test --tests "*k27.HomeWinsTest"',
+        text: '<p>Die Methode <code>homeWins()</code> zählt die Heimsiege der Saison. Ein Heimsieg ist ein Spiel, in dem das Heimteam mehr Tore geschossen hat als das Gastteam. In einer leeren Saison ist das Ergebnis 0.</p><p>Löse die Aufgabe mit einem Stream über <code>matches</code>. Die Zeile <code>public long homeWins() {</code> bleibt unverändert. Die Zeile <code>return -1;</code> ersetzt du.</p>',
+        tipps: ['Zwei Stationen reichen: <code>filter</code> mit einer Bedingung, dann die Endoperation <code>count()</code>. <code>count()</code> liefert ein <code>long</code>. Deshalb steht <code>long</code> im Methodenkopf.', '„Mehr Tore“ heißt <code>&gt;</code>. Bei einem Unentschieden wie 1:1 wäre <code>&gt;=</code> wahr, <code>&gt;</code> ist es nicht.'],
+        loesung: ['public long homeWins() {', '    return matches.stream()', '            .filter(m -> m.getHomeGoals() > m.getAwayGoals())', '            .count();', '}'] },
+      { titel: 'Aufgabe 2: Die Ergebnisse eines Teams', datei: 'Season.java, Methode resultsOf', befehl: './gradlew test --tests "*k27.ResultsOfTest"',
+        text: '<p>Die Methode <code>resultsOf(String team)</code> liefert für jedes Spiel, in dem das Team mitspielt, eine Zeile, in der Reihenfolge der Saison. Spiele ohne das Team fallen weg. Jede Zeile hat diese Form:</p><ul><li>zuerst <code>H</code> für ein Heimspiel oder <code>A</code> für ein Auswärtsspiel, dann ein Leerzeichen,</li><li>dann die Tore des Teams, ein Doppelpunkt, die Tore des Gegners.</li></ul><table><tr><th>Spiel</th><th>Zeile für Union</th></tr><tr><td>Union 2:1 Dynamo</td><td><code>"H 2:1"</code></td></tr><tr><td>Kickers 3:0 Union</td><td><code>"A 0:3"</code></td></tr><tr><td>Dynamo 1:1 Kickers</td><td>keine Zeile</td></tr></table><p>Spielt das Team gar nicht mit, ist die Liste leer. Die Liste <code>matches</code> bleibt unverändert. Die Zeile <code>public List&lt;String&gt; resultsOf(String team) {</code> bleibt unverändert.</p>',
+        tipps: ['Drei Stationen: <code>filter</code> lässt die Spiele durch, in denen das Team Heim- oder Gastteam ist (<code>||</code> aus Kapitel 7). <code>map</code> macht aus jedem Spiel eine Zeile. <code>toList()</code> sammelt sie. Teamnamen sind Texte: Vergleich sie mit <code>equals</code>, nicht mit <code>==</code> (Kapitel 14).', 'Das Lambda in <code>map</code> braucht einen Block mit <code>if</code> und zwei <code>return</code>, wie die Lambdas mit <code>println</code> in den Läufen. Die Zeile baust du mit <code>String.format("H %d:%d", …)</code> aus Kapitel 15. Bei <code>A</code> kommen zuerst die Tore des Gastteams. Wer es übersichtlicher mag, schreibt eine private Hilfsmethode <code>line(Match m, String team)</code> und ruft sie in <code>map</code> auf.'],
+        loesung: ['public List<String> resultsOf(String team) {', '    return matches.stream()', '            .filter(m -> m.getHome().equals(team) || m.getAway().equals(team))', '            .map(m -> {',
+          '                if (m.getHome().equals(team)) {', '                    return String.format("H %d:%d", m.getHomeGoals(), m.getAwayGoals());', '                }',
+          '                return String.format("A %d:%d", m.getAwayGoals(), m.getHomeGoals());', '            })', '            .toList();', '}'] },
+      { titel: 'Aufgabe 3: Torreiche Spiele und Spiele ohne Tor', datei: 'Season.java, Methoden goalTotalsSorted und everyMatchHasGoals', befehl: './gradlew test --tests "*k27.GoalStatsTest"',
+        text: '<p>Zwei Methoden, beide mit einem Stream:</p><ol><li><code>goalTotalsSorted()</code> liefert die Torzahlen der torreichen Spiele, die kleinste zuerst. Torreich ist ein Spiel mit mindestens 3 Toren, beide Teams zusammen. Haben zwei Spiele gleich viele Tore, steht die Zahl zweimal in der Liste. Beispiel: Aus 2:1, 0:0, 4:1 und 1:2 wird <code>[3, 3, 5]</code>.</li><li><code>everyMatchHasGoals()</code> liefert <code>true</code>, wenn in jedem Spiel der Saison mindestens ein Tor fiel, sonst <code>false</code>. Ein 1:0 zählt also. In einer leeren Saison ist das Ergebnis <code>true</code>.</li></ol><p>Die beiden Methodenköpfe bleiben unverändert.</p>',
+        tipps: ['Für <code>goalTotalsSorted</code>: zuerst <code>filter</code> mit <code>totalGoals()</code>, dann <code>map</code> zur Torzahl, dann <code>sorted()</code>, dann <code>toList()</code>. <code>sorted()</code> steht hinter <code>map</code>: Zahlen lassen sich sortieren, Spiele nicht (siehe Fehler oben).', 'Für <code>everyMatchHasGoals</code> reicht eine einzige Station: Die Endoperation <code>allMatch</code> mit der Bedingung „mindestens ein Tor“. Sie liefert bei einer leeren Saison von selbst <code>true</code>.'],
+        loesung: ['public List<Integer> goalTotalsSorted() {', '    return matches.stream()', '            .filter(m -> m.totalGoals() >= 3)', '            .map(m -> m.totalGoals())', '            .sorted()', '            .toList();', '}', '',
+          'public boolean everyMatchHasGoals() {', '    return matches.stream()', '            .allMatch(m -> m.totalGoals() > 0);', '}'] }
+    ]
+  });
+})();
+</script>
+</body>
+</html>

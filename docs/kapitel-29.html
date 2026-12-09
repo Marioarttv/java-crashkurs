@@ -1,0 +1,301 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kapitel 29: Sequenzdiagramme – Java-Crashkurs</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:ital,wght@0,400;0,700;1,400&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="kurs.css">
+</head>
+<body>
+<main class="kurs">
+
+  <p class="vorwissen">Das solltest du schon kennen: Klassendiagramme aus Kapitel 28, Methoden mit Rückgabewert aus Kapitel 3, <code>objekt.methode(…)</code> aus Kapitel 5, <code>if</code>/<code>else</code> aus Kapitel 7, Schleifen aus Kapitel 9 und 10, Listen aus Kapitel 16 und <code>Optional</code> aus Kapitel 21.</p>
+
+  <p>Du willst zum Friseur und buchst online. In der App tippst du auf 10:00. Die App fragt den Kalender des Salons, ob 10:00 noch frei ist. Der Kalender antwortet: nein. Die App fragt ihn noch, wie viele Zeiten heute frei sind, und zeigt dir: „10:00 ist belegt, noch 3 frei“.</p>
+  <p>Das Klassendiagramm aus Kapitel 28 zeigt nur, dass die App den Kalender kennt:</p>
+
+  <div id="uml-app"></div>
+
+  <p>Es sagt nicht, <em>wann</em> die App den Kalender <em>was</em> fragt. Dafür gibt es ein zweites Diagramm der UML. Ein <strong>Sequenzdiagramm</strong> zeigt, welche Objekte sich in welcher Reihenfolge Nachrichten schicken. „Sequenz“ heißt Abfolge.</p>
+
+  <h2>So liest du ein Sequenzdiagramm</h2>
+  <p>Hier ist der Ablauf von eben als Sequenzdiagramm. Es heißt „Status einer Zeit abfragen“. Lies es von oben nach unten.</p>
+
+  <div id="seq-status"></div>
+
+  <p>Oben stehen die Objekte, die mitspielen, jedes in einem Kästchen. <code>app : BookingApp</code> heißt: das Objekt <code>app</code> der Klasse <code>BookingApp</code>. Bei <code>: SalonCalendar</code> fehlt der Name vor dem Doppelpunkt. Das heißt: irgendein Objekt der Klasse <code>SalonCalendar</code>, sein Name ist hier nicht wichtig. Links steht <code>main</code>: der Teil des Programms, der die App benutzt.</p>
+  <div class="aufbau">
+    <div class="teil"><span class="stueck">┆</span><span class="heisst"><b>Die Lebenslinie</b>Die gestrichelte senkrechte Linie unter einem Objekt; die Zeit läuft nach unten.</span></div>
+    <div class="teil" data-farbe="pink"><span class="stueck">isFree(slot) ──▶</span><span class="heisst"><b>Die Nachricht</b>Ein Pfeil zu einem anderen Objekt; meist ein Methodenaufruf beim Empfänger.</span></div>
+    <div class="teil" data-farbe="tuerkis"><span class="stueck">◀ - - free</span><span class="heisst"><b>Die Antwort</b>Ein gestrichelter Pfeil zurück, meist der Rückgabewert.</span></div>
+    <div class="teil"><span class="stueck">▯</span><span class="heisst"><b>Der Aktivitätsbalken</b>Ein schmales Rechteck auf der Lebenslinie: Hier läuft gerade eine Methode des Objekts.</span></div>
+  </div>
+  <p class="vorlesen"><code>app</code> schickt die <span class="t-pink">Nachricht <code>isFree</code></span> mit dem Wert <span class="t-tuerkis"><code>slot</code></span> an den Kalender. Der Kalender schickt als <span class="t-tuerkis">Antwort <code>free</code></span> zurück.</p>
+  <p>Eine <strong>Lebenslinie</strong> ist die gestrichelte senkrechte Linie unter einem Objekt; die Zeit läuft nach unten. Was weiter unten steht, passiert später. Eine <strong>Nachricht</strong> ist ein Pfeil zu einem anderen Objekt; meist ein Methodenaufruf beim Empfänger. Der Pfeil hat eine gefüllte Spitze. Eine <strong>Antwort</strong> ist ein gestrichelter Pfeil zurück, meist der Rückgabewert. Ein <strong>Aktivitätsbalken</strong> ist ein schmales Rechteck auf der Lebenslinie: Hier läuft gerade eine Methode des Objekts. Der Balken beginnt, wenn die Nachricht ankommt, und endet mit der Antwort.</p>
+
+  <h3>Ein Rahmen für „wenn … sonst …“: das Fragment alt</h3>
+  <p>Im unteren Teil steht ein Rahmen mit dem Wort <code>alt</code> in der Ecke. Ein <strong>Fragment</strong> ist ein Rahmen um mehrere Nachrichten: <code>alt</code> (Fallunterscheidung), <code>loop</code> (Schleife), <code>ref</code> (Verweis auf ein anderes Diagramm). Ein <code>alt</code> ist durch eine gestrichelte Linie in Teile geteilt. Vor jedem Teil steht eine Bedingung in eckigen Klammern. Es läuft nur der Teil, dessen Bedingung wahr ist:</p>
+  <ul>
+    <li><span class="t-orange"><code>[free]</code></span>: Ist <code>free</code> wahr, antwortet <code>app</code> sofort mit „… ist frei“.</li>
+    <li><span class="t-orange"><code>[else]</code></span>: Sonst schickt <code>app</code> noch die Nachricht <code>countFree()</code> und antwortet mit „… ist belegt …“.</li>
+  </ul>
+  <p>In Java wird aus <code>alt</code> ein <code>if</code> mit <code>else</code>. Endet der erste Teil mit <code>return</code>, darf das <code>else</code> fehlen. So sieht die Methode <code>status</code> aus. Leg das Diagramm daneben und such zu jeder Nachricht die Zeile:</p>
+  <div class="code" data-code='public String «pink:status»(String «tuerkis:slot») {
+    boolean free = calendar.«pink:isFree»(«tuerkis:slot»);
+    if (free) {
+        return slot + " ist frei";
+    }
+    int left = calendar.«pink:countFree»();
+    return slot + " ist belegt, noch " + left + " frei";
+}'></div>
+  <p>Die Nachricht <code>isFree(slot)</code> an den Kalender ist in Java der Aufruf <code>calendar.isFree(slot)</code>. Die Antwort <code>free</code> landet in der Variable <code>free</code>. Ein <code>else</code> fehlt, weil der Teil <code>[free]</code> mit <code>return</code> endet: Die Zeilen nach dem <code>if</code> laufen nur, wenn <code>free</code> falsch ist. Das Diagramm sagt nicht, wie der Kalender seine Antwort findet. Es zeigt nur, wer wem wann was schickt.</p>
+
+  <h2>Diagramm und Lauf nebeneinander</h2>
+  <p>Im Lauf läuft genau dieser Ablauf, über drei Dateien. Achte darauf, welche Datei „läuft gerade“ zeigt. Dort läuft gerade eine Methode. Im Diagramm ist das der Aktivitätsbalken, der zuletzt begonnen hat. Der Balken von <code>app</code> bleibt dabei offen, bis <code>status</code> antwortet. Probier beide Zeiten aus: 09:00 ist frei, 10:00 ist belegt.</p>
+
+  <div id="lauf1"></div>
+
+  <p>Bei 09:00 lief nur der Teil <code>[free]</code>, bei 10:00 nur der Teil <code>[else]</code> mit der zusätzlichen Nachricht <code>countFree()</code>. Jedes Mal, wenn Java in <code>SalonCalendar.java</code> sprang, hatte der Kalender im Diagramm einen Aktivitätsbalken. Und jedes <code>return</code> war eine gestrichelte Antwort zurück.</p>
+  <p>Der Kalender zählt jede Anfrage mit <code>isFree</code> in seinem Attribut <code>requests</code>. Damit prüfen die Tests in deinen Aufgaben, ob dein Code die Nachrichten so oft schickt wie das Diagramm.</p>
+
+  <h2>Vom Diagramm zum Code</h2>
+  <p>Ein Sequenzdiagramm zeigt den Ablauf einer Methode. Du schreibst sie, indem du das Diagramm von oben nach unten abarbeitest. Du stehst dabei im Objekt, dessen Methode du schreibst:</p>
+  <div class="tabelle-rahmen"><table class="tabelle">
+    <tr><th>Im Diagramm</th><th>In Java</th></tr>
+    <tr><td>Nachricht von deinem Objekt an ein anderes</td><td>ein Aufruf, zum Beispiel <code>calendar.isFree(slot)</code></td></tr>
+    <tr><td>Antwort, die zu dir zurückkommt</td><td>der Rückgabewert; speichere ihn, wenn du ihn noch brauchst</td></tr>
+    <tr><td>Antwort, die du zurückschickst</td><td><code>return</code> mit diesem Wert</td></tr>
+    <tr><td><code>alt</code> mit <code>[Bedingung]</code> und <code>[else]</code></td><td><code>if</code> und <code>else</code></td></tr>
+    <tr><td><code>loop</code> mit <code>[Bedingung]</code></td><td>eine Schleife (<code>while</code> oder <code>for</code>)</td></tr>
+    <tr><td><code>ref</code></td><td>der Ablauf aus einem anderen Diagramm, meist ein Aufruf der Methode, die es zeigt</td></tr>
+  </table></div>
+
+  <h3>Termin buchen</h3>
+  <p>Hier ist das Diagramm für Aufgabe 1. Lies es selbst: Welche Nachrichten schickt <code>app</code>, in welcher Reihenfolge, und was antwortet es in welchem Fall? Bei <code>reserve(slot)</code> ist die Antwort leer: Die Methode hat den Rückgabetyp <code>void</code>, der gestrichelte Pfeil sagt nur „fertig“.</p>
+
+  <div id="seq-buchen"></div>
+
+  <h3>Wiederholen und verweisen: loop und ref</h3>
+  <p>Oft hat eine Kundin mehrere Wunschzeiten: am liebsten 10:00, sonst 11:00, sonst 14:00. Die App fragt der Reihe nach, bis eine Zeit frei ist. Danach bucht sie diese Zeit. Das zeigt das Diagramm „Freie Zeit suchen, dann buchen“.</p>
+
+  <div id="seq-suchen"></div>
+
+  <ul>
+    <li>Der Rahmen <code>loop</code> umschließt die Nachrichten, die sich wiederholen: Frage und Antwort. Die Bedingung in eckigen Klammern sagt, wie lange: <span class="t-orange"><code>[noch keine frei]</code></span>. Sobald eine Antwort <code>true</code> ist, hört die Schleife auf. In Java ist das eine Schleife über die Liste, die bei der ersten freien Zeit mit <code>return</code> endet.</li>
+    <li>Nach der Schleife antwortet <code>app</code> mit einem <code>Optional</code> (Kapitel 21): mit der freien Zeit darin oder leer.</li>
+    <li>Der Kasten <code>ref</code> mit dem Namen „Termin buchen“ verweist auf das Diagramm darüber. Er heißt: Hier läuft ab, was jenes Diagramm zeigt. So bleibt jedes Diagramm kurz. Das Buchen ruft <code>main</code> danach selbst auf, mit der gefundenen Zeit. <code>firstFree</code> sucht also nur, reserviert aber nichts.</li>
+  </ul>
+  <p>Fragmente dürfen auch ineinander stehen, zum Beispiel ein <code>alt</code> in einem <code>loop</code>. Das innere ist dann etwas eingerückt. Für die Aufgaben brauchst du das nicht.</p>
+
+  <div class="merke">
+    <h3>Fünf Regeln zum Merken</h3>
+    <ol>
+      <li>Ein Sequenzdiagramm liest du von oben nach unten: Die Zeit läuft die Lebenslinien hinab. Oben stehen die Objekte als <code>name : Klasse</code>.</li>
+      <li>Ein Pfeil mit gefüllter Spitze ist eine Nachricht, meist ein Methodenaufruf beim Empfänger: <code>calendar.isFree(slot)</code>. Ein gestrichelter Pfeil zurück ist die Antwort, meist der Rückgabewert.</li>
+      <li>Ein Aktivitätsbalken zeigt, dass gerade eine Methode des Objekts läuft. Er endet mit ihrer Antwort.</li>
+      <li><code>alt</code> wird zu <code>if</code>/<code>else</code>, <code>loop</code> zu einer Schleife. Die Bedingungen stehen in eckigen Klammern.</li>
+      <li><code>ref</code> verweist auf ein anderes Diagramm. Dort steht, was an dieser Stelle abläuft.</li>
+    </ol>
+  </div>
+
+  <h2>Drei häufige Fehler verstehen und beheben</h2>
+  <p>Wer ein Sequenzdiagramm in Java umsetzt, stolpert oft an denselben Stellen. Alle drei Beispiele stecken in der Methode <code>status</code> von oben.</p>
+  <div id="fehler"></div>
+
+  <h2>Kurz geprüft: Sequenzdiagramme lesen</h2>
+  <p>Fünf kurze Aufgaben zum Mitdenken. Halte die Diagramme von oben im Blick.</p>
+  <div id="fragen"></div>
+
+  <h2>Jetzt schreibst du selbst: zwei Aufgaben im Projekt</h2>
+  <p>Die Aufgaben liegen im Ordner <code>src/main/java/de/phl/crashkurs/k29</code>. Dort findest du <code>SalonCalendar.java</code> fertig und <code>BookingApp.java</code> mit dem Konstruktor, der Methode <code>status</code> aus dem Lauf und zwei Lücken. Geh bei jeder Aufgabe in diesen vier Schritten vor:</p>
+  <ol class="schritte">
+    <li>Such im Diagramm den Aktivitätsbalken von <code>app</code>: Alles, was in ihm passiert, gehört in deine Methode.</li>
+    <li>Geh die Pfeile von oben nach unten durch. Jede Nachricht von <code>app</code> an den Kalender ist ein Aufruf über das Attribut <code>calendar</code>.</li>
+    <li>Ein Rahmen wird zu <code>if</code>/<code>else</code> oder zu einer Schleife. Die Antwort an <code>main</code> wird zu <code>return</code>.</li>
+    <li>Starte den Test. Ist er rot, lies die Meldung. Sie sagt dir auch, wenn du den Kalender zu oft oder zu selten gefragt hast.</li>
+  </ol>
+  <p>So startest du einen Test: Öffne die Testdatei und klick links neben dem Klassennamen auf den grünen Pfeil. Oder tippe den Befehl aus der Aufgabe ins Terminal (unter Windows <code>.\gradlew.bat</code> statt <code>./gradlew</code>). Am Anfang sind alle Tests dieses Kapitels rot.</p>
+  <div id="aufgaben"></div>
+
+</main>
+
+<script src="kurs.js"></script>
+<script>
+(function () {
+  var urteil = Kurs.urteil;
+
+  var BOOKING = ['public class BookingApp {', '    private SalonCalendar calendar;', '',
+    '    public BookingApp(SalonCalendar calendar) {', '        this.calendar = calendar;', '    }', '',
+    '    public String status(String slot) {', '        boolean free = calendar.isFree(slot);', '        if (free) {', '            return slot + " ist frei";', '        }',
+    '        int left = calendar.countFree();', '        return slot + " ist belegt, noch " + left + " frei";', '    }', '}'];
+  var CALENDAR = ['import java.util.ArrayList;', 'import java.util.List;', '', 'public class SalonCalendar {', '    private List<String> freeSlots = new ArrayList<>();', '    private int requests;', '',
+    '    public SalonCalendar(String[] free) {', '        for (String slot : free) {', '            freeSlots.add(slot);', '        }', '    }', '',
+    '    public boolean isFree(String slot) {', '        requests++;', '        return freeSlots.contains(slot);', '    }', '',
+    '    public int countFree() {', '        return freeSlots.size();', '    }', '}'];
+  function mainCode(slot) {
+    return ['public class Main {', '    public static void main(String[] args) {', '        SalonCalendar calendar = new SalonCalendar(new String[] {"09:00", "11:00", "14:00"});',
+      '        BookingApp app = new BookingApp(calendar);', '        System.out.println(app.status("' + slot + '"));', '    }', '}'];
+  }
+  var KAL = '';  /* der Kalender ist im Diagramm ein Objekt ohne Namen: „: SalonCalendar“ */
+
+  Kurs.start({
+    nr: 29,
+    legende: { violett: 'Schlüsselwort', pink: 'Name der Nachricht (Methode)', tuerkis: 'Wert, der mitgeht oder zurückkommt', orange: 'Bedingung' },
+
+    laeufe: {
+      lauf1: {
+        untereinander: true,
+        eingabe: { art: 'wahl', label: 'Zeit', werte: [{ text: '09:00 (frei)', wert: '09:00' }, { text: '10:00 (belegt)', wert: '10:00' }] },
+        dateien: function (v) { return [{ name: 'Main.java', code: mainCode(v) }, { name: 'BookingApp.java', code: BOOKING }, { name: 'SalonCalendar.java', code: CALENDAR }]; },
+        schritte: function (v) {
+          var a = Kurs.ablauf().datei('Main.java'), frei = v === '09:00';
+          a.objekt('1', 'SalonCalendar', [['freeSlots', { liste: ['"09:00"', '"11:00"', '"14:00"'] }], ['requests', 0]]).setze('calendar', { ref: '1' })
+            .schritt(3, 'Der Kalender des Salons entsteht mit drei freien Zeiten. Den Sprung in den Konstruktor lässt der Lauf weg. Die Liste zeigt der Speicher direkt im Attribut.');
+          a.objekt('2', 'BookingApp', [['calendar', { ref: '1' }]]).setze('app', { ref: '2' })
+            .schritt(4, 'Die App entsteht und bekommt den Kalender. Ihr Attribut <code>calendar</code> zeigt auf ①.');
+          a.schritt(5, '<code>app.status("' + v + '")</code>: die erste Nachricht im Diagramm, von <code>main</code> an <code>app</code>.');
+          a.bereich('status(…)', 'BookingApp.java').setze('this', { ref: '2' }).setze('slot', '"' + v + '"')
+            .schritt(9, 'Java springt in <code>status</code>. Im Diagramm beginnt der Aktivitätsbalken von <code>app</code>. Die erste Zeile schickt die Nachricht <code>isFree(slot)</code> an den Kalender.');
+          a.bereich('isFree(…)', 'SalonCalendar.java').setze('this', { ref: '1' }).setze('slot', '"' + v + '"')
+            .schritt(14, 'Jetzt läuft eine Methode des Kalenders: Im Diagramm beginnt sein Aktivitätsbalken. <code>status</code> wartet in Zeile 9.');
+          a.attr('1', 'requests', 1).schritt(15, '<code>requests++</code>: Der Kalender zählt die Anfrage. Jetzt ist es 1.');
+          a.schritt(16, 'Steht „' + v + '“ in der Liste der freien Zeiten? ' + (frei ? 'Ja' : 'Nein') + '. Die Methode gibt <code>' + frei + '</code> zurück: die gestrichelte Antwort im Diagramm.', { gibt: frei });
+          a.verlasse().setze('free', frei)
+            .schritt(9, 'Zurück in <code>status</code>. Die Antwort landet in der Variable <code>free</code>. Der Balken des Kalenders ist zu Ende.');
+          a.schritt(10, 'Jetzt der Rahmen <code>alt</code>: ' + urteil('free', frei) + '.', { teil: 'orange' });
+          if (frei) {
+            a.schritt(11, 'Es läuft der Teil <code>[free]</code>: <code>app</code> antwortet <code>main</code> sofort.', { gibt: '"09:00 ist frei"' });
+            a.verlasse().aus('09:00 ist frei').schritt(5, 'Zurück in <code>main</code>. Ausgabe „09:00 ist frei“. Den Teil <code>[else]</code> gab es bei diesem Ablauf nicht.');
+            return a.schritte;
+          }
+          a.schritt(13, 'Es läuft der Teil <code>[else]</code>. Seine erste Zeile schickt die Nachricht <code>countFree()</code> an den Kalender.', { skip: [11] });
+          a.bereich('countFree()', 'SalonCalendar.java').setze('this', { ref: '1' })
+            .schritt(20, 'Wieder ein Aktivitätsbalken beim Kalender. Er antwortet mit der Zahl der freien Zeiten: 3.', { gibt: 3 });
+          a.verlasse().setze('left', 3).schritt(13, 'Die Antwort 3 landet in <code>left</code>.');
+          a.schritt(14, '<code>app</code> antwortet <code>main</code> mit dem fertigen Text. Der Aktivitätsbalken von <code>app</code> endet.', { gibt: '"10:00 ist belegt, noch 3 frei"' });
+          a.verlasse().aus('10:00 ist belegt, noch 3 frei').schritt(5, 'Zurück in <code>main</code>. Ausgabe „10:00 ist belegt, noch 3 frei“.');
+          return a.schritte;
+        }
+      }
+    },
+
+    uml: {
+      'uml-app': {
+        titel: 'BookingApp kennt SalonCalendar',
+        klassen: [
+          { name: 'SalonCalendar', spalte: 0, zeile: 0, attribute: [], operationen: ['+ isFree(slot: String): boolean', '+ reserve(slot: String): void', '+ countFree(): int'] },
+          { name: 'BookingApp', spalte: 0, zeile: 1, attribute: [], operationen: ['+ status(slot: String): String'] }
+        ],
+        beziehungen: [{ von: 'BookingApp', nach: 'SalonCalendar', art: 'assoziation', mult: ['', '1'], rolle: ['', '«violett:-» calendar'], navigierbar: true }]
+      }
+    },
+
+    sequenz: {
+      'seq-status': {
+        titel: 'Status einer Zeit abfragen',
+        teilnehmer: [{ name: 'main' }, { name: 'app', klasse: 'BookingApp' }, { name: KAL, klasse: 'SalonCalendar' }],
+        nachrichten: [
+          { von: 'main', nach: 'app', text: '«pink:status»(«tuerkis:slot»)' },
+          { von: 'app', nach: KAL, text: '«pink:isFree»(«tuerkis:slot»)' },
+          { von: KAL, nach: 'app', text: '«tuerkis:free»', art: 'antwort' },
+          { von: 'app', nach: 'main', text: '«tuerkis:"… ist frei"»', art: 'antwort' },
+          { von: 'app', nach: KAL, text: '«pink:countFree»()' },
+          { von: KAL, nach: 'app', text: '«tuerkis:left»', art: 'antwort' },
+          { von: 'app', nach: 'main', text: '«tuerkis:"… belegt …"»', art: 'antwort' }
+        ],
+        fragmente: [{ art: 'alt', bedingung: 'free', von: 4, bis: 7, sonst: 5 }]
+      },
+      'seq-buchen': {
+        titel: 'Termin buchen',
+        teilnehmer: [{ name: 'main' }, { name: 'app', klasse: 'BookingApp' }, { name: KAL, klasse: 'SalonCalendar' }],
+        nachrichten: [
+          { von: 'main', nach: 'app', text: '«pink:book»(«tuerkis:slot»)' },
+          { von: 'app', nach: KAL, text: '«pink:isFree»(«tuerkis:slot»)' },
+          { von: KAL, nach: 'app', text: '«tuerkis:free»', art: 'antwort' },
+          { von: 'app', nach: KAL, text: '«pink:reserve»(«tuerkis:slot»)' },
+          { von: KAL, nach: 'app', text: '', art: 'antwort' },
+          { von: 'app', nach: 'main', text: '«tuerkis:"Gebucht: …"»', art: 'antwort' },
+          { von: 'app', nach: 'main', text: '«tuerkis:"Belegt: …"»', art: 'antwort' }
+        ],
+        fragmente: [{ art: 'alt', bedingung: 'free', von: 4, bis: 7, sonst: 7 }]
+      },
+      'seq-suchen': {
+        titel: 'Freie Zeit suchen, dann buchen',
+        teilnehmer: [{ name: 'main' }, { name: 'app', klasse: 'BookingApp' }, { name: KAL, klasse: 'SalonCalendar' }],
+        nachrichten: [
+          { von: 'main', nach: 'app', text: '«pink:firstFree»(«tuerkis:slots»)' },
+          { von: 'app', nach: KAL, text: '«pink:isFree»(«tuerkis:slot»)' },
+          { von: KAL, nach: 'app', text: '«tuerkis:free»', art: 'antwort' },
+          { von: 'app', nach: 'main', text: '«tuerkis:Optional»', art: 'antwort' },
+          { ref: 'Termin buchen', ueber: ['main', 'app', KAL] }
+        ],
+        fragmente: [{ art: 'loop', bedingung: 'noch keine frei', von: 2, bis: 3 }]
+      }
+    },
+
+    fehler: [
+      { titel: 'Die Nachricht an die Klasse statt an das Objekt',
+        code: ['public String status(String slot) {', '    boolean free = SalonCalendar.isFree(slot);', '    …'], rot: [2],
+        meldung: 'Cannot make a static reference to the non-static method isFree(String) from the type SalonCalendar',
+        text: '<p>Im Diagramm geht die Nachricht an ein <em>Objekt</em> der Klasse <code>SalonCalendar</code>. In Java brauchst du dafür eine Variable, die auf dieses Objekt zeigt: das Attribut <code>calendar</code>. <code>SalonCalendar.isFree(…)</code> mit dem Klassennamen geht nur bei <code>static</code>-Methoden (Kapitel 6). Im Terminal heißt es: <span class="meldung">non-static method isFree(String) cannot be referenced from a static context</span>.</p><p>Schreib <code>calendar.isFree(slot)</code>.</p>' },
+      { titel: 'Die Antwort nicht gespeichert',
+        code: ['public String status(String slot) {', '    calendar.isFree(slot);', '    if (free) {', '        return slot + " ist frei";', '    }', '    …'], rot: [3],
+        meldung: 'free cannot be resolved to a variable',
+        text: '<p>Im Diagramm heißt die Antwort <code>free</code>. Dieser Name steht aber nicht von selbst in Java bereit. Zeile 2 ruft <code>isFree</code> auf und wirft die Antwort weg. Im Terminal heißt es <span class="meldung">cannot find symbol</span>, darunter <code>symbol: variable free</code>.</p><p>Speichere die Antwort in einer Variable: <code>boolean free = calendar.isFree(slot);</code>. Oder setz den Aufruf direkt in die Bedingung: <code>if (calendar.isFree(slot)) {</code>.</p>' },
+      { titel: 'Der [else]-Teil ohne Antwort',
+        code: ['public String status(String slot) {', '    if (calendar.isFree(slot)) {', '        return slot + " ist frei";', '    }', '}'], rot: [1],
+        meldung: 'This method must return a result of type String',
+        text: '<p>Im Diagramm antwortet <code>app</code> in <em>jedem</em> Teil des <code>alt</code>. Hier fehlt der Teil <code>[else]</code>: Ist die Zeit belegt, kommt Java ans Ende der Methode ohne <code>return</code>. Im Terminal heißt es <span class="meldung">missing return statement</span>.</p><p>Schreib nach dem <code>if</code>-Block auf, was der <code>[else]</code>-Teil im Diagramm tut, bis zu seinem <code>return</code>.</p>' }
+    ],
+
+    fragen: [
+      { art: 'wahl', frage: 'Im Diagramm „Status einer Zeit abfragen“ führt ein gestrichelter Pfeil mit „free“ vom Kalender zu app. Was ist das?',
+        optionen: [
+          { t: 'Die Antwort: der Rückgabewert von isFree', ok: true, warum: 'Richtig. Gestrichelt und zurück heißt Antwort. <code>free</code> ist der Wert, den <code>isFree</code> mit <code>return</code> liefert.' },
+          { t: 'Eine Nachricht: app ruft beim Kalender die Methode free auf', warum: 'Eine Nachricht hat eine durchgezogene Linie und eine gefüllte Spitze. Gestrichelt ist die Antwort auf eine Nachricht, hier auf <code>isFree(slot)</code>.' },
+          { t: 'Ein Attribut des Kalenders, das app ändert', warum: 'Pfeile in einem Sequenzdiagramm sind Nachrichten oder Antworten, keine Attribute. Attribute zeigt das Klassendiagramm.' }
+        ] },
+      { art: 'wahl', frage: 'Diagramm „Freie Zeit suchen, dann buchen“: Die Kundin wünscht 10:00, 11:00, 14:00 (in dieser Reihenfolge). Frei sind 09:00, 11:00 und 14:00. Wie oft schickt app die Nachricht isFree?',
+        optionen: [
+          { t: 'zweimal', ok: true, warum: 'Richtig. 10:00 ist belegt, also weiter. 11:00 ist frei, also ist die Bedingung <code>[noch keine frei]</code> nicht mehr erfüllt: Der <code>loop</code> endet. Nach 14:00 fragt <code>app</code> nicht mehr.' },
+          { t: 'dreimal, einmal für jede Wunschzeit', warum: 'Die Bedingung des <code>loop</code> lautet <code>[noch keine frei]</code>. Nach der Antwort für 11:00 ist eine frei. Die Schleife hört auf, bevor 14:00 an der Reihe ist.' },
+          { t: 'einmal', warum: 'Die erste Wunschzeit 10:00 ist belegt. Dann ist die Bedingung <code>[noch keine frei]</code> weiter wahr, und der <code>loop</code> läuft noch einmal.' }
+        ] },
+      { art: 'luecke', frage: 'Im Diagramm „Status einer Zeit abfragen“ schickt app die Nachricht isFree(slot) an den Kalender. Was gehört in die Lücke?',
+        code: ['boolean free = ___.isFree(slot);'], ok: ['calendar'], proben: ['SalonCalendar', 'calendar', 'app'],
+        falschBei: { 'SalonCalendar': 'Das ist der Name der Klasse. Die Nachricht geht an ein Objekt. Nur <code>static</code>-Methoden rufst du über den Klassennamen auf.', 'app': '<code>app</code> ist der Absender, nicht der Empfänger. Die Nachricht geht an den Kalender.' },
+        richtig: 'Stimmt. Die Nachricht geht an das Objekt, auf das das Attribut <code>calendar</code> zeigt.',
+        falsch: 'Das passt noch nicht. Gesucht ist die Variable, die in <code>BookingApp</code> auf den Kalender zeigt.' },
+      { art: 'zuordnen', frage: 'Was bedeutet welches Teil eines Sequenzdiagramms? Ordne zu.',
+        paare: [
+          ['Lebenslinie', 'gestrichelt senkrecht, die Zeit läuft nach unten'],
+          ['Aktivitätsbalken', 'hier läuft gerade eine Methode des Objekts', 'Der Balken liegt auf der Lebenslinie, solange eine Methode des Objekts läuft.'],
+          ['alt', 'wird zu if und else', '<code>alt</code> steht für Alternativen: Es läuft genau ein Teil.'],
+          ['loop', 'wird zu einer Schleife'],
+          ['ref', 'verweist auf ein anderes Diagramm', '<code>ref</code> kommt von „reference“, Verweis.']
+        ],
+        richtig: 'Alles richtig zugeordnet.', falsch: 'Noch nicht ganz.' },
+      { art: 'reihenfolge', frage: 'Bring die Zeilen von status in die Reihenfolge, die das Diagramm „Status einer Zeit abfragen“ vorgibt.',
+        zeilen: ['public String status(String slot) {', '    boolean free = calendar.isFree(slot);', '    if (free) {', '        return slot + " ist frei";', '    }', '    int left = calendar.countFree();', '    return slot + " ist belegt, noch " + left + " frei";', '}'],
+        richtig: 'Richtig. Erst die Nachricht <code>isFree</code>, dann das <code>alt</code>: der Teil <code>[free]</code> im <code>if</code>, danach der Teil <code>[else]</code> mit <code>countFree</code> und der zweiten Antwort.',
+        falsch: 'Die rot markierten Zeilen stehen noch am falschen Platz. Geh die Pfeile im Diagramm von oben nach unten durch.' }
+    ],
+
+    aufgaben: [
+      { titel: 'Aufgabe 1: Termin buchen', datei: 'BookingApp.java, Methode book', befehl: './gradlew test --tests "*k29.BookTest"',
+        text: '<p>Schreib die Methode <code>book(String slot)</code> so, wie es das Diagramm „Termin buchen“ zeigt. Geh es von oben nach unten durch:</p><ol><li>Welche Nachricht schickt <code>app</code> zuerst an den Kalender? Speichere die Antwort.</li><li>Das <code>alt</code>: Im Teil <code>[free]</code> schickt <code>app</code> noch eine Nachricht an den Kalender und antwortet dann mit <code>"Gebucht: "</code> und der Zeit. Im Teil <code>[else]</code> antwortet es nur, mit <code>"Belegt: "</code> und der Zeit.</li></ol><table><tr><th>Aufruf (frei sind 09:00, 11:00, 14:00)</th><th>Ergebnis</th></tr><tr><td><code>book("11:00")</code></td><td><code>"Gebucht: 11:00"</code>, danach ist 11:00 reserviert</td></tr><tr><td><code>book("10:00")</code></td><td><code>"Belegt: 10:00"</code>, nichts reserviert</td></tr></table><p>Der Test prüft auch, dass <code>book</code> den Kalender genau einmal mit <code>isFree</code> fragt, wie im Diagramm. Die Zeile <code>public String book(String slot) {</code> bleibt unverändert.</p>',
+        tipps: ['Die Methode <code>status</code> darüber hat denselben Aufbau: erst fragen, Antwort speichern, dann <code>if</code>. Nur was in den beiden Teilen passiert, ist anders.', 'Im Teil <code>[free]</code> stehen zwei Zeilen: der Aufruf <code>calendar.reserve(slot);</code> und danach <code>return "Gebucht: " + slot;</code>. Der Teil <code>[else]</code> ist das <code>return</code> nach dem <code>if</code>-Block.'],
+        loesung: ['public String book(String slot) {', '    boolean free = calendar.isFree(slot);', '    if (free) {', '        calendar.reserve(slot);', '        return "Gebucht: " + slot;', '    }', '    return "Belegt: " + slot;', '}'] },
+      { titel: 'Aufgabe 2: Die erste freie Zeit', datei: 'BookingApp.java, Methode firstFree', befehl: './gradlew test --tests "*k29.FirstFreeTest"',
+        text: '<p>Schreib die Methode <code>firstFree(List&lt;String&gt; slots)</code> so, wie es das Diagramm „Freie Zeit suchen, dann buchen“ zeigt, bis zur Antwort an <code>main</code>. Den Teil <code>ref</code> schreibst du nicht: Das Buchen ist Aufgabe 1, und <code>main</code> ruft es danach selbst auf.</p><ol><li>Der <code>loop</code>: Frag den Kalender für jede Zeit aus <code>slots</code> der Reihe nach mit <code>isFree</code>.</li><li>Ist eine Zeit frei, hört die Schleife auf. <code>firstFree</code> gibt diese Zeit als <code>Optional</code> zurück (Kapitel 21) und fragt nicht weiter.</li><li>Ist keine frei, ist das Ergebnis ein leeres <code>Optional</code>.</li></ol><table><tr><th>Aufruf (frei sind 09:00, 11:00, 14:00)</th><th>Ergebnis</th></tr><tr><td><code>["10:00", "11:00", "14:00"]</code></td><td><code>Optional[11:00]</code>, nach 2 Anfragen</td></tr><tr><td><code>["10:00", "12:00", "16:00"]</code></td><td><code>Optional.empty</code>, nach 3 Anfragen</td></tr></table><p><code>firstFree</code> reserviert nichts und ändert die Liste <code>slots</code> nicht. Der Test zählt die Anfragen beim Kalender.</p>',
+        tipps: ['Eine for-each-Schleife über <code>slots</code>. Darin: <code>if (calendar.isFree(slot)) { return Optional.of(slot); }</code>. Das <code>return</code> beendet die Schleife und die Methode sofort.', 'Nach der Schleife steht <code>return Optional.empty();</code>. Dort kommt Java nur an, wenn keine Zeit frei war.'],
+        loesung: ['public Optional<String> firstFree(List<String> slots) {', '    for (String slot : slots) {', '        if (calendar.isFree(slot)) {', '            return Optional.of(slot);', '        }', '    }', '    return Optional.empty();', '}'] }
+    ]
+  });
+})();
+</script>
+</body>
+</html>

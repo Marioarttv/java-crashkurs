@@ -1,0 +1,612 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kapitel 28: Klassendiagramme – Java-Crashkurs</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:ital,wght@0,400;0,700;1,400&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="kurs.css">
+<style>
+/* Nur in diesem Kapitel: Notizen zu einem Klassendiagramm (UML-Notiz mit Eselsohr), weil der Baustein uml keine Notizen kennt. */
+.k28-notizen { display: flex; flex-wrap: wrap; gap: 12px; margin: -8px 0 20px; }
+.k28-notiz { position: relative; flex: 1 1 220px; min-width: 0; border: 1px solid var(--k-line); background: var(--k-page); color: var(--k-ink);
+  padding: 10px 28px 10px 12px; font-family: var(--k-mono); font-size: 13px; line-height: 1.5;
+  font-variant-ligatures: none; font-feature-settings: "liga" 0, "calt" 0;
+  clip-path: polygon(0 0, calc(100% - 16px) 0, 100% 16px, 100% 100%, 0 100%); }
+.k28-notiz::after { content: ""; position: absolute; top: 0; right: 0; width: 16px; height: 16px; background: var(--k-line);
+  clip-path: polygon(0 0, 0 100%, 100% 100%); }
+.k28-notiz b { font-family: var(--k-sans); }
+.k28-frage-diagramme { display: flex; flex-wrap: wrap; gap: 0 16px; }
+.k28-frage-diagramme > div { flex: 1 1 200px; min-width: 0; }
+.k28-frage-diagramme h4 { margin: 8px 0 0; }
+</style>
+</head>
+<body>
+<main class="kurs">
+
+  <p class="vorwissen">Das solltest du schon kennen: Sichtbarkeit (<code>public</code>, <code>private</code>) aus Kapitel 19, Objekte in Objekten aus Kapitel 20, Konstanten und die Kopie einer Liste aus Kapitel 21, <code>extends</code>, <code>protected</code> und <code>equals</code>/<code>hashCode</code> aus Kapitel 22, abstrakte Klassen aus Kapitel 23, Interfaces aus Kapitel 24, <code>List</code> aus Kapitel 16 und <code>Set</code> aus Kapitel 18.</p>
+
+  <p>Ein Stadttheater bekommt eine App. Sie soll die Säle mit ihren Reihen und Plätzen kennen, das Repertoire (alle Stücke, die das Theater gerade spielt) und die Vorstellungen mit ihren Preisen. Drei Leute programmieren daran, jede an anderen Klassen.</p>
+  <p>Bevor jemand eine Zeile Java schreibt, einigt sich das Team auf einen Plan: Welche Klassen gibt es? Was steht in jeder? Wer kennt wen? So ein Plan ist wie der Grundriss eines Hauses. Er zeigt nicht jede Schraube, aber jede Wand und jede Tür. Wer ihn lesen kann, baut sein Zimmer so, dass es zu den anderen passt.</p>
+  <p>Für solche Pläne gibt es eine gemeinsame Zeichensprache: die <strong>UML</strong> (Unified Modeling Language). UML ist eine gezeichnete Sprache für Programme; das Klassendiagramm zeigt Klassen und ihre Beziehungen. In diesem Kapitel lernst du, ein Klassendiagramm zu lesen und in Java umzusetzen.</p>
+
+  <h2>Viele Diagramme, ein Plan</h2>
+  <p>Die UML hat viele Arten von Diagrammen. Grob gibt es zwei Gruppen. <strong>Strukturdiagramme</strong> zeigen, woraus ein Programm besteht. Das wichtigste ist das Klassendiagramm. <strong>Verhaltensdiagramme</strong> zeigen, was beim Laufen passiert: Das Sequenzdiagramm zeigt, welches Objekt wann welche Methode aufruft (Kapitel 29). Ein Aktivitätsdiagramm zeigt einen Ablauf wie ein Flussdiagramm, ein Zustandsdiagramm zeigt, wie ein Ding seinen Zustand wechselt (ein Platz ist frei, dann gebucht). In diesem Kurs brauchst du nur das Klassendiagramm und das Sequenzdiagramm.</p>
+  <p>Hier ist das ganze Modell der Theater-App auf einen Blick. Jedes Kästchen ist eine Klasse, jede Linie eine Beziehung. Was die Rauten, Dreiecke und Pfeile bedeuten, lernst du Stück für Stück. Am Ende kannst du jedes Zeichen lesen.</p>
+
+  <div id="uml-modell"></div>
+
+  <h2>Eine Klasse als Kästchen</h2>
+  <p>Ein Kästchen hat bis zu drei Fächer: oben der Name der Klasse, in der Mitte die Attribute, unten die Methoden. Die UML sagt zu Methoden „Operationen“. Hier ist die Klasse <code>Seat</code> (Platz):</p>
+
+  <div id="uml-platz"></div>
+
+  <p>Und so sieht dieselbe Klasse in Java aus. Die Rümpfe der Methoden zeigt das Kästchen nicht. Ein Klassendiagramm sagt, <em>was</em> es gibt, nicht, <em>wie</em> es rechnet.</p>
+  <div class="code" data-code='public class Seat implements Bookable {
+    «violett:private» «typ:int» «pink:number»;
+    «violett:private» «typ:boolean» «pink:booked»;
+
+    «violett:public» «typ:int» «pink:getNumber»() { … }
+    «violett:public» «typ:boolean» «pink:isBooked»() { … }
+    «violett:public» «typ:void» «pink:book»() { … }
+}'></div>
+
+  <p>Schau dir eine Zeile genau an. In der UML kommt erst der Name, dann ein Doppelpunkt, dann der Typ. In Java ist es andersherum.</p>
+  <div class="aufbau">
+    <div class="teil" data-farbe="violett"><span class="stueck">-</span><span class="heisst"><b>Die Sichtbarkeit</b>Ein Zeichen vor dem Namen. Minus heißt <code>private</code>.</span></div>
+    <div class="teil" data-farbe="pink"><span class="stueck">number</span><span class="heisst"><b>Der Name</b>So heißt das Attribut auch in Java.</span></div>
+    <div class="teil" data-farbe="typ"><span class="stueck">: int</span><span class="heisst"><b>Der Typ</b>Steht hinter dem Doppelpunkt. In Java steht er vor dem Namen.</span></div>
+  </div>
+  <p class="vorlesen"><span class="t-violett">Privat</span> ist das Attribut <span class="t-pink"><code>number</code></span> vom <span class="t-typ">Typ <code>int</code></span>. In Java: <code><span class="t-violett">private</span> <span class="t-typ">int</span> <span class="t-pink">number</span>;</code></p>
+  <p>Bei einer Methode stehen die Parameter genauso in den Klammern, jeweils erst der Name, dann der Typ. Der Rückgabetyp steht ganz hinten: <code>+ priceCents(rowNumber: int): int</code> heißt in Java <code>public int priceCents(int rowNumber)</code>.</p>
+  <p>Für die Sichtbarkeit gibt es vier Zeichen. Drei kennst du aus Kapitel 19 und 22:</p>
+  <div class="tabelle-rahmen"><table class="tabelle">
+    <tr><th>Im Diagramm</th><th>In Java</th></tr>
+    <tr><td><code>+</code></td><td><code>public</code></td></tr>
+    <tr><td><code>-</code></td><td><code>private</code></td></tr>
+    <tr><td><code>#</code></td><td><code>protected</code></td></tr>
+    <tr><td><code>~</code></td><td>ohne Angabe (nur im selben Paket)</td></tr>
+  </table></div>
+  <p>Drei Schreibweisen im Kästchen musst du noch kennen:</p>
+  <ul>
+    <li><strong>Unterstrichen</strong> heißt <code>static</code>: Das Attribut oder die Methode gehört der Klasse (Kapitel 6).</li>
+    <li><code>{readOnly}</code> hinter einem Attribut heißt „nur lesbar“, in Java <code>final</code>. Unterstrichen, mit <code>{readOnly}</code> und einem festen Wert ist es eine Konstante (Kapitel 21): <code>- MAX_SEATS: int = 30 {readOnly}</code>, unterstrichen, heißt <code>private static final int MAX_SEATS = 30;</code>.</li>
+    <li><strong>Kursiv</strong> (schräg) oder mit <code>«abstract»</code> über dem Namen heißt <code>abstract</code> (Kapitel 23). Bei einem Interface steht <code>«interface»</code> über dem Namen.</li>
+  </ul>
+  <p>Und eins fehlt im Kästchen oft: die Konstruktoren. Diagramme lassen weg, was gerade nicht wichtig ist. Auch die Diagramme in diesem Kapitel zeigen keine Konstruktoren. Ihre Köpfe stehen in den Dateien oder im Aufgabentext.</p>
+
+  <h2>Eine Linie zwischen zwei Klassen: die Assoziation</h2>
+  <p>Ein Theater kennt seine Säle. Im Diagramm verbindet die beiden Kästchen eine Linie. Eine <strong>Assoziation</strong> ist eine Linie zwischen zwei Klassen: Objekte der einen kennen Objekte der anderen. Das Diagramm ist hier gekürzt, es zeigt vom Theater nur, was du gleich brauchst:</p>
+
+  <div id="uml-theater"></div>
+
+  <p>An der Linie stehen drei Angaben:</p>
+  <div class="aufbau">
+    <div class="teil" data-farbe="tuerkis"><span class="stueck">0..*</span><span class="heisst"><b>Die Multiplizität</b>Wie viele Objekte an diesem Ende beteiligt sind. Hier: kein Saal, einer oder beliebig viele.</span></div>
+    <div class="teil" data-farbe="pink"><span class="stueck">- halls</span><span class="heisst"><b>Die Rolle</b>Der Name an diesem Ende der Linie, mit der Sichtbarkeit davor. In Java der Name des Attributs.</span></div>
+    <div class="teil"><span class="stueck">Pfeilspitze</span><span class="heisst"><b>Die Navigierbarkeit</b>Die Spitze zeigt auf <code>Hall</code>: Nur das Theater kennt die Säle.</span></div>
+  </div>
+  <p>Die <strong>Multiplizität</strong> sagt, wie viele Objekte an einem Ende einer Assoziation beteiligt sind, zum Beispiel <code>1</code> oder <code>0..*</code>. Lies sie immer vom anderen Ende her: Ein Theater hat <code>0..*</code> Säle. Die wichtigsten Angaben:</p>
+  <div class="tabelle-rahmen"><table class="tabelle">
+    <tr><th>Multiplizität</th><th>heißt</th></tr>
+    <tr><td><code>1</code></td><td>genau eins</td></tr>
+    <tr><td><code>0..1</code></td><td>keins oder eins</td></tr>
+    <tr><td><code>0..*</code> (auch nur <code>*</code>)</td><td>keins, eins oder beliebig viele</td></tr>
+    <tr><td><code>1..*</code></td><td>mindestens eins</td></tr>
+  </table></div>
+  <p>Die <strong>Rolle</strong> ist der Name an einem Ende der Linie; in Java wird er zum Namen des Attributs. Das Attribut steht in der Klasse am <em>anderen</em> Ende: Die Rolle <code>halls</code> steht bei <code>Hall</code>, das Attribut <code>halls</code> steht in <code>Theater</code>.</p>
+  <p>Die <strong>Navigierbarkeit</strong> ist eine Pfeilspitze: Nur die Klasse am anderen Ende kennt die Klasse an der Spitze. In Java hat also nur <code>Theater</code> ein Attribut für die Säle. <code>Hall</code> hat keins für das Theater. Steht an keinem Ende eine Spitze, legt das Diagramm die Richtung streng genommen nicht fest. In diesem Kurs hat jede Linie zwischen zwei Klassen eine Spitze, damit du weißt, auf welcher Seite das Attribut steht.</p>
+  <p>Am Ende bei <code>Theater</code> steht keine Zahl. Das Diagramm legt dort nichts fest. Wer will, schreibt auch dort eine Multiplizität hin.</p>
+  <p>In manchen Diagrammen steht mitten auf einer Linie ein Verb mit einem kleinen Dreieck, zum Beispiel „spielt ▸“. Das ist nur eine Beschreibung für Menschen, die das Diagramm lesen. Es ist kein Name eines Attributs.</p>
+
+  <h3>Im Kästchen oder an der Linie?</h3>
+  <p>Im Kästchen von <code>Theater</code> steht <code>- name: String</code>, aber nicht <code>halls</code>. Das hat eine feste Regel: Ist der Typ eines Attributs eine Klasse aus dem Diagramm (mit eigenem Kästchen) oder eine Sammlung solcher Objekte, wird das Attribut zur Linie. Text, Zahlen und Wahrheitswerte bleiben im Kästchen.</p>
+  <p>Aus der Linie liest du den Java-Typ so ab: Die Multiplizität <code>1</code> heißt ein einzelnes Objekt, zum Beispiel <code>private Hall hall;</code>. Bei <code>0..1</code> ist es auch ein einzelnes Objekt, das aber <code>null</code> sein darf. Eine Multiplizität mit <code>*</code> heißt eine Sammlung, zum Beispiel <code>private List&lt;Hall&gt; halls;</code>. Die Linie zum Theater sieht in Java so aus:</p>
+  <div class="code" data-code='public class «pink:Theater» {
+    «violett:private» «typ:String» «pink:name»;
+    «violett:private» «typ:List<Hall>» «pink:halls» = new ArrayList<>();
+    …
+}' data-legende="violett=Sichtbarkeit; pink=Name; typ=Typ"></div>
+  <p>Im Lauf baut <code>main</code> einen Saal und ein Theater. Dann gibt es den Saal mit <code>addHall</code> an das Theater und lässt das Theater die Reihen aller seiner Säle zählen. Probier den Lauf einmal mit und einmal ohne die Zeile <code>city.addHall(studio);</code>. Schau dabei auf die Karte des Saals ①: Welche Attribute hat sie, und zeigt eines davon auf das Theater?</p>
+
+  <div id="lauf-theater"></div>
+
+  <p>Ohne <code>addHall</code> zählt das Theater 0 Reihen. Den Saal gibt es trotzdem, mit allen Reihen und Plätzen. Das Theater kennt ihn nur nicht. Eine Assoziation heißt nur: Ein Objekt hat einen Pfeil auf ein anderes. Beide leben für sich.</p>
+  <p>Und die Karte des Saals hat kein Attribut, das auf das Theater zeigt. Der Saal kann nicht sagen, zu welchem Theater er gehört. Genau das sagt die Pfeilspitze im Diagramm. Müssen sich zwei Objekte gegenseitig kennen, ist das eine beidseitige Beziehung wie in Kapitel 20, mit einem Attribut auf jeder Seite.</p>
+  <p>Java prüft die Multiplizität nicht. Steht <code>1</code> an der Linie, ist es deine Aufgabe als Programmiererin oder Programmierer, dass das Attribut nie <code>null</code> bleibt.</p>
+
+  <h2>Ganzes und Teile: Komposition und Aggregation</h2>
+  <p>Ein Saal besteht aus Reihen, eine Reihe aus Plätzen. Das ist mehr als „kennt“: Der Saal ist das Ganze, die Reihen sind seine Teile. Für so eine Ganzes-Teil-Beziehung hat die UML zwei Zeichen. <strong>Aggregation</strong> ist eine Ganzes-Teil-Beziehung mit leerer Raute; bei gefüllter Raute (<strong>Komposition</strong>) leben die Teile nur so lange wie das Ganze. Kurz: leere Raute = Aggregation, gefüllte Raute = Komposition. Die Raute sitzt immer beim Ganzen.</p>
+  <p>In Kapitel 20 hieß jedes Objekt in einem Objekt „Komposition“. Die UML unterscheidet genauer: Komposition heißt nur die enge Form mit gefüllter Raute.</p>
+
+  <h3>Komposition: Der Saal baut seine Reihen selbst</h3>
+  <p>Hier ist der Ausschnitt mit Saal, Reihe und Platz. Zwischen <code>Hall</code> und <code>Row</code> und zwischen <code>Row</code> und <code>Seat</code> steht je eine gefüllte Raute. Eine Reihe gibt es nicht ohne ihren Saal, einen Platz nicht ohne seine Reihe.</p>
+
+  <div id="uml-saal"></div>
+
+  <p>In Java erkennst du eine Komposition meist daran, dass das Ganze seine Teile selbst erzeugt, oft in seinem Konstruktor, und seine Sammlung der Teile nicht aus der Hand gibt. Das ist ein Erkennungszeichen, keine Regel der Sprache: Java selbst kennt keine Rauten. Der Saal bekommt im Konstruktor nur ein Array mit der Zahl der Plätze je Reihe, zum Beispiel <code>{2, 1}</code> für zwei Reihen mit zwei und einem Platz. Daraus baut er seine Reihen.</p>
+  <p>Klick dich durch den Lauf. Den Sprung in den Konstruktor von <code>Row</code> zeigt er nicht: Wie eine Reihe ihre Plätze baut, schreibst du in Aufgabe 1 selbst. Die Listen zeigt der Speicher in diesem Kapitel direkt im Attribut, damit die Karten übersichtlich bleiben.</p>
+
+  <div id="lauf-saal"></div>
+
+  <p>Am Ende zeigt nur der Saal auf seine Reihen, und nur die Reihen zeigen auf ihre Plätze. <code>main</code> hat einen einzigen Pfeil: <code>studio</code> auf den Saal. Fällt der Saal weg, kommt niemand mehr an die Reihen und Plätze heran. Sie leben genau so lange wie das Ganze.</p>
+  <p>Damit das so bleibt, gibt eine Reihe ihre Liste der Plätze nur als Kopie heraus (Kapitel 21). Wer die Kopie ändert, ändert die Reihe nicht: Kein Platz verschwindet aus der Reihe, keiner kommt dazu. Die Plätze in der Kopie sind allerdings dieselben Objekte (eine flache Kopie). Buchen lässt sich ein Platz also auch über die Kopie. Auch <code>getSeats</code> schreibst du in Aufgabe 1.</p>
+
+  <h3>Aggregation: Die Stücke kommen von außen</h3>
+  <p>Das Repertoire sammelt Stücke. Ein Stück wie „Faust“ gibt es aber auch ohne dieses Repertoire. Es kann gleichzeitig im Repertoire des Stadttheaters und im Repertoire einer Tournee stehen. Deshalb steht zwischen <code>Repertoire</code> und <code>Play</code> eine leere Raute: eine Aggregation.</p>
+
+  <div id="uml-repertoire"></div>
+
+  <p>In Java erzeugt das Repertoire seine Stücke nicht selbst. Sie kommen von außen, über eine Methode:</p>
+  <div class="code" data-code='Play faust = new Play("Faust", 175);
+Repertoire city = new Repertoire();
+Repertoire tour = new Repertoire();
+city.add(faust);
+tour.add(faust);' data-legende="nein"></div>
+  <p>Danach zeigen beide Repertoires auf dasselbe Stück. Fällt eines weg, gibt es „Faust“ weiter.</p>
+  <p>Im selben Diagramm steht noch eine Komposition: Das Theater legt sein Repertoire selbst an (<code>private Repertoire repertoire = new Repertoire();</code>), genau eins (<code>1</code>). Und die Linie vom Theater zu den Sälen ist eine einfache Assoziation ohne Raute. Ob ein Saal ein Teil des Theaters ist, sagt dieses Diagramm nicht. In Java sehen eine Assoziation und eine Aggregation gleich aus: ein Attribut, das auf andere Objekte zeigt. Die leere Raute ist eine zusätzliche Aussage über Ganzes und Teil, die du im Code nicht siehst.</p>
+  <div class="tabelle-rahmen"><table class="tabelle">
+    <tr><th>Im Diagramm</th><th>Woher kommen die Objekte?</th></tr>
+    <tr><td>Linie mit Pfeilspitze (Assoziation)</td><td>von außen; das Objekt kennt sie nur</td></tr>
+    <tr><td>leere Raute (Aggregation)</td><td>von außen, als Teile eines Ganzen; sie dürfen auch anderswo stehen</td></tr>
+    <tr><td>gefüllte Raute (Komposition)</td><td>vom Ganzen selbst erzeugt; sie gehören nur ihm</td></tr>
+  </table></div>
+
+  <h2>Reihenfolge oder keine Doppelten: {ordered} und {unique}</h2>
+  <p>An den Linien zu <code>Row</code>, <code>Seat</code> und <code>Play</code> steht hinter der Multiplizität noch ein Wort in geschweiften Klammern. Das ist eine <strong>Eigenschaft</strong>. Sie steht am Ende einer Linie: <code>{ordered}</code> heißt „in fester Reihenfolge“ (in Java eine <code>List</code>), <code>{unique}</code> heißt „jedes höchstens einmal“ (in Java ein <code>Set</code>).</p>
+  <ul>
+    <li>Die Plätze einer Reihe haben eine feste Reihenfolge: Platz 1, 2, 3 … Deshalb <code>{ordered}</code> und in Java <code>List&lt;Seat&gt;</code> (Kapitel 16).</li>
+    <li>Ein Stück steht höchstens einmal im Repertoire. Deshalb <code>{unique}</code> und in Java <code>Set&lt;Play&gt;</code> (Kapitel 18). Was „dasselbe Stück“ heißt, entscheiden <code>equals</code> und <code>hashCode</code> in <code>Play</code> (Kapitel 22): zwei Stücke mit demselben Titel.</li>
+  </ul>
+  <p>Steht keine Eigenschaft an einer Linie mit <code>*</code>, sagt das Diagramm streng genommen „ohne Doppelte, ohne Reihenfolge“. Viele Diagramme nehmen das aber nicht so genau. In diesem Kurs gilt deshalb: Ohne Eigenschaft nimmst du eine <code>List</code>, wie bei <code>halls</code>.</p>
+
+  <h2>Dreiecke: Vererbung und Realisierung</h2>
+  <p>Eine Linie mit einem leeren Dreieck kennst du schon aus der Übersicht. Das Dreieck zeigt immer auf die Oberklasse oder das Interface. Es gibt zwei Arten:</p>
+  <ul>
+    <li>Eine <strong>durchgezogene</strong> Linie mit leerem Dreieck ist eine Vererbung. In Java steht <code>extends</code> im Klassenkopf (Kapitel 22).</li>
+    <li>Eine <strong>gestrichelte</strong> Linie mit leerem Dreieck ist eine <strong>Realisierung</strong>: Die Klasse implementiert das Interface. In Java steht <code>implements</code> im Klassenkopf (Kapitel 24).</li>
+  </ul>
+  <p>Im Diagramm „Saal, Reihe, Platz“ führt eine gestrichelte Linie von <code>Seat</code> zu <code>Bookable</code>. In Java:</p>
+  <div class="code" data-code='public «violett:interface» «pink:Bookable» {
+    «typ:boolean» «pink:isBooked»();
+    «typ:void» «pink:book»();
+}
+
+public class «pink:Seat» «violett:implements» «typ:Bookable» { … }' data-legende="violett=Schlüsselwort; pink=Name; typ=Typ"></div>
+  <p>Im Lauf ist ein Platz Nummer 7 in einer Variable vom Typ <code>Bookable</code> gespeichert. Ihr statischer Typ ist das Interface, ihr dynamischer Typ <code>Seat</code> (Kapitel 23). Probier, den Platz einmal und zweimal zu buchen.</p>
+
+  <div id="lauf-buchen"></div>
+
+  <p>Über die Variable vom Typ <code>Bookable</code> darfst du nur aufrufen, was das Interface verspricht: <code>isBooked()</code> und <code>book()</code>. Welche Fassung läuft, entscheidet das Objekt: die aus <code>Seat</code>.</p>
+
+  <h3>Eine abstrakte Klasse im Diagramm</h3>
+  <p>Eine Vorstellung findet in einem Saal statt. Es gibt zwei Arten: die festliche Premiere und die Matinee am Vormittag. Eine Vorstellung, die keins von beiden ist, gibt es nicht. Deshalb ist <code>Performance</code> (Vorstellung) eine abstrakte Klasse: <code>«abstract»</code> über dem Namen, Name und abstrakte Methode kursiv.</p>
+
+  <div id="uml-vorstellung"></div>
+  <div class="k28-notizen">
+    <div class="k28-notiz"><b>Notiz zu Premiere</b><br>vordere Hälfte des Saals:<br>rowNumber &lt;= Reihen / 2<br>(Ganzzahldivision)<br>→ basePriceCents * 2<br>sonst<br>→ basePriceCents + 500</div>
+    <div class="k28-notiz"><b>Notiz zu Matinee</b><br>basePriceCents * 70 / 100<br>(erst malnehmen, dann teilen)<br>ab Reihe 10 (rowNumber &gt;= 10)<br>danach noch 200 weniger</div>
+  </div>
+
+  <p>Lies das Diagramm von oben nach unten:</p>
+  <ul>
+    <li>Die Attribute von <code>Performance</code> haben ein <code>#</code>: Sie sind <code>protected</code>, damit <code>Premiere</code> und <code>Matinee</code> mit ihnen rechnen dürfen. <code>basePriceCents</code> ist der Grundpreis in Cent.</li>
+    <li>Die Linie zu <code>Hall</code> hat die Rolle <code># hall</code> und bei <code>Hall</code> die Multiplizität <code>1</code>: Jede Vorstellung hat genau einen Saal, also ein Attribut <code>protected Hall hall;</code>. Bei <code>Performance</code> steht <code>0..*</code>: In einem Saal finden beliebig viele Vorstellungen statt.</li>
+    <li>Die Kästchen von <code>Premiere</code> und <code>Matinee</code> zeigen nur den Namen. Sie erben alles von <code>Performance</code>. Weil sie nicht abstrakt sind, müssen sie <code>priceCents</code> schreiben. Wie sie rechnen, steht in den Notizen. Eine <strong>Notiz</strong> ist ein Kästchen mit Eselsohr: ein Kommentar im Diagramm.</li>
+  </ul>
+  <p>„Reihen“ in der Notiz zu Premiere ist die Zahl der Reihen des Saals. Eine Premiere fragt ihren Saal danach: <code>hall.getRowCount()</code>. Ändern muss sie den Saal nicht. In Aufgabe 3 baust du diese drei Klassen.</p>
+
+  <h2>Vom Diagramm zum Code: Schritt für Schritt</h2>
+  <p>Wenn du eine Klasse aus einem Diagramm schreibst, geh in dieser Reihenfolge vor:</p>
+  <ol class="schritte">
+    <li><strong>Klassenkopf:</strong> Steht <code>«abstract»</code> oder <code>«interface»</code> über dem Namen? Führt eine Linie mit Dreieck weg? Dann <code>abstract</code>, <code>interface</code>, <code>extends</code> oder <code>implements</code>.</li>
+    <li><strong>Attribute im Kästchen:</strong> je Zeile ein Attribut. Zeichen → Sichtbarkeit, Unterstrich → <code>static</code>, <code>{readOnly}</code> → <code>final</code>, Typ vor den Namen.</li>
+    <li><strong>Attribute an den Linien:</strong> Geh jede Linie durch, die von deiner Klasse wegführt und an deren anderem Ende eine Rolle steht. Rolle → Name, Multiplizität → einzelnes Objekt oder Sammlung, <code>{ordered}</code> → <code>List</code>, <code>{unique}</code> → <code>Set</code>.</li>
+    <li><strong>Raute:</strong> Gefüllte Raute bei deiner Klasse: Du erzeugst die Teile selbst. Leere Raute: Die Teile kommen von außen.</li>
+    <li><strong>Methoden:</strong> je Zeile ein Methodenkopf, dazu jede abstrakte Methode der Oberklasse, die deine Klasse schreiben muss. Was die Methoden tun, steht in der Notiz, im Javadoc oder im Aufgabentext.</li>
+  </ol>
+
+  <div class="merke">
+    <h3>Sieben Regeln zum Merken</h3>
+    <ol>
+      <li>Ein Kästchen hat drei Fächer: Name, Attribute, Methoden. Im Diagramm steht <code>name: Typ</code>, in Java <code>Typ name</code>. <code>+</code> heißt <code>public</code>, <code>-</code> <code>private</code>, <code>#</code> <code>protected</code>, <code>~</code> ohne Angabe.</li>
+      <li>Unterstrichen heißt <code>static</code>, <code>{readOnly}</code> heißt <code>final</code>, kursiv oder <code>«abstract»</code> heißt <code>abstract</code>.</li>
+      <li>Ein Attribut, dessen Typ eine Klasse aus dem Diagramm ist (oder eine Sammlung davon), steht an der Linie: Die Rolle ist sein Name, und es gehört in die Klasse am anderen Ende. Multiplizität <code>1</code> heißt ein Objekt, eine mit <code>*</code> heißt eine Sammlung.</li>
+      <li>Die Pfeilspitze zeigt, wer wen kennt: Die Klasse am anderen Ende der Spitze hat das Attribut. Bei Spitzen an beiden Enden haben beide eins.</li>
+      <li>Die Raute sitzt beim Ganzen. Gefüllt (Komposition): Das Ganze erzeugt seine Teile selbst und gibt seine Sammlung nur als Kopie heraus. Leer (Aggregation): Die Teile kommen von außen und dürfen auch anderswo stehen.</li>
+      <li><code>{ordered}</code> heißt <code>List</code>, <code>{unique}</code> heißt <code>Set</code>. Bei eigenen Objekten in einem <code>Set</code> brauchst du <code>equals</code> und <code>hashCode</code>.</li>
+      <li>Leeres Dreieck an durchgezogener Linie: <code>extends</code>. An gestrichelter Linie: <code>implements</code>. Das Dreieck zeigt auf die Oberklasse oder das Interface.</li>
+    </ol>
+  </div>
+
+  <h2>Vier häufige Fehler verstehen und beheben</h2>
+  <p>Ein Diagramm hat keine Fehlermeldungen. Liest du ein Zeichen falsch, merkst du es erst in Java: als rote Unterstreichung, als Abbruch oder als falsche Ausgabe. Hier sind vier typische Lesefehler.</p>
+  <div id="fehler"></div>
+
+  <h2>Kurz geprüft: Diagramme lesen</h2>
+  <p>Sechs kurze Aufgaben zum Mitdenken. Zur ersten gehören diese drei Diagramme. Sie zeigen alle nur einen Ausschnitt: das Kästchen von <code>Theater</code> und eine Linie zu <code>Hall</code>.</p>
+  <div class="k28-frage-diagramme">
+    <div><h4>Diagramm A</h4><div id="uml-frage-a"></div></div>
+    <div><h4>Diagramm B</h4><div id="uml-frage-b"></div></div>
+    <div><h4>Diagramm C</h4><div id="uml-frage-c"></div></div>
+  </div>
+  <div id="fragen"></div>
+
+  <h2>Jetzt schreibst du selbst: drei Aufgaben im Projekt</h2>
+  <p>Die Aufgaben liegen im Ordner <code>src/main/java/de/phl/crashkurs/k28</code>. Dort findest du <code>Theater.java</code>, <code>Hall.java</code>, <code>Seat.java</code>, <code>Bookable.java</code> und <code>Play.java</code> fertig, dazu <code>Row.java</code> und <code>Repertoire.java</code> mit Lücken. Jede Aufgabe setzt einen Ausschnitt des Modells um. Geh bei jeder Aufgabe in diesen vier Schritten vor:</p>
+  <ol class="schritte">
+    <li>Such im Diagramm das Kästchen deiner Klasse und alle Linien, die zu ihm führen.</li>
+    <li>Geh die fünf Schritte „Vom Diagramm zum Code“ von oben durch und schreib die Attribute.</li>
+    <li>Schreib die Rümpfe an die Stellen mit <code>TODO</code> oder in die neue Datei. Methodenköpfe änderst du nicht.</li>
+    <li>Starte den Test. Ist er rot, lies die Meldung. Sie sagt dir auf Deutsch, welches Zeichen im Diagramm du noch nicht umgesetzt hast.</li>
+  </ol>
+  <p>So startest du einen Test: Öffne die Testdatei und klick links neben dem Klassennamen auf den grünen Pfeil. Oder tippe den Befehl aus der Aufgabe ins Terminal (unter Windows <code>.\gradlew.bat</code> statt <code>./gradlew</code>). Am Anfang sind alle Tests dieses Kapitels rot.</p>
+  <div id="aufgaben"></div>
+
+</main>
+
+<script src="kurs.js"></script>
+<script>
+(function () {
+  var urteil = Kurs.urteil, NULL = Kurs.NULL;
+
+  /* ---------- Quelltexte für lauf-java (ohne Markierungen) ---------- */
+  var BOOKABLE_SRC = 'public interface Bookable {\n    boolean isBooked();\n    void book();\n}\n';
+  var SEAT_ZEILEN = ['public class Seat implements Bookable {', '    private int number;', '    private boolean booked;', '',
+    '    public Seat(int number) {', '        this.number = number;', '    }', '',
+    '    @Override', '    public boolean isBooked() {', '        return booked;', '    }', '',
+    '    @Override', '    public void book() {', '        if (booked) {', '            throw new IllegalStateException("Platz " + number + " ist schon gebucht");', '        }', '        booked = true;', '    }', '}'];
+  var ROW_SRC = ['import java.util.ArrayList;', 'import java.util.List;', '', 'public class Row {', '    private static final int MAX_SEATS = 30;', '    private int number;', '    private List<Seat> seats = new ArrayList<>();', '',
+    '    public Row(int number, int seatCount) {', '        if (seatCount < 1 || seatCount > MAX_SEATS) {', '            throw new IllegalArgumentException("Eine Reihe hat 1 bis 30 Plätze");', '        }',
+    '        this.number = number;', '        for (int i = 1; i <= seatCount; i++) {', '            seats.add(new Seat(i));', '        }', '    }', '',
+    '    public int getNumber() {', '        return number;', '    }', '', '    public List<Seat> getSeats() {', '        return new ArrayList<>(seats);', '    }', '}'].join('\n') + '\n';
+  var HALL_ZEILEN = ['import java.util.ArrayList;', 'import java.util.List;', '', 'public class Hall {', '    private String name;', '    private List<Row> rows = new ArrayList<>();', '',
+    '    public Hall(String name, int[] seatsPerRow) {', '        this.name = name;', '        int number = 1;', '        for (int count : seatsPerRow) {', '            rows.add(new Row(number, count));', '            number++;', '        }', '    }', '',
+    '    public int getRowCount() {', '        return rows.size();', '    }', '}'];
+  var THEATER_ZEILEN = ['import java.util.ArrayList;', 'import java.util.List;', '', 'public class Theater {', '    private String name;', '    private List<Hall> halls = new ArrayList<>();', '',
+    '    public Theater(String name) {', '        this.name = name;', '    }', '',
+    '    public void addHall(Hall hall) {', '        halls.add(hall);', '    }', '',
+    '    public int countRows() {', '        int sum = 0;', '        for (Hall hall : halls) {', '            sum = sum + hall.getRowCount();', '        }', '        return sum;', '    }', '}'];
+  function text(z) { return z.join('\n') + '\n'; }
+
+  /* Karten eines fertigen Saals: Saal, dann je Reihe die Reihe und ihre Plätze. Gibt die nächste freie Nummer zurück. */
+  function fertigerSaal(a, id, name, reihen) {
+    var n = Number(id) + 1, rowRefs = [], karten = [];
+    reihen.forEach(function (plaetze, i) {
+      var rid = String(n++), seatRefs = [];
+      karten.push([rid, 'Row', [['number', i + 1]]]);
+      for (var s = 1; s <= plaetze; s++) { var sid = String(n++); seatRefs.push({ ref: sid }); karten.push([sid, 'Seat', [['number', s], ['booked', false]]]); }
+      karten[karten.length - 1 - plaetze][2].push(['seats', { liste: seatRefs }]);
+      rowRefs.push({ ref: rid });
+    });
+    a.objekt(id, 'Hall', [['name', '"' + name + '"'], ['rows', { liste: rowRefs }]]);
+    karten.forEach(function (k) { a.objekt(k[0], k[1], k[2]); });
+    a.statisch('Row', 'MAX_SEATS', 30);
+    return n;
+  }
+
+  /* ---------- Läufe ---------- */
+  function mainTheater(mit) {
+    return ['public class Main {', '    public static void main(String[] args) {', '        Hall studio = new Hall("Studio", new int[] {2, 1});', '        Theater city = new Theater("Stadttheater");',
+      mit ? '        city.addHall(studio);' : '        // city.addHall(studio);', '        System.out.println(city.countRows());', '    }', '}'];
+  }
+  function mainSaal(v) {
+    return ['public class Main {', '    public static void main(String[] args) {', '        Hall studio = new Hall("' + (v === 'Loge' ? 'Loge' : 'Studio') + '", new int[] {' + (v === 'Loge' ? '2' : '2, 1') + '});',
+      '        System.out.println(studio.getRowCount());', '    }', '}'];
+  }
+  function mainBuchen(zweimal) {
+    return ['public class Main {', '    public static void main(String[] args) {', '        Bookable seat = new Seat(7);', '        seat.book();',
+      zweimal ? '        seat.book();' : '        // seat.book();', '        System.out.println(seat.isBooked());', '    }', '}'];
+  }
+
+  Kurs.start({
+    nr: 28,
+    legende: { violett: 'Sichtbarkeit oder Schlüsselwort', pink: 'Name', typ: 'Typ', tuerkis: 'Multiplizität' },
+
+    laeufe: {
+      'lauf-theater': {
+        nebeneinander: true,
+        eingabe: { art: 'wahl', label: 'Zeile 5', werte: [{ text: 'mit city.addHall(studio)', wert: 'mit' }, { text: 'ohne (auskommentiert)', wert: 'ohne' }] },
+        dateien: function (v) { return [{ name: 'Main.java', code: mainTheater(v === 'mit') }, { name: 'Theater.java', code: THEATER_ZEILEN }]; },
+        java: function (v) {
+          return { dateien: { 'Main.java': text(mainTheater(v === 'mit')), 'Theater.java': text(THEATER_ZEILEN), 'Hall.java': text(HALL_ZEILEN), 'Row.java': ROW_SRC, 'Seat.java': text(SEAT_ZEILEN), 'Bookable.java': BOOKABLE_SRC }, main: 'Main' };
+        },
+        schritte: function (v) {
+          var a = Kurs.ablauf().datei('Main.java'), mit = v === 'mit';
+          fertigerSaal(a, '1', 'Studio', [2, 1]);
+          a.setze('studio', { ref: '1' })
+            .schritt(3, 'Ein Saal mit zwei Reihen entsteht: Reihe 1 hat zwei Plätze, Reihe 2 einen. Der Saal baut seine Reihen und die Reihen ihre Plätze selbst. Wie, zeigt der nächste Abschnitt; hier geschieht es in einem Schritt.');
+          a.objekt('7', 'Theater', [['name', '"Stadttheater"'], ['halls', { liste: [] }]]).setze('city', { ref: '7' })
+            .schritt(4, 'Das Theater ⑦ entsteht. Seine Liste <code>halls</code> ist leer. Den Sprung in den Konstruktor lässt der Lauf weg.');
+          if (mit) {
+            a.bereich('addHall(…)', 'Theater.java', 5).setze('this', { ref: '7' }).setze('hall', { ref: '1' })
+              .schritt(12, 'Java springt in <code>addHall</code>. Der Parameter <code>hall</code> zeigt auf denselben Saal ① wie <code>studio</code>. Zeile 5 in <code>Main.java</code> wartet.');
+            a.attr('7', 'halls', { liste: [{ ref: '1' }] })
+              .schritt(13, '<code>halls.add(hall)</code> legt in der Liste des Theaters einen Pfeil auf den Saal ① ab. Der Saal wird dabei weder kopiert noch neu gebaut.');
+            a.verlasse()
+              .schritt(5, 'Zurück in <code>main</code>. Schau auf die Karte des Saals ①: Kein Attribut zeigt auf das Theater. Der Saal weiß nicht, zu welchem Theater er gehört. Das meint die Pfeilspitze im Diagramm.');
+          }
+          a.schritt(6, '<code>city.countRows()</code>: Das Theater soll die Reihen aller seiner Säle zählen.', mit ? {} : { skip: [5] });
+          a.bereich('countRows()', 'Theater.java').setze('this', { ref: '7' }).setze('sum', 0)
+            .schritt(17, 'Java springt in <code>countRows</code>. <code>sum</code> beginnt bei 0.');
+          if (mit) {
+            a.setze('hall', { ref: '1' })
+              .schritt(18, 'Die for-each-Schleife geht die Liste <code>halls</code> durch. Beim ersten Durchgang zeigt <code>hall</code> auf den Saal ①.');
+            a.setze('sum', 2)
+              .schritt(19, '<code>hall.getRowCount()</code> liefert 2: Der Saal hat zwei Reihen. Den Sprung in <code>Hall</code> lässt der Lauf weg. Das Theater gibt die Frage an den Saal weiter (Delegieren, Kapitel 20). <code>sum</code> ist jetzt 2.');
+            a.loesche('hall')
+              .schritt(18, 'In <code>halls</code> steht kein weiterer Saal. Die Schleife ist fertig.');
+            a.schritt(21, '<code>countRows()</code> gibt 2 zurück.', { gibt: 2 });
+          } else {
+            a.schritt(18, 'Die Liste <code>halls</code> ist leer. Die for-each-Schleife läuft kein einziges Mal.');
+            a.schritt(21, '<code>countRows()</code> gibt 0 zurück, obwohl es den Saal ① gibt. Das Theater hat keinen Pfeil auf ihn.', { gibt: 0, skip: [19] });
+          }
+          a.verlasse().aus(mit ? '2' : '0')
+            .schritt(6, mit ? 'Ausgabe 2.' : 'Ausgabe 0. Der Saal mit seinen Reihen und Plätzen ist trotzdem da. Bei einer Assoziation lebt jedes Objekt für sich.');
+          return a.schritte;
+        }
+      },
+
+      'lauf-saal': {
+        nebeneinander: true,
+        eingabe: { art: 'wahl', label: 'Saal', werte: [{ text: 'Studio: {2, 1}', wert: 'Studio' }, { text: 'Loge: {2}', wert: 'Loge' }] },
+        dateien: function (v) { return [{ name: 'Main.java', code: mainSaal(v) }, { name: 'Hall.java', code: HALL_ZEILEN }]; },
+        java: function (v) {
+          return { dateien: { 'Main.java': text(mainSaal(v)), 'Hall.java': text(HALL_ZEILEN), 'Row.java': ROW_SRC, 'Seat.java': text(SEAT_ZEILEN), 'Bookable.java': BOOKABLE_SRC }, main: 'Main' };
+        },
+        schritte: function (v) {
+          var a = Kurs.ablauf().datei('Main.java'), loge = v === 'Loge', reihen = loge ? [2] : [2, 1], name = loge ? 'Loge' : 'Studio';
+          a.objekt('1', 'Hall', [['name', NULL], ['rows', NULL]])
+            .schritt(3, '<code>new Hall(…)</code> legt eine neue Karte für den Saal an. Ihre Attribute haben noch Standardwerte. Das Array <code>{' + reihen.join(', ') + '}</code> sagt: ' + (loge ? 'eine Reihe mit zwei Plätzen.' : 'zwei Reihen, die erste mit zwei Plätzen, die zweite mit einem.'));
+          a.bereich('Hall(…)', 'Hall.java').setze('this', { ref: '1' }).setze('name', '"' + name + '"').setze('seatsPerRow', { array: reihen })
+            .schritt(8, 'Java springt in den Konstruktor von <code>Hall</code>. Zeile 3 in <code>Main.java</code> wartet.');
+          a.attr('1', 'rows', { liste: [] })
+            .schritt(6, 'Zuerst bekommen die Attribute ihre Startwerte aus der Deklaration: <code>rows</code> wird eine neue, leere Liste. Der Saal legt sie selbst an.');
+          a.attr('1', 'name', '"' + name + '"').schritt(9, '<code>this.name</code> bekommt „' + name + '“.');
+          a.setze('number', 1).schritt(10, '<code>number</code> zählt die Reihen. Die erste Reihe bekommt die Nummer 1.');
+          var n = 2, refs = [];
+          reihen.forEach(function (plaetze, i) {
+            a.setze('count', plaetze)
+              .schritt(11, i === 0 ? 'Die for-each-Schleife geht das Array durch. <code>count</code> ist die erste Zahl: ' + plaetze + '.' : 'Nächster Durchgang: <code>count</code> ist ' + plaetze + '.');
+            var rid = String(n++), seatRefs = [];
+            for (var s = 1; s <= plaetze; s++) seatRefs.push({ ref: String(n + s - 1) });
+            a.objekt(rid, 'Row', [['number', i + 1], ['seats', { liste: seatRefs }]]);
+            for (var t = 1; t <= plaetze; t++) a.objekt(String(n++), 'Seat', [['number', t], ['booked', false]]);
+            if (i === 0) a.statisch('Row', 'MAX_SEATS', 30);
+            refs.push({ ref: rid });
+            a.attr('1', 'rows', { liste: refs.slice() })
+              .schritt(12, '<code>new Row(' + (i + 1) + ', ' + plaetze + ')</code> baut Reihe ' + (i + 1) + ' als Karte ' + ['①', '②', '③', '④', '⑤', '⑥'][Number(rid) - 1] + ' mit ' + (plaetze === 1 ? 'einem Platz' : plaetze + ' Plätzen') + '. Den Sprung in den Konstruktor von <code>Row</code> lässt der Lauf weg; das schreibst du in Aufgabe 1. <code>rows.add</code> hängt die Reihe an die Liste des Saals.');
+            a.setze('number', i + 2).schritt(13, '<code>number++</code>: Die nächste Reihe bekäme die Nummer ' + (i + 2) + '.');
+          });
+          a.loesche('count').schritt(11, 'Im Array steht keine weitere Zahl. Die Schleife ist fertig.');
+          a.verlasse().setze('studio', { ref: '1' })
+            .schritt(3, 'Der Konstruktor ist fertig. <code>studio</code> zeigt auf den Saal ①. Der Saal hat seine Reihen selbst gebaut, niemand hat sie ihm von außen gegeben: Das ist die gefüllte Raute.');
+          a.bereich('getRowCount()', 'Hall.java', 4).setze('this', { ref: '1' })
+            .schritt(18, '<code>getRowCount()</code> gibt die Länge der Liste <code>rows</code> zurück: ' + reihen.length + '.', { gibt: reihen.length });
+          a.verlasse().aus(String(reihen.length)).schritt(4, 'Ausgabe ' + reihen.length + '.');
+          return a.schritte;
+        }
+      },
+
+      'lauf-buchen': {
+        nebeneinander: true,
+        eingabe: { art: 'wahl', label: 'Zeile 5', werte: [{ text: 'einmal buchen', wert: 'einmal' }, { text: 'zweimal buchen', wert: 'zweimal' }] },
+        dateien: function (v) { return [{ name: 'Main.java', code: mainBuchen(v === 'zweimal') }, { name: 'Seat.java', code: SEAT_ZEILEN }]; },
+        java: function (v) {
+          return { dateien: { 'Main.java': text(mainBuchen(v === 'zweimal')), 'Seat.java': text(SEAT_ZEILEN), 'Bookable.java': BOOKABLE_SRC }, main: 'Main' };
+        },
+        schritte: function (v) {
+          var a = Kurs.ablauf().datei('Main.java'), zwei = v === 'zweimal';
+          a.objekt('1', 'Seat', [['number', 7], ['booked', false]], { interfaces: ['Bookable'] }).setze('seat', { ref: '1' }, 'Bookable')
+            .schritt(3, 'Ein Platz mit der Nummer 7 entsteht. Die Variable <code>seat</code> hat den statischen Typ <code>Bookable</code>, das Objekt ist ein <code>Seat</code>. Das darf sein, weil <code>Seat</code> das Interface implementiert.');
+          a.bereich('book()', 'Seat.java', 4).setze('this', { ref: '1' })
+            .schritt(15, '<code>seat.book()</code>: <code>book</code> steht im Interface, also darfst du es über <code>seat</code> aufrufen. Es läuft die Fassung aus <code>Seat</code>.');
+          a.schritt(16, 'Ist der Platz schon gebucht? ' + urteil('booked', false) + '. Java überspringt den Block.', { teil: 'orange' });
+          a.attr('1', 'booked', true).schritt(19, '<code>booked</code> wird <code>true</code>.', { skip: [17] });
+          a.verlasse().schritt(4, 'Zurück in <code>main</code>. Platz 7 ist gebucht.');
+          if (zwei) {
+            a.bereich('book()', 'Seat.java', 5).setze('this', { ref: '1' })
+              .schritt(15, 'Noch einmal <code>seat.book()</code> für denselben Platz.');
+            a.schritt(16, 'Ist der Platz schon gebucht? ' + urteil('booked', true) + '.', { teil: 'orange' });
+            a.ausRot('Exception in thread "main" java.lang.IllegalStateException: Platz 7 ist schon gebucht\n\tat Seat.book(Seat.java:17)\n\tat Main.main(Main.java:5)')
+              .schritt(17, 'Die Methode wirft eine <code>IllegalStateException</code> (Kapitel 19): Ein gebuchter Platz lässt sich nicht noch einmal buchen. Das Programm bricht ab, Zeile 6 läuft nicht mehr.', { abbruch: true });
+            return a.schritte;
+          }
+          a.schritt(6, '<code>seat.isBooked()</code>: Die Zeile 5 ist auskommentiert, Java überspringt sie.', { skip: [5] });
+          a.bereich('isBooked()', 'Seat.java').setze('this', { ref: '1' })
+            .schritt(11, 'Auch <code>isBooked</code> läuft aus <code>Seat</code>. Es gibt <code>true</code> zurück.', { gibt: true });
+          a.verlasse().aus('true').schritt(6, 'Ausgabe <code>true</code>.');
+          return a.schritte;
+        }
+      }
+    },
+
+    uml: {
+      'uml-modell': {
+        titel: 'Das ganze Modell der Theater-App, nur mit Klassennamen',
+        klassen: [
+          { name: 'Repertoire', spalte: 0, zeile: 0 }, { name: 'Theater', spalte: 1, zeile: 0 }, { name: 'Hall', spalte: 2, zeile: 0 },
+          { name: 'Play', spalte: 0, zeile: 1 }, { name: 'Performance', art: 'abstrakt', spalte: 1, zeile: 1 }, { name: 'Row', spalte: 2, zeile: 1 },
+          { name: 'Premiere', spalte: 0, zeile: 2 }, { name: 'Matinee', spalte: 1, zeile: 2 }, { name: 'Seat', spalte: 2, zeile: 2 },
+          { name: 'Bookable', art: 'interface', spalte: 1, zeile: 3 }
+        ],
+        beziehungen: [
+          { von: 'Theater', nach: 'Repertoire', art: 'komposition', navigierbar: true },
+          { von: 'Theater', nach: 'Hall', art: 'assoziation', navigierbar: true },
+          { von: 'Repertoire', nach: 'Play', art: 'aggregation', navigierbar: true },
+          { von: 'Hall', nach: 'Row', art: 'komposition', navigierbar: true },
+          { von: 'Row', nach: 'Seat', art: 'komposition', navigierbar: true },
+          { von: 'Seat', nach: 'Bookable', art: 'realisierung' },
+          { von: 'Performance', nach: 'Hall', art: 'assoziation', navigierbar: true },
+          { von: 'Premiere', nach: 'Performance', art: 'vererbung' },
+          { von: 'Matinee', nach: 'Performance', art: 'vererbung' }
+        ]
+      },
+      'uml-platz': {
+        titel: 'Die Klasse Seat als Kästchen',
+        klassen: [{ name: 'Seat', spalte: 0, zeile: 0, attribute: ['- number: int', '- booked: boolean'], operationen: ['+ getNumber(): int', '+ isBooked(): boolean', '+ book(): void'] }]
+      },
+      'uml-theater': {
+        titel: 'Theater und Hall, gekürzt: eine Assoziation',
+        klassen: [
+          { name: 'Hall', spalte: 0, zeile: 0 },
+          { name: 'Theater', spalte: 0, zeile: 1, attribute: ['- name: String'], operationen: ['+ addHall(hall: Hall): void', '+ countRows(): int'] }
+        ],
+        beziehungen: [{ von: 'Theater', nach: 'Hall', art: 'assoziation', mult: ['', '0..*'], rolle: ['', '«violett:-» halls'], navigierbar: true }]
+      },
+      'uml-saal': {
+        titel: 'Saal, Reihe, Platz',
+        klassen: [
+          { name: 'Hall', spalte: 0, zeile: 0, attribute: ['- name: String'], operationen: ['+ getName(): String', '+ getRowCount(): int'] },
+          { name: 'Row', spalte: 0, zeile: 1, attribute: ['static - MAX_SEATS: int = 30 {readOnly}', '- number: int'], operationen: ['+ getNumber(): int', '+ getSeats(): List<Seat>'] },
+          { name: 'Seat', spalte: 0, zeile: 2, attribute: ['- number: int', '- booked: boolean'], operationen: ['+ getNumber(): int', '+ isBooked(): boolean', '+ book(): void'] },
+          { name: 'Bookable', art: 'interface', spalte: 0, zeile: 3, operationen: ['+ isBooked(): boolean', '+ book(): void'] }
+        ],
+        beziehungen: [
+          { von: 'Hall', nach: 'Row', art: 'komposition', mult: ['1', '1..* {ordered}'], rolle: ['', '«violett:-» rows'], navigierbar: true },
+          { von: 'Row', nach: 'Seat', art: 'komposition', mult: ['1', '1..* {ordered}'], rolle: ['', '«violett:-» seats'], navigierbar: true },
+          { von: 'Seat', nach: 'Bookable', art: 'realisierung' }
+        ]
+      },
+      'uml-repertoire': {
+        titel: 'Theater und Repertoire',
+        klassen: [
+          { name: 'Hall', spalte: 0, zeile: 0 },
+          { name: 'Theater', spalte: 0, zeile: 1, attribute: ['- name: String'], operationen: ['+ getName(): String', '+ addHall(hall: Hall): void', '+ countRows(): int', '+ getRepertoire(): Repertoire'] },
+          { name: 'Repertoire', spalte: 0, zeile: 2, attribute: [], operationen: ['+ add(play: Play): boolean', '+ totalMinutes(): int'] },
+          { name: 'Play', spalte: 0, zeile: 3, attribute: ['- title: String', '- minutes: int'], operationen: ['+ getTitle(): String', '+ getMinutes(): int', '+ equals(o: Object): boolean', '+ hashCode(): int'] }
+        ],
+        beziehungen: [
+          { von: 'Theater', nach: 'Hall', art: 'assoziation', mult: ['', '0..*'], rolle: ['', '«violett:-» halls'], navigierbar: true },
+          { von: 'Theater', nach: 'Repertoire', art: 'komposition', mult: ['1', '1'], rolle: ['', '«violett:-» repertoire'], navigierbar: true },
+          { von: 'Repertoire', nach: 'Play', art: 'aggregation', mult: ['0..*', '0..* {unique}'], rolle: ['', '«violett:-» plays'], navigierbar: true }
+        ]
+      },
+      'uml-vorstellung': {
+        titel: 'Vorstellungen',
+        klassen: [
+          { name: 'Hall', spalte: 0, zeile: 0 },
+          { name: 'Performance', art: 'abstrakt', spalte: 0, zeile: 1, attribute: ['# title: String', '# basePriceCents: int'], operationen: ['abstract + priceCents(rowNumber: int): int'] },
+          { name: 'Premiere', spalte: 0, zeile: 2 },
+          { name: 'Matinee', spalte: 1, zeile: 2 }
+        ],
+        beziehungen: [
+          { von: 'Performance', nach: 'Hall', art: 'assoziation', mult: ['0..*', '1'], rolle: ['', '«violett:#» hall'], navigierbar: true },
+          { von: 'Premiere', nach: 'Performance', art: 'vererbung' },
+          { von: 'Matinee', nach: 'Performance', art: 'vererbung' }
+        ]
+      },
+      'uml-frage-a': {
+        titel: 'Diagramm A',
+        klassen: [{ name: 'Hall', spalte: 0, zeile: 0 }, { name: 'Theater', spalte: 0, zeile: 1, attribute: ['- name: String', '- halls: List<Hall>'] }],
+        beziehungen: [{ von: 'Theater', nach: 'Hall', art: 'assoziation', mult: ['', '0..*'], navigierbar: true }]
+      },
+      'uml-frage-b': {
+        titel: 'Diagramm B',
+        klassen: [{ name: 'Hall', spalte: 0, zeile: 0 }, { name: 'Theater', spalte: 0, zeile: 1, attribute: ['- name: String'] }],
+        beziehungen: [{ von: 'Theater', nach: 'Hall', art: 'assoziation', mult: ['', '0..*'], rolle: ['', '«violett:-» halls'], navigierbar: true }]
+      },
+      'uml-frage-c': {
+        titel: 'Diagramm C',
+        klassen: [{ name: 'Hall', spalte: 0, zeile: 0 }, { name: 'Theater', spalte: 0, zeile: 1, attribute: ['- name: String'] }],
+        beziehungen: [{ von: 'Theater', nach: 'Hall', art: 'assoziation', mult: ['', '1'], rolle: ['', '«violett:-» halls'], navigierbar: true }]
+      }
+    },
+
+    fehler: [
+      { titel: 'Gestrichelte Linie als extends gelesen',
+        code: ['public class Seat extends Bookable {', '    private int number;', '    private boolean booked;', '    …', '}'], rot: [1],
+        meldung: 'The type Bookable cannot be the superclass of Seat; a superclass must be a class',
+        text: '<p>Im Diagramm führt eine <em>gestrichelte</em> Linie mit leerem Dreieck von <code>Seat</code> zu <code>Bookable</code>, und über <code>Bookable</code> steht <code>«interface»</code>. Das ist eine Realisierung, keine Vererbung. Die Meldung sagt: Hinter <code>extends</code> muss eine Klasse stehen, <code>Bookable</code> ist aber ein Interface. Im Terminal (javac, auch bei <code>./gradlew</code>) heißt es kürzer: <span class="meldung">no interface expected here</span>.</p><p>Schreib <code>implements Bookable</code>. Danach verschwinden auch die Folgefehler an <code>isBooked</code> und <code>book</code> („must override or implement a supertype method“).</p>' },
+      { titel: 'Ein # als private umgesetzt',
+        code: ['public class Tour extends Event {', '    …', '    @Override', '    public int totalMinutes() {', '        return minutes + 15;', '    }', '}'], rot: [5],
+        meldung: 'The field Event.minutes is not visible',
+        text: '<p>Im Diagramm steht in der Oberklasse <code>Event</code> die Zeile <code># minutes: int</code>. In <code>Event.java</code> steht aber <code>private int minutes;</code>. Dann darf die Unterklasse <code>Tour</code> das Attribut nicht benutzen. Im Terminal heißt es: <span class="meldung">minutes has private access in Event</span>.</p><p>Das Zeichen <code>#</code> heißt <code>protected</code>. Ändere die Zeile in <code>Event.java</code> zu <code>protected int minutes;</code>, genau wie im Diagramm.</p>' },
+      { titel: 'Die Liste an der Linie nicht angelegt',
+        code: ['import java.util.List;', '', 'public class Theater {', '    private String name;', '    private List<Hall> halls;', '', '    public Theater(String name) {', '        this.name = name;', '    }', '', '    public void addHall(Hall hall) {', '        halls.add(hall);', '    }', '}'], rot: [12],
+        meldung: 'Exception in thread "main" java.lang.NullPointerException: Cannot invoke "java.util.List.add(Object)" because "this.halls" is null', quelle: 'Programm',
+        text: '<div class="konsole">\tat Theater.addHall(Theater.java:12)\n\tat Main.main(Main.java:4)</div><p>VS Code unterstreicht nichts. Das Attribut <code>halls</code> aus der Linie ist zwar da, aber es zeigt auf keine Liste: Ein Attribut von einem Objekttyp beginnt mit <code>null</code> (Kapitel 4). Beim ersten <code>addHall</code> bricht das Programm ab.</p><p>Leg die leere Liste bei der Deklaration an: <code>private List&lt;Hall&gt; halls = new ArrayList&lt;&gt;();</code>, und ergänze oben <code>import java.util.ArrayList;</code>. Das gilt für jede Multiplizität mit <code>*</code>: Die Sammlung muss es geben, auch wenn sie noch leer ist.</p>' },
+      { titel: '{unique} als Liste umgesetzt',
+        code: ['// im Diagramm: Linie von Ensemble zu Actor mit - members 0..* {unique}', 'List<Actor> members = new ArrayList<>();', 'Actor mia = new Actor("Mia");', 'members.add(mia);', 'members.add(mia);', 'System.out.println(members.size());'],
+        meldung: '2', quelle: 'Ausgabe',
+        text: '<p>Hier meldet niemand einen Fehler. Das Programm läuft und gibt 2 aus: Mia steht zweimal im Ensemble (ein Ensemble ist die feste Truppe von Schauspielerinnen und Schauspielern). Im Diagramm steht aber <code>{unique}</code>: jedes höchstens einmal. Eine <code>List</code> nimmt Doppelte auf, ein <code>Set</code> nicht (Kapitel 18).</p><p>Nimm für <code>{unique}</code> ein <code>Set</code>: <code>Set&lt;Actor&gt; members = new HashSet&lt;&gt;();</code>. Dann liefert das zweite <code>add</code> <code>false</code>, und die Ausgabe ist 1.</p>' }
+    ],
+
+    fragen: [
+      { art: 'wahl', frage: 'Welches der Diagramme A, B oder C oben passt zu dieser Klasse? (Sie ist gekürzt: Sie hat nur diese beiden Attribute.)',
+        code: ['public class Theater {', '    private String name;', '    private List<Hall> halls;', '}'],
+        optionen: [
+          { t: 'Diagramm A', warum: 'In A steht <code>halls</code> im Kästchen <em>und</em> eine Linie führt zu <code>Hall</code>. Dann gäbe es das Attribut zweimal. Hat ein Attribut den Typ einer Klasse aus dem Diagramm (hier eine Liste von <code>Hall</code>), steht es nur an der Linie, mit seinem Namen als Rolle.' },
+          { t: 'Diagramm B', ok: true, warum: 'Richtig. <code>name</code> ist ein Text und bleibt im Kästchen. <code>halls</code> ist eine Liste von <code>Hall</code>-Objekten und wird zur Linie: Rolle <code>- halls</code> bei <code>Hall</code>, Multiplizität <code>0..*</code>, weil eine Liste beliebig viele Säle aufnimmt.' },
+          { t: 'Diagramm C', warum: 'Rolle und Platz stimmen, aber die Multiplizität <code>1</code> heißt: genau ein Saal. Dann wäre das Attribut <code>private Hall halls;</code>, ein einzelnes Objekt. Eine Liste steht für <code>0..*</code>.' }
+        ] },
+      { art: 'wahl', frage: 'An der Linie von Performance zu Hall steht bei Performance 0..* und bei Hall 1. Was heißt das?',
+        optionen: [
+          { t: 'Jede Vorstellung findet in genau einem Saal statt. In einem Saal finden beliebig viele Vorstellungen statt.', ok: true, warum: 'Richtig. Du liest vom anderen Ende her: Eine Vorstellung hat <code>1</code> Saal (die Zahl bei <code>Hall</code>), ein Saal hat <code>0..*</code> Vorstellungen (die Zahl bei <code>Performance</code>).' },
+          { t: 'Jede Vorstellung hat beliebig viele Säle. Ein Saal hat genau eine Vorstellung.', warum: 'Das ist genau verdreht. Die Zahl an einem Ende sagt, wie viele Objekte <em>dieser</em> Klasse zu einem Objekt am anderen Ende gehören. Die <code>1</code> steht bei <code>Hall</code>: Zu einer Vorstellung gehört ein Saal.' },
+          { t: 'Im ganzen Programm gibt es genau einen Saal und beliebig viele Vorstellungen.', warum: 'Eine Multiplizität zählt nicht alle Objekte im Programm. Sie sagt, wie viele zu <em>einem</em> Objekt am anderen Ende gehören. Es darf viele Säle geben; jede Vorstellung hat einen davon.' }
+        ] },
+      { art: 'zeile', frage: 'Im Diagramm zeigt die Pfeilspitze von Theater zu Hall, nur in diese Richtung. Welche Zeile in Hall passt nicht zum Diagramm? Klick auf sie.',
+        code: ['public class Hall {', '    private String name;', '    private List<Row> rows = new ArrayList<>();', '    private Theater theater;', '', '    public int getRowCount() {', '        return rows.size();', '    }', '}'],
+        ok: 4,
+        richtig: 'Richtig. Die Spitze zeigt auf <code>Hall</code>: Nur das Theater kennt seine Säle, ein Saal kennt sein Theater nicht. Ein Attribut <code>theater</code> in <code>Hall</code> stünde im Diagramm als Rolle beim Theater, mit einer Spitze auch dort. (Streng genommen legt eine fehlende Spitze in der UML nichts fest. In diesem Kurs heißt eine Spitze an nur einem Ende: nur diese Richtung.)',
+        falsch: 'Diese Zeile passt zum Diagramm. Such das Attribut, das in die falsche Richtung zeigt.',
+        warum: { 3: 'Diese Zeile passt: Zwischen <code>Hall</code> und <code>Row</code> steht eine Komposition, die Reihen gehören dem Saal. Gesucht ist ein Attribut, das zum Theater zeigt.',
+                 2: 'Diese Zeile passt: <code>- name: String</code> steht im Kästchen von <code>Hall</code>.' } },
+      { art: 'luecke', frage: 'Im Kästchen der Klasse Stage (Bühne) steht die Zeile # depth: int. Was gehört in die Lücke?',
+        code: ['public class Stage {', '    ___ int depth;', '}'], ok: ['protected'], proben: ['private', 'protected', 'public'],
+        falschBei: { 'private': '<code>private</code> steht im Diagramm als Minus <code>-</code>. Hier steht ein <code>#</code>.', 'public': '<code>public</code> steht im Diagramm als Plus <code>+</code>. Hier steht ein <code>#</code>.' },
+        richtig: 'Stimmt. <code>#</code> heißt <code>protected</code>: sichtbar in der Klasse, im selben Paket und in allen Unterklassen (Kapitel 22).',
+        falsch: 'Das passt noch nicht. Schau in der Tabelle nach, welches Java-Wort zum Zeichen <code>#</code> gehört.' },
+      { art: 'wahl', frage: 'Welche Rauten gehören zwischen Repertoire und Play und zwischen Hall und Row?',
+        optionen: [
+          { t: 'Repertoire–Play: leere Raute. Hall–Row: gefüllte Raute.', ok: true, warum: 'Richtig. Ein Stück gibt es auch ohne das Repertoire, und es darf in mehreren stehen: Aggregation. Eine Reihe gibt es nur mit ihrem Saal, der Saal baut sie selbst: Komposition.' },
+          { t: 'Repertoire–Play: gefüllte Raute. Hall–Row: leere Raute.', warum: 'Andersherum. Die gefüllte Raute heißt: Die Teile leben nur so lange wie das Ganze. Das passt zu den Reihen eines Saals, nicht zu einem Stück, das auch in einem zweiten Repertoire stehen kann.' },
+          { t: 'Beide Male eine gefüllte Raute, weil Repertoire und Saal ihre Teile in einer Sammlung halten.', warum: 'Eine Sammlung als Attribut haben beide. Die Raute sagt aber, ob die Teile ohne das Ganze weiterleben. „Faust“ gibt es auch ohne dieses Repertoire. Deshalb steht dort eine leere Raute.' }
+        ] },
+      { art: 'zuordnen', frage: 'Was bedeutet welches Zeichen an einer Linie? Ordne zu.',
+        paare: [
+          ['durchgezogene Linie, leeres Dreieck', 'Vererbung: extends', 'Die durchgezogene Linie mit Dreieck führt zur Oberklasse.'],
+          ['gestrichelte Linie, leeres Dreieck', 'Realisierung: implements', 'Gestrichelt mit Dreieck führt zu einem Interface.'],
+          ['gefüllte Raute', 'Komposition: Das Ganze erzeugt seine Teile', 'Gefüllt heißt: Die Teile leben nur so lange wie das Ganze.'],
+          ['leere Raute', 'Aggregation: Die Teile kommen von außen', 'Leer heißt: Die Teile gibt es auch ohne das Ganze.'],
+          ['offene Pfeilspitze', 'Navigierbarkeit: nur diese Seite kennt die andere']
+        ],
+        richtig: 'Alles richtig zugeordnet.', falsch: 'Noch nicht ganz.' }
+    ],
+
+    aufgaben: [
+      { titel: 'Aufgabe 1: Eine Reihe aus dem Diagramm', datei: 'Row.java: Attribute, Konstruktor, getNumber, getSeats', befehl: './gradlew test --tests "*k28.RowTest"',
+        text: '<p>Setz die Klasse <code>Row</code> nach dem Diagramm „Saal, Reihe, Platz“ um. Der Klassenkopf, der Konstruktorkopf <code>public Row(int number, int seatCount)</code> und die Methodenköpfe stehen schon da.</p><ol><li>Schreib die Attribute: die zwei Zeilen aus dem Kästchen von <code>Row</code> und das Attribut aus der Linie zu <code>Seat</code>. Name und Sichtbarkeit liest du an der Rolle ab, den Typ an der Multiplizität und an <code>{ordered}</code>. Leg die leere Liste gleich bei der Deklaration an.</li><li>Der Konstruktor prüft zuerst die Vorbedingung (Kapitel 19): Ist <code>seatCount</code> kleiner als 1 oder größer als <code>MAX_SEATS</code>, wirft er eine <code>IllegalArgumentException</code> mit dem Text <code>"Eine Reihe hat 1 bis 30 Plätze"</code>.</li><li>Sonst setzt er die Nummer und erzeugt die Plätze selbst (gefüllte Raute): <code>seatCount</code> neue <code>Seat</code>-Objekte mit den Nummern 1, 2, 3 … in dieser Reihenfolge.</li><li><code>getNumber()</code> gibt die Nummer zurück, <code>getSeats()</code> eine Kopie der Liste (Kapitel 21).</li></ol><table><tr><th>Aufruf</th><th>Ergebnis</th></tr><tr><td><code>new Row(3, 4)</code></td><td>Nummer 3, Plätze 1, 2, 3, 4</td></tr><tr><td><code>new Row(1, 30)</code></td><td>30 Plätze</td></tr><tr><td><code>new Row(1, 31)</code></td><td>Exception</td></tr></table>',
+        tipps: ['Die erste Zeile im Kästchen ist unterstrichen (<code>static</code>), hat ein Minus (<code>private</code>) und <code>{readOnly}</code> (<code>final</code>). Zusammen: <code>private static final int MAX_SEATS = 30;</code>. Die Liste: Rolle <code>- seats</code>, <code>{ordered}</code>, also <code>private List&lt;Seat&gt; seats = new ArrayList&lt;&gt;();</code>.', 'Schau in <code>Hall.java</code>, wie der Saal im Konstruktor seine Reihen baut. Für die Plätze reicht eine Zählschleife: <code>for (int i = 1; i &lt;= seatCount; i++)</code>, darin <code>seats.add(new Seat(i));</code>. Die Kopie: <code>return new ArrayList&lt;&gt;(seats);</code>.'],
+        loesung: ['private static final int MAX_SEATS = 30;', '', 'private int number;', 'private List<Seat> seats = new ArrayList<>();', '',
+          'public Row(int number, int seatCount) {', '    if (seatCount < 1 || seatCount > MAX_SEATS) {', '        throw new IllegalArgumentException("Eine Reihe hat 1 bis 30 Plätze");', '    }',
+          '    this.number = number;', '    for (int i = 1; i <= seatCount; i++) {', '        seats.add(new Seat(i));', '    }', '}', '',
+          'public int getNumber() {', '    return number;', '}', '', 'public List<Seat> getSeats() {', '    return new ArrayList<>(seats);', '}'] },
+      { titel: 'Aufgabe 2: Das Repertoire', datei: 'Repertoire.java: Attribut, add, totalMinutes', befehl: './gradlew test --tests "*k28.RepertoireTest"',
+        text: '<p>Setz die Klasse <code>Repertoire</code> nach dem Diagramm „Theater und Repertoire“ um. Ihr Kästchen hat keine Attribute. Das einzige Attribut steht an der Linie zu <code>Play</code>.</p><ol><li>Schreib dieses Attribut: Name und Sichtbarkeit aus der Rolle, den Typ aus der Multiplizität und aus <code>{unique}</code>. Leg die leere Sammlung gleich bei der Deklaration an.</li><li><code>add(Play play)</code> nimmt ein Stück auf. Die Methode liefert <code>true</code>, wenn es neu dazukam, und <code>false</code>, wenn ein gleiches schon drin war, genau wie <code>add</code> bei einer Menge.</li><li><code>totalMinutes()</code> liefert die Summe der Minuten aller Stücke, bei einem leeren Repertoire 0.</li></ol><p>Die leere Raute sagt: Die Stücke kommen von außen. Das Repertoire erzeugt kein <code>Play</code>-Objekt selbst. Zwei Stücke mit demselben Titel gelten als gleich, dafür sorgen <code>equals</code> und <code>hashCode</code> in <code>Play.java</code>. Der Test prüft auch, dass dasselbe Stück in zwei Repertoires stehen kann.</p><p>Am Anfang unterstreicht VS Code die beiden <code>import</code>-Zeilen gelb, weil sie noch nicht benutzt werden. Das ist nur eine Warnung.</p>',
+        tipps: ['<code>{unique}</code> heißt <code>Set</code>. Als Klasse nimmst du <code>HashSet</code> (Kapitel 18). Die beiden <code>import</code>-Zeilen stehen schon da.', '<code>add</code> einer Menge liefert schon <code>true</code> oder <code>false</code>. Gib dieses Ergebnis direkt zurück. Für <code>totalMinutes</code> gehst du mit for-each durch die Menge und addierst <code>getMinutes()</code>.'],
+        loesung: ['private Set<Play> plays = new HashSet<>();', '', 'public boolean add(Play play) {', '    return plays.add(play);', '}', '',
+          'public int totalMinutes() {', '    int sum = 0;', '    for (Play play : plays) {', '        sum = sum + play.getMinutes();', '    }', '    return sum;', '}'] },
+      { titel: 'Aufgabe 3: Vorstellungen', datei: 'neue Dateien Performance.java, Premiere.java, Matinee.java im Ordner k28', befehl: './gradlew test --tests "*k28.PerformanceTest"',
+        text: '<p>Diese drei Dateien gibt es noch nicht. Leg sie im Ordner <code>k28</code> an und setz das Diagramm „Vorstellungen“ mit seinen beiden Notizen um.</p><ol><li><code>Performance</code> ist abstrakt. Sie hat die beiden Attribute aus dem Kästchen und das Attribut aus der Linie zu <code>Hall</code>, alle mit der Sichtbarkeit aus dem Diagramm. Ihr Konstruktor setzt alle drei: <code>public Performance(String title, int basePriceCents, Hall hall)</code>. Dazu kommt die abstrakte Methode aus dem Kästchen.</li><li><code>Premiere</code> und <code>Matinee</code> erben von <code>Performance</code>. Ihre Konstruktoren heißen <code>public Premiere(String title, int basePriceCents, Hall hall)</code> und <code>public Matinee(String title, int basePriceCents, Hall hall)</code> und geben alle drei Werte mit <code>super(…)</code> weiter. Eigene Attribute haben sie nicht.</li><li>Jede schreibt <code>priceCents(int rowNumber)</code> so, wie es in ihrer Notiz steht.</li></ol><table><tr><th>Vorstellung</th><th>Preis</th></tr><tr><td>Premiere, 3000, Saal mit 5 Reihen, Reihe 2</td><td>6000</td></tr><tr><td>dieselbe, Reihe 3</td><td>3500</td></tr><tr><td>Matinee, 1999, Reihe 3</td><td>1399</td></tr><tr><td>Matinee, 2000, Reihe 10</td><td>1200</td></tr><tr><td>Matinee, 2900, Reihe 1</td><td>2030</td></tr></table><p>Der Test baut selbst einen Saal und braucht Aufgabe 1 nicht. Solange es die Klassen nicht gibt, sind alle Tests von <code>PerformanceTest</code> rot.</p>',
+        tipps: ['Die Linie zu <code>Hall</code> hat die Multiplizität <code>1</code>: ein einzelnes Objekt, keine Liste. Mit der Rolle <code># hall</code> wird daraus <code>protected Hall hall;</code>. Die abstrakte Methode schreibst du mit Semikolon statt Rumpf: <code>public abstract int priceCents(int rowNumber);</code> (Kapitel 23).', 'Die Zahl der Reihen liefert der Saal: <code>hall.getRowCount()</code>. Bei 5 Reihen ist <code>5 / 2</code> gleich 2, die vordere Hälfte sind also die Reihen 1 und 2. Bei der Matinee erst malnehmen, dann teilen: <code>basePriceCents * 70 / 100</code> (Kapitel 14).'],
+        loesung: [
+          { datei: 'Performance.java', code: ['package de.phl.crashkurs.k28;', '', 'public abstract class Performance {', '', '    protected String title;', '    protected int basePriceCents;', '    protected Hall hall;', '',
+            '    public Performance(String title, int basePriceCents, Hall hall) {', '        this.title = title;', '        this.basePriceCents = basePriceCents;', '        this.hall = hall;', '    }', '',
+            '    public abstract int priceCents(int rowNumber);', '}'] },
+          { datei: 'Premiere.java', code: ['package de.phl.crashkurs.k28;', '', 'public class Premiere extends Performance {', '',
+            '    public Premiere(String title, int basePriceCents, Hall hall) {', '        super(title, basePriceCents, hall);', '    }', '',
+            '    @Override', '    public int priceCents(int rowNumber) {', '        if (rowNumber <= hall.getRowCount() / 2) {', '            return basePriceCents * 2;', '        }', '        return basePriceCents + 500;', '    }', '}'] },
+          { datei: 'Matinee.java', code: ['package de.phl.crashkurs.k28;', '', 'public class Matinee extends Performance {', '',
+            '    public Matinee(String title, int basePriceCents, Hall hall) {', '        super(title, basePriceCents, hall);', '    }', '',
+            '    @Override', '    public int priceCents(int rowNumber) {', '        int price = basePriceCents * 70 / 100;', '        if (rowNumber >= 10) {', '            price = price - 200;', '        }', '        return price;', '    }', '}'] }
+        ] }
+    ]
+  });
+})();
+</script>
+</body>
+</html>
