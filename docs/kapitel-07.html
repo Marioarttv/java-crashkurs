@@ -177,10 +177,10 @@
         },
         schritte: function (v) {
           var ja = v >= 50, s = [], vars = [['points', v]];
-          s.push({ z: 1, vars: vars, sagt: 'Die Variable <code>points</code> bekommt den Wert ' + v + '. Unter dem Code siehst du bei „Im Speicher“, welchen Wert sich das Programm gerade merkt.' });
+          s.push({ z: 1, vars: vars, sagt: 'Die Variable <code>points</code> bekommt den Wert ' + v + '. Bei „Im Speicher“ siehst du, welchen Wert sich das Programm gerade merkt.' });
           s.push({ z: 2, vars: vars, sagt: 'Jetzt prüft Java die Bedingung. Es setzt ' + v + ' für <code>points</code> ein: ' + urteil(v + ' >= 50', ja) + '.' });
           if (ja) {
-            s.push({ z: 3, vars: vars, aus: ['bestanden'], sagt: 'Die Bedingung war wahr (Antwort Ja). Deshalb läuft der Block. Unter dem Code erscheint bei „Ausgabe“ das Wort „bestanden“.' });
+            s.push({ z: 3, vars: vars, aus: ['bestanden'], sagt: 'Die Bedingung war wahr (Antwort Ja). Deshalb läuft der Block. Bei „Ausgabe“ erscheint das Wort „bestanden“.' });
             s.push({ z: 5, vars: vars, aus: ['bestanden', 'fertig'], sagt: 'Der Block ist zu Ende. Java macht mit Zeile 5 weiter und gibt „fertig“ aus.' });
           } else {
             s.push({ z: 5, skip: [3], vars: vars, aus: ['fertig'], sagt: 'Die Bedingung war falsch (Antwort Nein). Java überspringt den Block in Zeile 3 und macht in Zeile 5 weiter. In der Ausgabe steht nur „fertig“.' });

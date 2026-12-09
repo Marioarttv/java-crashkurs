@@ -149,7 +149,7 @@ System.out.println("Plätze: " + (20 + 30));   // gibt Plätze: 50 aus'></div>
         },
         schritte: function (v) {
           var a = Kurs.ablauf();
-          a.setze('students', v).schritt(1, 'Java legt die Variable <code>students</code> an und speichert darin ' + v + '. Unter dem Code siehst du bei „Im Speicher“, welchen Wert sich das Programm gerade merkt.');
+          a.setze('students', v).schritt(1, 'Java legt die Variable <code>students</code> an und speichert darin ' + v + '. Bei „Im Speicher“ siehst du, welchen Wert sich das Programm gerade merkt.');
           a.aus(v).schritt(2, 'In den Klammern steht der Name ohne Anführungszeichen. Java holt den Wert aus der Variable und gibt ' + v + ' aus.');
           a.setze('students', v + 1).schritt(3, 'Zuerst die rechte Seite: <code>students + 1</code>, also ' + v + ' + 1 = ' + (v + 1) + '. Dann speichert Java das Ergebnis in <code>students</code>. Der alte Wert ' + v + ' ist weg.');
           a.aus(v + 1).schritt(4, 'Dieselbe Anweisung wie in Zeile 2, aber jetzt steht ' + (v + 1) + ' in der Variable. Also kommt ' + (v + 1) + ' heraus.');

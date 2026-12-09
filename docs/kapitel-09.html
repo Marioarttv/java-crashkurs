@@ -10,7 +10,7 @@
 <link rel="stylesheet" href="kurs.css">
 <style>
 /* Nur in diesem Kapitel: zwei Dateien auf breiten Bildschirmen untereinander (lange while-Zeile), schmal als Reiter */
-@media (min-width: 761px) { .lauf.nebeneinander.k09-stapel .dateien { grid-template-columns: minmax(0, 1fr); } }
+@media (min-width: 761px) { .lauf.lauf.nebeneinander.k09-stapel > .dateien { display: grid; grid-template-columns: minmax(0, 1fr); } }
 </style>
 </head>
 <body>
@@ -65,7 +65,7 @@ System.out.println("Playlist zu Ende");'></div>
   <p>In der Bedingung darf auch ein Methodenaufruf stehen. Dann fragt die Schleife vor jedem Durchlauf ein Objekt nach einem Wert.</p>
   <p>Im Beispiel hängt dein Handy in der Pause am Ladegerät. Jedes Objekt der Klasse <code>Phone</code> hat das Attribut <code>battery</code> für den Akkustand in Prozent. Die Methode <code>charge</code> lädt eine Runde, also eine Viertelstunde: Der Akku bekommt 25 Prozent dazu, aber nie mehr als 100. Die Pause reicht für höchstens 3 Runden.</p>
   <p class="vorlesen"><span class="t-violett">Solange</span> <span class="t-orange">der Akku des Handys unter 100 Prozent ist und weniger als 3 Runden vorbei sind</span>, <span class="t-blau">lade eine Runde und zeig den Akkustand an</span>.</p>
-  <p>Stell oben im Kasten ein, wie voll der Akku am Anfang ist. Achte auf die Objektkarte unter dem Code.</p>
+  <p>Stell oben im Kasten ein, wie voll der Akku am Anfang ist. Achte auf die Objektkarte bei „Im Speicher“.</p>
 
   <div id="lauf-laden" class="k09-stapel"></div>
 

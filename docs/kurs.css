@@ -227,6 +227,27 @@ html.standalone body { margin: 0; padding: 24px 16px 80px; background: #FFFFFF; 
 .knopf:disabled { opacity: 0.4; cursor: default; }
 .knoepfe .stand { margin-left: auto; color: var(--k-muted); font-size: 15px; }
 @media (max-width: 480px) { .knoepfe { gap: 6px; } .knoepfe .knopf { padding: 6px 10px; font-size: 16px; } .knoepfe .stand { font-size: 14px; } }
+/* Desktop: Code links, Speicher, Ausgabe und Erklärung rechts daneben (laufen beim Scrollen mit).
+   Der Lauf ragt dafür links und rechts über die Textspalte (720 px) hinaus. */
+@media (min-width: 1100px) {
+  .lauf, .lauf.breit { --lauf-b: min(1240px, calc(100vw - 64px)); width: var(--lauf-b); margin-left: calc(50% - var(--lauf-b) / 2);
+    display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); grid-template-areas: "ein ein" "kn kn" "code seite"; column-gap: 20px; align-items: start; }
+  .lauf.nebeneinander:not(.untereinander) { --lauf-b: min(1400px, calc(100vw - 64px)); grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); }
+  .lauf > .eingabe { grid-area: ein; }
+  .lauf > .knoepfe { grid-area: kn; }
+  .lauf > .reiter { display: none !important; }
+  .lauf > .dateien { grid-area: code; }
+  .lauf.nebeneinander:not(.untereinander) > .dateien { display: flex; flex-wrap: wrap; gap: 10px; align-items: flex-start; }
+  .lauf.nebeneinander:not(.untereinander) > .dateien > .datei { flex: 1 1 auto; min-width: 0; }
+  .lauf.nebeneinander:not(.untereinander) > .dateien > .legende { flex: 1 0 100%; }
+  .lauf > .seite { grid-area: seite; position: sticky; top: 68px; max-height: calc(100vh - 80px); overflow-y: auto; }
+  /* rechts von oben nach unten: Erklärung, Ausgabe, Speicher (der kann lang werden, deshalb zuletzt) */
+  .lauf > .seite { display: flex; flex-direction: column; }
+  .lauf > .seite > * { flex-shrink: 0; }
+  .lauf .seite .sagt { order: -1; margin: 0 0 14px; }
+  .lauf .seite .unten { grid-template-columns: minmax(0, 1fr); margin-top: 0; }
+  .lauf .seite .unten > div:last-child { order: -1; margin-bottom: 14px; }
+}
 
 /* Tabellen im Text */
 .zeichen { border-collapse: collapse; margin: 0 0 16px; }

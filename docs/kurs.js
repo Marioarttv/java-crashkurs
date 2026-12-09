@@ -566,7 +566,9 @@ var Kurs = (function () {
     box.innerHTML = '';
     if (ein) box.appendChild(eingabe);
     // Knöpfe über dem Code: beim Scrollen bleiben sie oben stehen (position: sticky), Code und Erklärung darunter.
-    [knoepfe, reiter, dateiBox, unten, sagt].forEach(function (k) { box.appendChild(k); });
+    // Speicher, Ausgabe und Erklärung stehen in .seite: am Desktop rechts neben dem Code (kurs.css), sonst darunter.
+    var seite = el('div', 'seite'); seite.appendChild(unten); seite.appendChild(sagt);
+    [knoepfe, reiter, dateiBox, seite].forEach(function (k) { box.appendChild(k); });
 
     function dateiIndex(d, s) {
       if (d == null) return 0;
